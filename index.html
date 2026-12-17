@@ -186,7 +186,7 @@
     font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-mute)
   }
   label.field .lbl .req{color:var(--crimson-soft)}
-  input[type="text"],textarea{
+  input[type="text"],input[type="time"],textarea{
     width:100%;
     font-family:var(--sans);font-size:15px;color:var(--ink);
     background:#070d13;
@@ -196,10 +196,11 @@
     outline:none;
     transition:border-color .15s,box-shadow .15s;
   }
-  input[type="text"]:focus,textarea:focus{
+  input[type="text"]:focus,input[type="time"]:focus,textarea:focus{
     border-color:var(--teal);
     box-shadow:0 0 0 3px rgba(46,196,182,.16);
   }
+  input[type="time"]{color-scheme:dark}
   textarea{resize:vertical;min-height:62px;line-height:1.45}
   input::placeholder,textarea::placeholder{color:#54697a}
   .form-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
@@ -690,7 +691,26 @@
   .io-preview .bad-line{color:#ffd9df}
   .io-stat{font-family:var(--mono);font-size:11px;color:var(--ink-mute)}
 
+  .backup-settings,.backup-warning{margin-top:10px;padding:10px 13px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--panel);max-width:530px}
+  .backup-settings summary{cursor:pointer;font-size:14px;font-weight:650;color:var(--teal);padding:4px 0}
+  .backup-panel,.backup-warning{display:grid;gap:8px}
+  .backup-panel{padding-top:8px}
+  .backup-warning{border-color:var(--gold)}
+  .backup-reminder{margin-top:10px;padding:9px 11px;border:1px solid rgba(217,178,106,.5);border-radius:var(--radius-sm);background:rgba(217,178,106,.055);max-width:530px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .backup-reminder p{margin:0;flex:1 1 220px;color:var(--ink-dim);font-size:12.5px}
+  #backup-reminder-send,#backup-reminder-confirm{min-height:36px;padding:7px 10px;font-size:12px}
+  .backup-time-control{max-width:320px;margin-top:10px}
+  .backup-time{font-size:14px;color:var(--ink);font-weight:650}
+  .backup-time time{display:inline-block;font-weight:400;color:var(--ink-dim)}
+  .backup-controls{display:flex;gap:8px;flex-wrap:wrap}
+  .backup-controls .btn{min-height:42px;justify-content:center;flex:1 1 170px;white-space:normal;text-align:center}
+  #backup-error{margin-top:9px}
+  #backup-warning-restore{width:max-content;max-width:100%;min-height:42px}
   [hidden]{display:none!important}
+  body.is-loading > header.top, body.is-loading .statusbar, body.is-loading main.wrap{display:none}
+  #loading-state{display:none;max-width:1040px;margin:24px auto;padding:18px 14px;color:var(--ink-dim);text-align:center;font-size:16px}
+  body.is-loading #loading-state{display:block}
+  #loading-state .loading-mark{display:inline-block;margin-inline-end:8px;color:var(--teal);font-family:var(--mono)}
   .sr-only{
     position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
     clip:rect(0,0,0,0);white-space:nowrap;border:0
@@ -705,7 +725,7 @@
   }
 </style>
 </head>
-<body>
+<body class="is-loading">
 
 <header class="top">
   <div class="top-inner">
@@ -748,8 +768,38 @@
         <span class="io-t"><b>استيراد</b><i>Import</i></span>
       </button>
     </div>
+    <div id="backup-warning" class="backup-warning" hidden>
+      <p class="io-note warn" id="backup-warning-text" role="status"></p>
+      <button type="button" class="btn primary" id="backup-warning-restore">استرجاع من النسخة الاحتياطية</button>
+    </div>
+    <div class="backup-reminder" id="backup-reminder" role="status" aria-live="polite" hidden>
+      <p id="backup-reminder-text"></p>
+      <button type="button" class="btn primary small" id="backup-reminder-send"></button>
+      <button type="button" class="btn small" id="backup-reminder-confirm" hidden></button>
+    </div>
+    <details class="backup-settings" id="backup-settings">
+      <summary id="backup-settings-label">إعدادات النسخ الاحتياطي</summary>
+      <div class="backup-panel">
+        <div class="backup-time"><span id="backup-label">آخر نسخة احتياطية</span>: <time id="backup-time">—</time></div>
+        <div class="backup-time"><span id="backup-wa-last-label">آخر نسخة مؤكدة على واتساب</span>: <time id="backup-wa-last">—</time></div>
+        <label class="field backup-time-control">
+          <span class="lbl" id="backup-daily-time-label">وقت النسخة اليومية</span>
+          <input type="time" id="backup-daily-time" value="23:00" />
+        </label>
+        <p class="io-note" id="backup-daily-time-hint"></p>
+        <p class="io-note" id="backup-checkpoint" hidden></p>
+        <div class="backup-controls">
+          <button type="button" class="btn" id="backup-restore" disabled>استرجاع من النسخة الاحتياطية</button>
+          <button type="button" class="btn" id="backup-whatsapp" disabled>نسخة على واتساب</button>
+        </div>
+        <p class="io-note" id="backup-hint"></p>
+      </div>
+    </details>
+    <p class="io-note err" id="backup-error" role="status" hidden></p>
   </div>
 </header>
+
+<div id="loading-state" role="status" aria-live="polite"><span class="loading-mark" aria-hidden="true">▮</span>جارٍ التحميل…</div>
 
 <div class="statusbar" aria-hidden="true">
   <div class="inner">
@@ -1248,6 +1298,7 @@
         <button type="button" class="btn primary" id="io-copy">نسخ النص</button>
         <button type="button" class="btn" id="io-share" hidden>مشاركة</button>
         <button type="button" class="btn ghost" id="io-download">تنزيل ملف</button>
+        <button type="button" class="btn" id="io-whatsapp" disabled>نسخة على واتساب</button>
       </div>
       <p class="io-note" id="io-hint-export"></p>
     </div>
@@ -1361,7 +1412,6 @@
         } catch (e) {
           return fallback(e && e.message ? e.message : "IndexedDB blocked");
         }
-        var guard = setTimeout(function () { fallback("IndexedDB did not open"); }, 4000);
         req.onupgradeneeded = function (ev) {
           var db = ev.target.result;
           if (!db.objectStoreNames.contains(STORE)) {
@@ -1372,7 +1422,6 @@
         };
         req.onsuccess = function () {
           if (settled) { try { req.result.close(); } catch (e) {} return; }
-          clearTimeout(guard);
           settled = true;
           self.db = req.result;
           self.mode = "idb";
@@ -1381,10 +1430,8 @@
           resolve({ mode: "idb" });
         };
         req.onerror = function () {
-          clearTimeout(guard);
           fallback(req.error && req.error.message ? req.error.message : "IndexedDB error");
         };
-        req.onblocked = function () { clearTimeout(guard); fallback("IndexedDB blocked"); };
       });
     },
 
@@ -1421,47 +1468,46 @@
       });
     },
 
-    put: function (rec) {
+    // Wait for the whole transaction to commit, not just for its last request.
+    writeBatch: function (list, replace, deleteId) {
       var self = this;
       if (this.mode !== "idb" || !this.db) {
-        var arr = this._lsRead();
-        var i = arr.findIndex(function (x) { return x.id === rec.id; });
-        if (i >= 0) arr[i] = rec; else arr.push(rec);
-        if (!this._lsWrite(arr)) return Promise.reject(new Error("Browser storage is full or blocked"));
-        return Promise.resolve(rec);
+        var arr = replace ? [] : this._lsRead();
+        var records = new Map();
+        arr.forEach(function (rec) { records.set(rec.id, rec); });
+        if (deleteId != null) records.delete(deleteId);
+        list.forEach(function (rec) { records.set(rec.id, rec); });
+        if (!this._lsWrite(Array.from(records.values()))) {
+          return Promise.reject(new Error("Browser storage is full or blocked"));
+        }
+        return Promise.resolve();
       }
       return new Promise(function (resolve, reject) {
-        var req = self._tx("readwrite").put(rec);
-        req.onsuccess = function () { resolve(rec); };
-        req.onerror = function () { reject(req.error); };
+        var tx = self.db.transaction(STORE, "readwrite");
+        tx.oncomplete = function () { resolve(); };
+        tx.onabort = function () { reject(tx.error || new Error("Database write aborted")); };
+        var os = tx.objectStore(STORE);
+        try {
+          if (replace) os.clear();
+          if (deleteId != null) os.delete(deleteId);
+          list.forEach(function (rec) { os.put(rec); });
+        } catch (err) {
+          try { tx.abort(); } catch (e) {}
+          reject(err);
+        }
       });
+    },
+
+    put: function (rec) {
+      return this.putMany([rec]).then(function () { return rec; });
+    },
+
+    putMany: function (list) {
+      return backupMutation(function () { return Store.writeBatch(list, false); }, false, !!(list && list.length));
     },
 
     del: function (id) {
-      var self = this;
-      if (this.mode !== "idb" || !this.db) {
-        var arr = this._lsRead().filter(function (x) { return x.id !== id; });
-        if (!this._lsWrite(arr)) return Promise.reject(new Error("Browser storage is blocked"));
-        return Promise.resolve();
-      }
-      return new Promise(function (resolve, reject) {
-        var req = self._tx("readwrite").delete(id);
-        req.onsuccess = function () { resolve(); };
-        req.onerror = function () { reject(req.error); };
-      });
-    },
-
-    clearAll: function () {
-      var self = this;
-      if (this.mode !== "idb" || !this.db) {
-        this._lsWrite([]);
-        return Promise.resolve();
-      }
-      return new Promise(function (resolve, reject) {
-        var req = self._tx("readwrite").clear();
-        req.onsuccess = function () { resolve(); };
-        req.onerror = function () { reject(req.error); };
-      });
+      return backupMutation(function () { return Store.writeBatch([], false, id); }, true, true);
     }
   };
 
@@ -1752,8 +1798,10 @@
         .filter(function (r) { return r.section === state.section; })
         .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
       render();
+      return true;
     }).catch(function (err) {
       toast("Could not read the database: " + (err && err.message ? err.message : err), true);
+      return false;
     });
   }
 
@@ -2108,7 +2156,7 @@
     hintImport: document.getElementById("io-hint-import")
   };
 
-  var io = { pane: "export", text: "", parsed: null, armed: false, busy: false };
+  var io = { pane: "export", text: "", exportedAt: null, parsed: null, armed: false, busy: false };
 
   function ioL(ar, en) { return L.lang === "en" ? ar + " · " + en : ar; }
 
@@ -2297,7 +2345,13 @@
   }
 
   function ioApply(parsed, mode) {
-    var incoming = [], seen = {};
+    return backupMutation(function () { return ioApplyRaw(parsed, mode, false); }, mode === "replace", function (result) {
+      return !!(result && result.stats && (result.stats.added > 0 || result.stats.updated > 0));
+    });
+  }
+
+  function ioApplyRaw(parsed, mode, restore) {
+    var incoming = [], seen = Object.create(null);
     (parsed.entries || []).forEach(function (r) {
       var rec = normalizeRecord(r, state.section);
       if (!rec || seen[rec.id]) return;
@@ -2309,26 +2363,17 @@
     var stats = { added: 0, updated: 0, kept: 0, total: incoming.length };
     var wasEmpty = false;
 
-    function writeAll(list) {
-      return list.reduce(function (chain, rec) {
-        return chain.then(function () { return Store.put(rec); });
-      }, Promise.resolve());
-    }
-
     var work = mode === "replace"
-      ? Store.clearAll().then(function () {
-          stats.added = incoming.length;
-          return writeAll(incoming);
-        })
+      ? Store.writeBatch(incoming, true).then(function () { stats.added = incoming.length; })
       : Store.all().then(function (existing) {
           wasEmpty = existing.length === 0;
-          var byId = {}, byKey = {};
+          var byId = Object.create(null), byKey = Object.create(null);
           existing.forEach(function (r) { byId[r.id] = r; byKey[ioKeyOf(r)] = r; });
           var list = [];
           incoming.forEach(function (rec) {
             var cur = byId[rec.id] || byKey[ioKeyOf(rec)];
             if (!cur) { stats.added++; list.push(rec); return; }
-            if ((rec.updatedAt || 0) > (cur.updatedAt || 0)) {
+            if (!restore && (rec.updatedAt || 0) > (cur.updatedAt || 0)) {
               rec.id = cur.id;
               stats.updated++;
               list.push(rec);
@@ -2336,7 +2381,7 @@
               stats.kept++;
             }
           });
-          return writeAll(list);
+          return Store.writeBatch(list, false);
         });
 
     return work.then(function () {
@@ -2344,7 +2389,7 @@
       var inc = parsed.streak && typeof parsed.streak.count === "number"
         ? { count: Math.max(0, Math.round(parsed.streak.count)), last: String(parsed.streak.last || "") }
         : null;
-      if (inc) {
+      if (inc && (!restore || mode === "replace")) {
         var cur = loadStreak();
         var keep = inc;
         if (mode !== "replace") {
@@ -2356,9 +2401,12 @@
 
       // today's review session, so a half-done session carries over
       var rs = parsed.reviewSession;
+      if (restore && mode === "replace") {
+        try { localStorage.removeItem(REVIEW_KEY); } catch (e) {}
+      }
       if (rs && rs.date === dayKey() && Array.isArray(rs.queue)) {
         var local = loadSession();
-        if (mode === "replace" || !local) {
+        if (mode === "replace" || (!local && !restore)) {
           try {
             localStorage.setItem(REVIEW_KEY, JSON.stringify({
               date: rs.date, queue: rs.queue, index: rs.index || 0, results: rs.results || {}
@@ -2407,6 +2455,7 @@
     ioEl.replace.disabled = io.busy || !ready;
     ioEl.copy.disabled = io.busy || !io.text;
     ioEl.download.disabled = io.busy || !io.text;
+    document.getElementById("io-whatsapp").disabled = io.busy || !io.text;
     if (ioEl.share) ioEl.share.disabled = io.busy || !io.text;
     ioEl.pick.disabled = io.busy;
   }
@@ -2426,6 +2475,7 @@
     ioEl.copy.textContent = ioL("نسخ النص", "copy");
     ioEl.share.textContent = ioL("مشاركة", "share");
     ioEl.download.textContent = ioL("تنزيل ملف", "download");
+    document.getElementById("io-whatsapp").textContent = T("WhatsApp backup", "نسخة على واتساب");
     ioEl.pick.textContent = ioL("اختر ملف النسخة", "pick file");
     ioEl.merge.textContent = ioL("استيراد ودمج", "import + merge");
     ioArmedUi();
@@ -2481,6 +2531,7 @@
   function ioRunExport() {
     io.busy = true;
     io.text = "";
+    io.exportedAt = null;
     ioEl.out.value = "";
     ioEl.exportNote.className = "io-note";
     ioEl.exportNote.textContent = T("Building the backup…", "بنجهّز النسخة…");
@@ -2488,6 +2539,7 @@
     Store.all().then(function (all) {
       var payload = ioBuildPayload(all);
       return ioBuildText(payload).then(function (res) {
+        io.exportedAt = payload.exportedAt;
         io.text = res.text;
         ioEl.out.value = res.text;
         var c = ioCounts(all);
@@ -2565,8 +2617,11 @@
   }
 
   function ioDownload() {
-    if (!io.text) return;
-    var blob = new Blob([io.text], { type: "text/plain;charset=utf-8" });
+    if (io.text) backupDownload(io.text);
+  }
+
+  function backupDownload(text) {
+    var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
@@ -2716,6 +2771,9 @@
   ioEl.copy.addEventListener("click", ioCopyText);
   ioEl.share.addEventListener("click", ioShareText);
   ioEl.download.addEventListener("click", ioDownload);
+  document.getElementById("io-whatsapp").addEventListener("click", function () {
+    backupWhatsApp(io.text, { coversThrough: Date.parse(io.exportedAt) || 0 });
+  });
   ioEl.merge.addEventListener("click", function () { ioDoImport("merge"); });
   ioEl.replace.addEventListener("click", function () { ioDoImport("replace"); });
 
@@ -5123,22 +5181,19 @@
     var lang = SECTION_LANG[section] || "en";
     var base = Date.now();
     bulkEl.save.disabled = true;
-    var chain = Promise.resolve();
-    rows.forEach(function (row, i) {
-      chain = chain.then(function () {
-        return Store.put({
-          id: uid(),
-          section: section,
-          word: String(row.word).trim(),
-          meaning: String(row.meaning || "").trim(),
-          sentence: String(row.sentence || "").replace(/^\s+|\s+$/g, ""),
-          lang: lang,
-          createdAt: base + (rows.length - i),
-          updatedAt: base + (rows.length - i)
-        });
-      });
+    var list = rows.map(function (row, i) {
+      return {
+        id: uid(),
+        section: section,
+        word: String(row.word).trim(),
+        meaning: String(row.meaning || "").trim(),
+        sentence: String(row.sentence || "").replace(/^\s+|\s+$/g, ""),
+        lang: lang,
+        createdAt: base + (rows.length - i),
+        updatedAt: base + (rows.length - i)
+      };
     });
-    chain.then(function () {
+    Store.putMany(list).then(function () {
       bulkRows = [];
       bulkSentences = [];
       bulkMismatch = null;
@@ -5600,6 +5655,7 @@
     Store.all().then(renderCounts).catch(function () {});
 
     if (typeof ioI18n === "function") ioI18n();
+    if (backupEl) backupRender();
 
     try { localStorage.setItem(LANG_KEY, L.lang); } catch (e) {}
   }
@@ -5610,9 +5666,455 @@
       if (want === L.lang) return;
       L.lang = want;
       applyLang();
+      backupMutation(function () {}, false).catch(function () {});
       toast(T("Interface language: English", "\u0644\u063a\u0629 \u0627\u0644\u0648\u0627\u062c\u0647\u0629: \u0639\u0631\u0628\u064a"));
     });
   });
+
+  /* Keep the newest full v14 export and one checkpoint before deletion/replacement. */
+  var BACKUP_KEY = "vocab14-auto-backup-v1";
+  var DAILY_BACKUP_KEY = "vocab14-daily-backup-v1";
+  var DAILY_BACKUP_TIME_KEY = "vocab14-daily-backup-time-v1";
+  var DAILY_BACKUP_DEFAULT_TIME = "23:00";
+  var dailyBackupTimer = null;
+  var dailyBackupAttemptedThisSession = Object.create(null);
+  var backupTail = Promise.resolve();
+  var backupState = null, backupCount = null, backupError = false, backupRestoring = false, backupReady = false;
+  var appReady = false;
+  var backupEl = {};
+  ["settings-label", "label", "time", "checkpoint", "restore", "whatsapp", "error", "hint",
+    "warning", "warning-text", "warning-restore", "reminder", "reminder-text", "reminder-send", "reminder-confirm",
+    "wa-last-label", "wa-last", "daily-time", "daily-time-label", "daily-time-hint"].forEach(function (name) {
+    backupEl[name] = document.getElementById("backup-" + name);
+  });
+
+  function backupRead() {
+    var raw = localStorage.getItem(BACKUP_KEY);
+    if (!raw) return null;
+    var bundle = JSON.parse(raw);
+    function valid(item) {
+      return item && typeof item.text === "string" && Number.isFinite(item.count) && item.count >= 0 &&
+        typeof item.time === "string" && Number.isFinite(Date.parse(item.time));
+    }
+    if (!bundle || !valid(bundle.latest) || (bundle.recovery && !valid(bundle.recovery))) {
+      throw new Error("Invalid local backup");
+    }
+    return bundle;
+  }
+
+  function backupTarget() {
+    if (!backupState) return null;
+    var latest = backupState.latest, recovery = backupState.recovery;
+    if (backupCount === 0 && latest.count > 0) return latest;
+    return recovery && recovery.count > 0 ? recovery : latest.count > 0 ? latest : null;
+  }
+
+  function backupDate(snapshot) {
+    return new Intl.DateTimeFormat(L.lang === "ar" ? "ar-EG" : "en", {
+      dateStyle: "medium", timeStyle: "short"
+    }).format(new Date(snapshot.time));
+  }
+
+  function backupDateTime(value) {
+    if (!value) return T("unknown time", "وقت غير معروف");
+    var date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return T("unknown time", "وقت غير معروف");
+    try {
+      return new Intl.DateTimeFormat(L.lang === "ar" ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(date);
+    } catch (e) { return date.toLocaleString(); }
+  }
+
+  function dailyBackupStateRead() {
+    var state = { changes: {}, autoPrepared: {}, lastPrepared: null, confirmedThrough: 0, lastConfirmedAt: 0 };
+    try {
+      var raw = JSON.parse(localStorage.getItem(DAILY_BACKUP_KEY) || "null");
+      if (!raw || typeof raw !== "object") return state;
+      if (raw.changes && typeof raw.changes === "object") {
+        Object.keys(raw.changes).forEach(function (key) {
+          var n = Number(raw.changes[key]);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(key) && Number.isFinite(n) && n > 0) state.changes[key] = n;
+        });
+      }
+      if (raw.autoPrepared && typeof raw.autoPrepared === "object") {
+        Object.keys(raw.autoPrepared).forEach(function (key) {
+          var n = Number(raw.autoPrepared[key]);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(key) && Number.isFinite(n) && n > 0) state.autoPrepared[key] = n;
+        });
+      }
+      if (raw.lastPrepared && Number.isFinite(Number(raw.lastPrepared.at)) && Number(raw.lastPrepared.at) > 0) {
+        state.lastPrepared = {
+          at: Number(raw.lastPrepared.at),
+          coversThrough: Number(raw.lastPrepared.coversThrough) || Number(raw.lastPrepared.at),
+          day: String(raw.lastPrepared.day || ""),
+          automatic: !!raw.lastPrepared.automatic
+        };
+      }
+      state.confirmedThrough = Number(raw.confirmedThrough) || 0;
+      state.lastConfirmedAt = Number(raw.lastConfirmedAt) || 0;
+    } catch (e) {}
+    return state;
+  }
+
+  function dailyBackupStateWrite(state) {
+    try { localStorage.setItem(DAILY_BACKUP_KEY, JSON.stringify(state)); return true; }
+    catch (e) { backupError = true; return false; }
+  }
+
+  function dailyBackupTimeRead() {
+    try {
+      var value = localStorage.getItem(DAILY_BACKUP_TIME_KEY) || DAILY_BACKUP_DEFAULT_TIME;
+      return /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : DAILY_BACKUP_DEFAULT_TIME;
+    } catch (e) { return DAILY_BACKUP_DEFAULT_TIME; }
+  }
+
+  function dailyBackupTimeMinutes() {
+    var parts = dailyBackupTimeRead().split(":");
+    return Number(parts[0]) * 60 + Number(parts[1]);
+  }
+
+  function dailyBackupTimeReached(date) {
+    var d = date || new Date();
+    return d.getHours() * 60 + d.getMinutes() >= dailyBackupTimeMinutes();
+  }
+
+  function dailyBackupPending(state) {
+    var confirmed = Number(state.confirmedThrough) || 0;
+    return Object.keys(state.changes).filter(function (key) {
+      return Number(state.changes[key]) > confirmed;
+    }).sort();
+  }
+
+  function dailyBackupDateLabel(key) {
+    var today = dayKey();
+    var yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    var yesterday = dayKey(yesterdayDate);
+    if (key === today) return T("Today's backup", "نسخة اليوم");
+    if (key === yesterday) return T("Yesterday's backup", "نسخة يوم أمس");
+    var parts = key.split("-");
+    var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    var formatted = date.toLocaleDateString(L.lang === "ar" ? "ar-EG" : "en-US", { dateStyle: "medium" });
+    return T("Backup for " + formatted, "نسخة " + formatted);
+  }
+
+  function backupReminderRender() {
+    if (!backupEl.reminder) return;
+    var daily = dailyBackupStateRead();
+    var pendingDays = dailyBackupPending(daily);
+    var today = dayKey();
+    var due = pendingDays.some(function (key) {
+      return key < today || (key === today && (dailyBackupTimeReached() || daily.autoPrepared[key]));
+    });
+    var hasExport = !!(backupState && ((backupState.latest && backupState.latest.count > 0) || backupTarget()));
+    var visible = appReady && backupReady && hasExport && due;
+    backupEl.reminder.hidden = !visible;
+    if (backupEl["daily-time"] && document.activeElement !== backupEl["daily-time"]) {
+      backupEl["daily-time"].value = dailyBackupTimeRead();
+    }
+    if (backupEl["wa-last"]) {
+      backupEl["wa-last"].textContent = daily.lastConfirmedAt ? backupDateTime(daily.lastConfirmedAt) : T("Not confirmed yet", "لسه مفيش تأكيد");
+      if (daily.lastConfirmedAt) backupEl["wa-last"].dateTime = new Date(daily.lastConfirmedAt).toISOString();
+      else backupEl["wa-last"].removeAttribute("datetime");
+    }
+    if (!visible) return;
+    var firstDay = pendingDays[0];
+    var prepared = daily.lastPrepared;
+    var canConfirm = !!(prepared && pendingDays.some(function (key) {
+      return Number(daily.changes[key]) <= prepared.coversThrough;
+    }));
+    var text = dailyBackupDateLabel(firstDay) + T(": a complete export is ready for WhatsApp.", ": النسخة الكاملة جاهزة لواتساب.");
+    if (canConfirm) {
+      text += T(" Prepared " + backupDateTime(prepared.at) + ". After sending, confirm here.",
+        " اتجهزت " + backupDateTime(prepared.at) + ". بعد ما تبعتها أكد هنا.");
+    }
+    backupEl["reminder-text"].textContent = text;
+    backupEl["reminder-send"].textContent = T("Prepare the full backup in WhatsApp", "جهّز النسخة كاملة على واتساب");
+    backupEl["reminder-send"].disabled = !hasExport;
+    backupEl["reminder-confirm"].textContent = T("Yes, I sent it", "أيوه بعتها");
+    backupEl["reminder-confirm"].hidden = !canConfirm;
+    backupEl["reminder-confirm"].disabled = !canConfirm;
+  }
+
+  function backupRender() {
+    var latest = backupState && backupState.latest;
+    var target = backupTarget();
+    backupEl["settings-label"].textContent = T("Backup settings", "إعدادات النسخ الاحتياطي");
+    backupEl.label.textContent = T("Last on-device backup", "آخر نسخة على الجهاز");
+    backupEl["wa-last-label"].textContent = T("Last confirmed WhatsApp backup", "آخر نسخة مؤكدة على واتساب");
+    backupEl["daily-time-label"].textContent = T("Daily WhatsApp backup time", "ميعاد النسخة اليومية على واتساب");
+    backupEl["daily-time-hint"].textContent = T("Uses this device's local time. Keep the notebook open then. The browser will try to open WhatsApp; if it blocks the popup, a reminder stays here. If the notebook is closed, the reminder appears next time you open it.",
+      "حسب التوقيت المحلي للموبايل. لازم الدفتر يفضل مفتوح وقتها عشان يحاول يفتح واتساب. لو المتصفح منع الفتح أو الدفتر كان مقفول، هتلاقي تذكير بالنسخة أول ما تفتحه.");
+    backupEl.time.textContent = latest ? backupDate(latest) : T("Not saved yet", "لسه مفيش نسخة");
+    if (latest) backupEl.time.dateTime = latest.time;
+    else backupEl.time.removeAttribute("datetime");
+    backupEl.checkpoint.hidden = !target || target === latest;
+    backupEl.checkpoint.textContent = target && target !== latest
+      ? T("Restore from before the last deletion or replacement: ", "الاسترجاع من قبل آخر حذف أو استبدال: ") + backupDate(target) : "";
+    backupEl.restore.textContent = backupEl["warning-restore"].textContent =
+      T("Restore from backup", "استرجاع من النسخة الاحتياطية");
+    backupEl.restore.disabled = backupEl["warning-restore"].disabled = !backupReady || !target || backupRestoring;
+    backupEl.whatsapp.textContent = T("WhatsApp backup", "نسخة على واتساب");
+    backupEl.whatsapp.disabled = !backupReady || !latest || (latest.count === 0 && !target);
+    backupEl.warning.hidden = !appReady || backupCount !== 0 || !target;
+    backupEl["warning-text"].textContent = T("The notebook is empty, but there is a backup on this browser.",
+      "الدفتر فاضي، بس فيه نسخة احتياطية على المتصفح ده.");
+    backupEl.error.hidden = !backupError;
+    backupEl.error.textContent = T("Could not update the local backup. Export a copy to keep it safe.",
+      "النسخة المحلية ما اتحدّثتش. صدّر نسخة عشان تحفظ بياناتك.");
+    backupEl.hint.textContent = T("This backup stays in this browser. To keep a copy elsewhere, choose your own WhatsApp chat or save the file.",
+      "النسخة دي على المتصفح ده بس. عشان تحتفظ بنسخة برّه المتصفح، اختار محادثتك مع نفسك على واتساب أو احفظ الملف.");
+    backupReminderRender();
+  }
+
+  function backupSnapshot(all) {
+    var payload = ioBuildPayload(all);
+    return ioBuildText(payload).then(function (out) {
+      return { text: out.text, time: payload.exportedAt, count: all.length };
+    });
+  }
+
+  function backupWrite(bundle) {
+    localStorage.setItem(BACKUP_KEY, JSON.stringify(bundle));
+    backupState = bundle;
+  }
+
+  // One queued writer per tab; where supported, also serialize across tabs of this origin.
+  function backupQueue(fn) {
+    var job = backupTail.then(function () {
+      return navigator.locks && typeof navigator.locks.request === "function"
+        ? navigator.locks.request(BACKUP_KEY, fn) : fn();
+    });
+    backupTail = job.catch(function () {});
+    return job;
+  }
+
+  function backupMutation(work, destructive, dataChanged) {
+    return backupQueue(function () {
+      var prior, recovery, attempted = true;
+      try {
+        prior = backupRead();
+        recovery = prior && prior.recovery;
+      } catch (e) {
+        // Do not replace a malformed/unreadable prior backup with new data silently.
+        attempted = false;
+        backupError = true;
+      }
+      return Store.all().then(function (before) {
+        if (prior && !before.length && prior.latest.count) recovery = prior.latest;
+        if (!destructive || !before.length || !attempted) return;
+        return backupSnapshot(before).then(function (snapshot) {
+          recovery = snapshot;
+          // Commit the recovery point before the destructive database transaction.
+          backupWrite({ latest: snapshot, recovery: recovery });
+        });
+      }).catch(function () { backupError = true; }).then(work).then(function (result) {
+        return Store.all().then(function (all) {
+          backupCount = all.length;
+          if (!attempted || (!all.length && !destructive && prior && prior.latest.count)) return;
+          if (!all.length && !prior && !recovery) return;
+          return backupSnapshot(all).then(function (snapshot) {
+            backupWrite({ latest: snapshot, recovery: recovery || null });
+            backupError = false;
+          });
+        }).catch(function () { backupError = true; }).then(function () {
+          backupRender();
+          var changed = typeof dataChanged === "function" ? dataChanged(result) : !!dataChanged;
+          if (changed) dailyBackupRecordChange();
+          return result;
+        });
+      });
+    });
+  }
+
+  function backupBoot() {
+    return backupQueue(function () {
+      return Store.all().then(function (all) {
+        backupCount = all.length;
+        backupState = backupRead();
+        if (backupState || !all.length) return;
+        return backupSnapshot(all).then(function (snapshot) {
+          backupWrite({ latest: snapshot, recovery: null });
+        });
+      }).catch(function () {
+        backupError = true;
+      }).then(function () {
+        backupReady = true;
+        backupRender();
+      });
+    });
+  }
+
+  function backupRestore() {
+    if (backupRestoring || !backupTarget()) return;
+    if (backupCount !== 0 && !window.confirm(T(
+      "Add missing entries from this backup? Your existing entries will stay as they are.",
+      "ترجع المدخلات الناقصة من النسخة دي؟ المدخلات اللي عندك هتفضل زي ما هي."))) return;
+    backupRestoring = true;
+    backupRender();
+    backupQueue(function () {
+      return Store.all().then(function (existing) {
+        backupState = backupRead();
+        backupCount = existing.length;
+        var source = backupTarget();
+        if (!source) throw new Error("no-entries");
+        return ioParseText(source.text).then(function (parsed) {
+          return ioApplyRaw(parsed, existing.length ? "merge" : "replace", true);
+        }).then(function (res) {
+          return Store.all().then(function (all) {
+            backupCount = all.length;
+            return backupSnapshot(all).then(function (snapshot) {
+              backupWrite({ latest: snapshot, recovery: null });
+              backupError = false;
+            }).catch(function () { backupError = true; });
+          }).then(function () {
+            if (res.stats && (res.stats.added > 0 || res.stats.updated > 0)) dailyBackupRecordChange();
+            return res;
+          });
+        });
+      });
+    }).then(function (res) {
+      return ioRefresh(res.langChanged).then(function () {
+        toast(T("Restored from backup.", "الاسترجاع تم."));
+      });
+    }).catch(function (err) {
+      toast(T("Restore failed: ", "الاسترجاع ما تمّش: ") + ioErrMsg(err), true);
+    }).finally(function () {
+      backupRestoring = false;
+      backupRender();
+    });
+  }
+
+  // Use the contact chooser, not the public site owner's number.
+  // The scheduled handoff may open a WhatsApp compose with the full export prefilled; it never submits the message.
+  var BACKUP_WA_TARGET = "https://wa.me/?text=";
+  var BACKUP_WA_URL_LIMIT = 2048;
+  function dailyBackupExportSource() {
+    var latest = backupState && backupState.latest;
+    return latest && latest.count ? latest : backupTarget();
+  }
+
+  function dailyBackupRecordPrepared(options) {
+    var state = dailyBackupStateRead();
+    var now = Date.now();
+    var date = options && options.day ? options.day : dayKey(new Date(now));
+    state.lastPrepared = {
+      at: now,
+      coversThrough: options && Number.isFinite(Number(options.coversThrough)) ? Number(options.coversThrough) : now,
+      day: date,
+      automatic: !!(options && options.automatic)
+    };
+    if (options && options.automatic) state.autoPrepared[date] = Number(options.attemptedAt) || now;
+    if (!dailyBackupStateWrite(state)) {
+      toast(T("Could not save the daily backup state.", "ماقدرتش أحفظ حالة النسخة اليومية."), true);
+    }
+    backupReminderRender();
+  }
+
+  function dailyBackupConfirmSent() {
+    var state = dailyBackupStateRead();
+    if (!state.lastPrepared) return;
+    state.confirmedThrough = Math.max(Number(state.confirmedThrough) || 0, Number(state.lastPrepared.coversThrough) || Number(state.lastPrepared.at));
+    state.lastConfirmedAt = Date.now();
+    if (!dailyBackupStateWrite(state)) {
+      toast(T("Could not save the WhatsApp backup confirmation.", "ماقدرتش أحفظ تأكيد نسخة واتساب."), true);
+      return;
+    }
+    backupReminderRender();
+  }
+
+  function dailyBackupRecordChange() {
+    var state = dailyBackupStateRead();
+    state.changes[dayKey()] = Date.now();
+    dailyBackupStateWrite(state);
+    backupReminderRender();
+    dailyBackupMaybePrepare();
+  }
+
+  function dailyBackupMaybePrepare() {
+    if (!appReady || !backupReady) return;
+    var now = new Date();
+    var today = dayKey(now);
+    var state = dailyBackupStateRead();
+    var changedAt = Number(state.changes[today]) || 0;
+    if (!changedAt || changedAt <= (Number(state.confirmedThrough) || 0) || !dailyBackupTimeReached(now)) {
+      backupReminderRender();
+      return;
+    }
+    if (state.autoPrepared[today] || dailyBackupAttemptedThisSession[today]) {
+      backupReminderRender();
+      return;
+    }
+    dailyBackupAttemptedThisSession[today] = true;
+    state.autoPrepared[today] = now.getTime();
+    dailyBackupStateWrite(state);
+    var source = dailyBackupExportSource();
+    backupReminderRender();
+    if (source) backupWhatsApp(source.text, { automatic: true, day: today, attemptedAt: now.getTime(), coversThrough: now.getTime() });
+  }
+
+  function backupWhatsApp(text, options) {
+    if (!text) return;
+    var url = BACKUP_WA_TARGET + encodeURIComponent(text);
+    if (url.length <= BACKUP_WA_URL_LIMIT) {
+      window.open(url, "_blank", "noopener,noreferrer");
+      dailyBackupRecordPrepared(options);
+      return;
+    }
+    var file = typeof File === "function" ? new File([text], ioFileName(), { type: "text/plain" }) : null;
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file] }).then(function () {
+        dailyBackupRecordPrepared(options);
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") {
+          if (options && options.automatic) dailyBackupRecordPrepared(options);
+          return;
+        }
+        backupDownload(text);
+        dailyBackupRecordPrepared(options);
+        toast(T("Backup downloaded. Send the file to yourself on WhatsApp.", "النسخة اتنزّلت. ابعت الملف لنفسك على واتساب."));
+      });
+    } else {
+      backupDownload(text);
+      dailyBackupRecordPrepared(options);
+      toast(T("Backup downloaded. Send the file to yourself on WhatsApp.", "النسخة اتنزّلت. ابعت الملف لنفسك على واتساب."));
+    }
+  }
+
+  backupEl.restore.addEventListener("click", backupRestore);
+  backupEl["warning-restore"].addEventListener("click", backupRestore);
+  backupEl["reminder-send"].addEventListener("click", function () {
+    var source = dailyBackupExportSource();
+    if (source) backupWhatsApp(source.text, { coversThrough: Date.now() });
+  });
+  backupEl["reminder-confirm"].addEventListener("click", dailyBackupConfirmSent);
+  backupEl["daily-time"].addEventListener("change", function () {
+    var value = backupEl["daily-time"].value;
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) value = DAILY_BACKUP_DEFAULT_TIME;
+    try { localStorage.setItem(DAILY_BACKUP_TIME_KEY, value); }
+    catch (e) { toast(T("Could not save the daily backup time.", "ماقدرتش أحفظ ميعاد النسخة اليومية."), true); }
+    backupEl["daily-time"].value = value;
+    backupReminderRender();
+    dailyBackupMaybePrepare();
+  });
+  backupEl.whatsapp.addEventListener("click", function () {
+    var source = dailyBackupExportSource();
+    if (source) backupWhatsApp(source.text, { coversThrough: Date.now() });
+  });
+  window.addEventListener("storage", function (ev) {
+    if (ev.key === DAILY_BACKUP_KEY || ev.key === DAILY_BACKUP_TIME_KEY) {
+      backupReminderRender();
+      dailyBackupMaybePrepare();
+      return;
+    }
+    if (ev.key !== BACKUP_KEY || !backupReady) return;
+    Store.all().then(function (all) {
+      backupCount = all.length;
+      backupState = backupRead();
+      backupRender();
+    }).catch(function () { backupError = true; backupRender(); });
+  });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) dailyBackupMaybePrepare(); });
+  window.addEventListener("focus", dailyBackupMaybePrepare);
 
   /* ---------------- boot ---------------- */
 
@@ -5627,7 +6129,14 @@
       el.dbStatus.className = "warn";
       el.dbStatus.title = "IndexedDB is not available in this context, so the page is using browser local storage instead. Open the file from a web address (http/https) for the full database.";
     }
-    return loadSection();
+    return backupBoot().then(loadSection).then(function (loaded) {
+      if (!loaded) return;
+      appReady = true;
+      backupRender();
+      document.body.classList.remove("is-loading");
+      dailyBackupMaybePrepare();
+      if (!dailyBackupTimer) dailyBackupTimer = window.setInterval(dailyBackupMaybePrepare, 30000);
+    });
   }).catch(function (err) {
     el.dbStatus.textContent = "database error";
     el.dbStatus.className = "warn";
