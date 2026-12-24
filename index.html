@@ -2439,7 +2439,7 @@
       <span class="dict-tab-txt">Fire Dictionary<em class="dict-tab-ar">(دوّر على أي كلمة إنجليزي... هتلاقيها)</em></span>
     </button>
     <button class="tab" role="tab" id="tab-interview" aria-selected="false" aria-controls="interview-panel" data-section="interview">
-      <span class="sig" aria-hidden="true">▮</span> إنترفيو <span class="n" id="iv-tab-n">0</span>
+      <span class="sig" aria-hidden="true">▮</span> <span id="iv-tab-txt">إنترفيو</span> <span class="n" id="iv-tab-n">0</span>
     </button>
     <button class="tab" role="tab" id="tab-grammar" aria-selected="false" aria-controls="grammar-panel" data-section="grammar">
       <span class="sig" aria-hidden="true">▮</span> Grammar <span class="n" data-count="grammar">0</span>
@@ -2577,7 +2577,7 @@
     <div class="panel-head dict-top">
       <button type="button" class="dict-back" id="iv-back" aria-label="رجوع">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
-        <span>رجوع</span>
+        <span id="iv-back-txt">رجوع</span>
       </button>
       <h2 id="iv-title">مصطلحات الإنترفيو</h2>
       <span class="meta" id="iv-meta"></span>
@@ -2593,7 +2593,7 @@
     <div class="dict-search">
       <div class="search">
         <span class="glyph" aria-hidden="true">&gt;_</span>
-        <label class="sr-only" for="iv-q">ابحث في مصطلحات الإنترفيو</label>
+        <label class="sr-only" for="iv-q" id="iv-q-label">ابحث في مصطلحات الإنترفيو</label>
         <input type="text" id="iv-q" dir="auto" placeholder="اكتب كلمة إنجليزي أو عربي…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
       </div>
     </div>
@@ -2606,26 +2606,26 @@
       <div class="iv-modal-box" role="dialog" aria-modal="true" aria-labelledby="iv-modal-title">
         <h3 id="iv-modal-title">إضافة</h3>
         <div class="iv-field" id="iv-f-cat">
-          <label for="iv-m-cat">الشخصية</label>
+          <label for="iv-m-cat" id="iv-l-cat">الشخصية</label>
           <select id="iv-m-cat"></select>
         </div>
         <div class="iv-field" id="iv-f-name" hidden>
-          <label for="iv-m-name">اسم الشخصية</label>
+          <label for="iv-m-name" id="iv-l-name">اسم الشخصية</label>
           <input type="text" id="iv-m-name" placeholder="مثال: المتفائل" autocomplete="off" />
         </div>
         <p class="iv-qline" id="iv-m-qline" dir="ltr" hidden></p>
         <div class="iv-field" id="iv-f-q">
-          <label for="iv-m-q">السؤال بالإنجليزي</label>
+          <label for="iv-m-q" id="iv-l-q">السؤال بالإنجليزي</label>
           <input type="text" id="iv-m-q" dir="ltr" placeholder="Tell me about a time…" autocomplete="off" />
         </div>
         <div class="iv-field" id="iv-f-mean">
-          <label for="iv-m-mean">معنى السؤال بالعربي</label>
+          <label for="iv-m-mean" id="iv-l-mean">معنى السؤال بالعربي</label>
           <input type="text" id="iv-m-mean" placeholder="احكيلي عن مرة…" autocomplete="off" />
         </div>
         <div class="iv-field" id="iv-f-ans">
-          <label for="iv-m-ans">الإجابة بالإنجليزي (عدّلها على مقاسك)</label>
+          <label for="iv-m-ans" id="iv-l-ans">الإجابة بالإنجليزي (عدّلها على مقاسك)</label>
           <textarea id="iv-m-ans" rows="5" lang="en" dir="ltr" inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="true" placeholder="Write your answer in English…"></textarea>
-          <p class="iv-hint">اكتب إنجليزي بس. إنجليزيك بيتحفظ زي ما هو، والترجمة العربية بتتحط تحته لوحدها.</p>
+          <p class="iv-hint" id="iv-ans-hint">اكتب إنجليزي بس. إنجليزيك بيتحفظ زي ما هو، والترجمة العربية بتتحط تحته لوحدها.</p>
           <div class="iv-ai-row">
             <button type="button" class="btn ghost small iv-ai-btn" id="iv-m-polish"><span class="iv-ai-ic" aria-hidden="true"></span>ظبّطها بالفاير إيه آي</button>
             <button type="button" class="btn ghost small" id="iv-m-restore" hidden>رجّع كلامي</button>
@@ -11207,6 +11207,7 @@
     meta: document.getElementById("iv-meta"),
     tabN: document.getElementById("iv-tab-n"),
     back: document.getElementById("iv-back"),
+    panel: document.getElementById("interview-panel"),
     addQ: document.getElementById("iv-add-q"),
     addCat: document.getElementById("iv-add-cat"),
     modal: document.getElementById("iv-modal"),
@@ -11233,6 +11234,13 @@
   var ivCustom = { cats: [], items: [], ov: {} };   /* his own additions + his edited answers */
   var ivMode = null;                        /* "cat" | "q" */
   var ivEditing = null;
+
+  /* the tab label comes from the same place as every other label in the app */
+  function ivApplyLang() {
+    /* only the tab label follows the interface language; the rest of the section stays Arabic */
+    var tab = document.getElementById("iv-tab-txt");
+    if (tab) tab.textContent = T("Interview", "إنترفيو");
+  }
 
   function ivEsc(t) {
     return String(t == null ? "" : t)
@@ -11390,9 +11398,6 @@
     acts.className = "iv-acts";
     acts.appendChild(ivActBtn("copy", "انسخ السؤال والإجابة", SVG_COPY, function () {
       ivCopy(item.en + "\n" + (item.mean ? item.mean + "\n" : "") + item.ans + "\n" + (item.ansAr || ""));
-    }));
-    acts.appendChild(ivActBtn("plus", "ضيف السؤال في قسم", SVG_PLUS, function () {
-      openDictAdd([item.en, item.ans, ""]);
     }));
     if (item.builtin) {
       acts.appendChild(ivActBtn("copy", "عدّل الإجابة على مقاسك", SVG_EDIT, function () {
@@ -11705,6 +11710,11 @@
   if (ivEl.modal) ivEl.modal.addEventListener("click", function (ev) { if (ev.target === ivEl.modal) ivModalShow(false); });
   if (ivEl.addCat) ivEl.addCat.addEventListener("click", function () { ivOpenModal("cat", null); });
   if (ivEl.addQ) ivEl.addQ.addEventListener("click", function () { ivOpenModal("q", null); });
+  ivApplyLang();
+  /* follow the app's own interface-language switch (the عربي / English buttons) */
+  Array.prototype.forEach.call(document.querySelectorAll(".lang-btn"), function (b) {
+    b.addEventListener("click", function () { setTimeout(ivApplyLang, 0); });
+  });
 
   function showInterview() {
     if (state.section && state.section !== "interview") ivReturnSection = state.section;
