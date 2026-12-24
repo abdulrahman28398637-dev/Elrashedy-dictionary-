@@ -1768,14 +1768,14 @@
   .dict-tab-txt{display:flex;flex-direction:column;gap:2px;line-height:1.25;text-align:start}
   .dict-tab-ar{font-style:normal;font-size:9.5px;letter-spacing:0;color:var(--ink-mute);direction:rtl;unicode-bidi:isolate;font-weight:400}
   /* ---------- Fire Dictionary: its own full screen ---------- */
-  #dict-panel.dict-screen{
+  .panel.dict-screen{
     position:fixed; inset:0; z-index:200;
     margin:0; border:0; border-radius:0; max-width:none;
     background:var(--bg);
     padding:0 14px 28px;
     overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
   }
-  #dict-panel.dict-screen .dict-top{
+  .panel.dict-screen .dict-top{
     position:sticky; top:0; z-index:3;
     display:flex; align-items:center; gap:10px; flex-wrap:nowrap;
     margin:0 -14px 6px; padding:11px 14px 11px;
@@ -1783,10 +1783,10 @@
     border-bottom:1px solid var(--line-2);
     box-shadow:0 10px 18px -18px rgba(0,0,0,.9);
   }
-  #dict-panel.dict-screen .dict-top h2{font-size:16px; margin:0; flex:1 1 auto; min-width:0}
-  #dict-panel.dict-screen .dict-search,
-  #dict-panel.dict-screen .dict-list,
-  #dict-panel.dict-screen .dict-credit{max-width:none}
+  .panel.dict-screen .dict-top h2{font-size:16px; margin:0; flex:1 1 auto; min-width:0}
+  .panel.dict-screen .dict-search,
+  .panel.dict-screen .dict-list,
+  .panel.dict-screen .dict-credit{max-width:none}
   html.dict-open, body.dict-open{overflow:hidden}
   html.dict-open .ai-fab-note{display:none}
   .dict-back{
@@ -1798,6 +1798,59 @@
   }
   .dict-back:active{transform:translateY(1px)}
   .dict-back svg{width:15px; height:15px; display:block}
+
+  /* ---------- interview terms ---------- */
+  .iv-list{display:grid; gap:8px; margin-top:12px}
+  .iv-card{border:1px solid var(--line-2); border-radius:var(--radius-sm); background:var(--panel); padding:11px 13px}
+  .iv-top{display:flex; align-items:flex-start; gap:9px; flex-wrap:wrap; justify-content:space-between}
+  .iv-q{font-family:var(--mono); font-size:14px; font-weight:700; line-height:1.45; color:var(--ink);
+    direction:ltr; unicode-bidi:isolate; flex:1 1 60%; min-width:0; text-align:left}
+  .iv-cat{flex:0 0 auto; font-family:var(--sans); font-size:10.5px; font-weight:700; color:var(--teal);
+    border:1px solid var(--line-2); border-radius:999px; padding:2px 9px; background:var(--panel-2); white-space:nowrap}
+  .iv-mean{margin:6px 0 0; font-size:13px; line-height:1.6; color:var(--ink-mute); direction:rtl; text-align:right}
+  .iv-a{margin:7px 0 0; font-size:14.5px; line-height:1.8; color:var(--ink-dim); direction:ltr; text-align:left}
+  .iv-acts{display:flex; gap:6px; margin-top:9px}
+  .iv-bar{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .iv-add{appearance:none; cursor:pointer; border:1px solid var(--line-2); border-radius:999px;
+    background:var(--panel-2); color:var(--teal); font-family:var(--sans); font-size:12.5px; font-weight:800;
+    padding:8px 14px}
+  .iv-add:active{transform:translateY(1px)}
+  .iv-del{color:#ff8a76 !important; border-color:rgba(255,120,100,.45) !important}
+  .iv-modal{position:fixed; inset:0; z-index:320; background:rgba(4,6,12,.72);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    display:flex; align-items:center; justify-content:center; padding:18px}
+  .iv-modal[hidden]{display:none}
+  .iv-modal-box{width:100%; max-width:460px; max-height:88vh; overflow-y:auto;
+    background:var(--panel-2); border:1px solid var(--line-2); border-radius:16px; padding:16px}
+  .iv-modal-box h3{margin:0 0 12px; font-size:15px}
+  .iv-field{display:flex; flex-direction:column; gap:5px; margin-bottom:10px}
+  .iv-field label{font-size:11.5px; color:var(--ink-mute); font-weight:700}
+  .iv-field input, .iv-field select, .iv-field textarea{
+    width:100%; box-sizing:border-box; padding:10px; border-radius:10px;
+    border:1px solid var(--line-2); background:var(--panel); color:var(--ink);
+    font-family:var(--sans); font-size:13.5px}
+  .iv-field textarea{resize:vertical; line-height:1.6}
+  .iv-a-ar{margin:4px 0 0; font-size:13.5px; line-height:1.7; color:var(--ink-mute); direction:rtl; text-align:right}
+  .iv-a-ar.is-pending{font-style:italic; opacity:.75}
+  .iv-hint{margin:6px 0 0; font-size:12px; line-height:1.6; color:var(--ink-mute)}
+  .iv-ai-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:9px}
+  .iv-ai-btn{display:inline-flex; align-items:center; gap:7px}
+  .iv-ai-ic{width:15px; height:15px; display:inline-block; background:currentColor; -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.6l1.9 5.1 5.1 1.9-5.1 1.9L12 16.6l-1.9-5.1L5 9.6l5.1-1.9L12 2.6zM18.6 15.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3z'/></svg>") no-repeat center/contain; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.6l1.9 5.1 5.1 1.9-5.1 1.9L12 16.6l-1.9-5.1L5 9.6l5.1-1.9L12 2.6zM18.6 15.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3z'/></svg>") no-repeat center/contain}
+  .iv-ai-msg{margin:7px 0 0; font-size:12.5px; line-height:1.6; color:var(--ink-mute); min-height:0}
+  .iv-ai-msg.is-err{color:#ff8b8b}
+  .iv-qline{margin:0 0 10px; padding:9px 11px; border-radius:10px; background:var(--panel);
+    border:1px solid var(--line-2); font-family:var(--mono); font-size:12.5px; color:var(--ink-dim); line-height:1.5}
+  .iv-modal-actions{display:flex; gap:8px; justify-content:flex-start; margin-top:6px}
+  .iv-modal-msg{min-height:16px; margin:8px 0 0; font-size:11.5px; color:#ffb4a8}
+  .iv-group{display:flex; align-items:center; gap:8px; margin:16px 0 2px; font-size:14px; letter-spacing:-.01em}
+  .iv-group .iv-g-ic, .iv-cat .iv-c-ic{display:inline-flex; align-items:center; justify-content:center; color:var(--gold, #ffc247)}
+  .iv-group .iv-g-ic svg{width:16px; height:16px; display:block}
+  .iv-cat .iv-c-ic svg{width:12px; height:12px; display:block}
+  .iv-cat .iv-c-ic{margin-inline-end:4px; color:var(--teal)}
+  .iv-group .iv-g-t{flex:0 0 auto}
+  .iv-group:first-child{margin-top:6px}
+  .iv-empty{margin:6px 0 4px; font-size:12.5px; color:var(--ink-mute); line-height:1.6}
+  .iv-group span{font-family:var(--mono); font-size:11px; color:var(--ink-mute); border:1px solid var(--line-2); border-radius:999px; padding:1px 8px}
 
   .dict-search{margin-top:14px;max-width:560px}
   .dict-list{display:grid;gap:8px;margin-top:12px;max-width:640px}
@@ -2385,6 +2438,9 @@
       </svg>
       <span class="dict-tab-txt">Fire Dictionary<em class="dict-tab-ar">(دوّر على أي كلمة إنجليزي... هتلاقيها)</em></span>
     </button>
+    <button class="tab" role="tab" id="tab-interview" aria-selected="false" aria-controls="interview-panel" data-section="interview">
+      <span class="sig" aria-hidden="true">▮</span> إنترفيو <span class="n" id="iv-tab-n">0</span>
+    </button>
     <button class="tab" role="tab" id="tab-grammar" aria-selected="false" aria-controls="grammar-panel" data-section="grammar">
       <span class="sig" aria-hidden="true">▮</span> Grammar <span class="n" data-count="grammar">0</span>
     </button>
@@ -2513,6 +2569,74 @@
         <button type="button" class="btn small" id="btn-prev">← Prev</button>
         <span class="pagebox" id="pagebox">page <b>1</b> / 1</span>
         <button type="button" class="btn small" id="btn-next">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="interview-panel" role="tabpanel" aria-labelledby="tab-interview" hidden>
+    <div class="panel-head dict-top">
+      <button type="button" class="dict-back" id="iv-back" aria-label="رجوع">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+        <span>رجوع</span>
+      </button>
+      <h2 id="iv-title">مصطلحات الإنترفيو</h2>
+      <span class="meta" id="iv-meta"></span>
+    </div>
+
+    <p class="g-note" id="iv-note">أسئلة الإنترفيو بالإنجليزي لحديثي التخرج، مقسّمة على شخصيات. تحت كل سؤال معناه بالعربي، وتحت كل إجابة ترجمتها العربية. الإجابات نماذج إنجليزي بصيغة المتكلم فيها أقواس تملأها بنفسك — عدّل أي إجابة من زرار القلم، والترجمة بتتحدث لوحدها.</p>
+
+    <div class="iv-bar">
+      <button type="button" class="iv-add" id="iv-add-q">+ سؤال لشخصية</button>
+      <button type="button" class="iv-add" id="iv-add-cat">+ شخصية جديدة</button>
+    </div>
+
+    <div class="dict-search">
+      <div class="search">
+        <span class="glyph" aria-hidden="true">&gt;_</span>
+        <label class="sr-only" for="iv-q">ابحث في مصطلحات الإنترفيو</label>
+        <input type="text" id="iv-q" dir="auto" placeholder="اكتب كلمة إنجليزي أو عربي…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+      </div>
+    </div>
+
+    <div class="dict-status" id="iv-status" role="status" aria-live="polite"></div>
+    <div class="iv-list" id="iv-list"></div>
+    <p class="dict-credit" id="iv-credit">المصادر: أسئلة الكفاءات والسلوك المتعارف عليها في الإنترفيوهات (competency-based questions وطريقة STAR)، ومجموعات أسئلة الـHR الشائعة لحديثي التخرج — مجمّعة ومكتوبة بالعامية، مش من كتاب واحد.</p>
+
+    <div class="iv-modal" id="iv-modal" hidden>
+      <div class="iv-modal-box" role="dialog" aria-modal="true" aria-labelledby="iv-modal-title">
+        <h3 id="iv-modal-title">إضافة</h3>
+        <div class="iv-field" id="iv-f-cat">
+          <label for="iv-m-cat">الشخصية</label>
+          <select id="iv-m-cat"></select>
+        </div>
+        <div class="iv-field" id="iv-f-name" hidden>
+          <label for="iv-m-name">اسم الشخصية</label>
+          <input type="text" id="iv-m-name" placeholder="مثال: المتفائل" autocomplete="off" />
+        </div>
+        <p class="iv-qline" id="iv-m-qline" dir="ltr" hidden></p>
+        <div class="iv-field" id="iv-f-q">
+          <label for="iv-m-q">السؤال بالإنجليزي</label>
+          <input type="text" id="iv-m-q" dir="ltr" placeholder="Tell me about a time…" autocomplete="off" />
+        </div>
+        <div class="iv-field" id="iv-f-mean">
+          <label for="iv-m-mean">معنى السؤال بالعربي</label>
+          <input type="text" id="iv-m-mean" placeholder="احكيلي عن مرة…" autocomplete="off" />
+        </div>
+        <div class="iv-field" id="iv-f-ans">
+          <label for="iv-m-ans">الإجابة بالإنجليزي (عدّلها على مقاسك)</label>
+          <textarea id="iv-m-ans" rows="5" lang="en" dir="ltr" inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="true" placeholder="Write your answer in English…"></textarea>
+          <p class="iv-hint">اكتب إنجليزي بس. إنجليزيك بيتحفظ زي ما هو، والترجمة العربية بتتحط تحته لوحدها.</p>
+          <div class="iv-ai-row">
+            <button type="button" class="btn ghost small iv-ai-btn" id="iv-m-polish"><span class="iv-ai-ic" aria-hidden="true"></span>ظبّطها بالفاير إيه آي</button>
+            <button type="button" class="btn ghost small" id="iv-m-restore" hidden>رجّع كلامي</button>
+          </div>
+          <p class="iv-ai-msg" id="iv-m-ai-msg"></p>
+        </div>
+        <div class="iv-modal-actions">
+          <button type="button" class="btn ghost small" id="iv-m-cancel">إلغاء</button>
+          <button type="button" class="btn primary small" id="iv-m-save">حفظ</button>
+        </div>
+        <p class="iv-modal-msg" id="iv-m-msg" role="status" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -3565,7 +3689,9 @@
 
   function setSection(section) {
     if (section === "dict") { showDict(); return; }
+    if (section === "interview") { showInterview(); return; }
     if (typeof dictEl !== "undefined" && dictEl && dictEl.panel) dictEl.panel.hidden = true;
+    if (typeof ivEl !== "undefined" && ivEl && ivEl.panel) ivEl.panel.hidden = true;
     if (section === GRAMMAR) { showGrammar(); return; }
     if (section === SYN) { showSynonyms(); return; }
     if (section === MIS) { showMistakes(); return; }
@@ -3840,6 +3966,40 @@
 
   function normalizeRecord(raw, fallbackSection) {
     if (!raw || typeof raw !== "object") return null;
+    if (raw.section === "iv") {
+      var ivId = typeof raw.id === "string" && raw.id ? raw.id : uid();
+      var ivCreated = typeof raw.createdAt === "number" ? raw.createdAt : Date.now();
+      var ivUpdated = typeof raw.updatedAt === "number" ? raw.updatedAt : Date.now();
+      if (raw.kind === "ov") {
+        var ovKey = String(raw.key != null ? raw.key : "").trim();
+        var ovAns = String(raw.ans != null ? raw.ans : "").trim();
+        if (!ovKey || !ovAns) return null;
+        return {
+          id: ivId, section: "iv", kind: "ov", key: ovKey, ans: ovAns,
+          ansAr: String(raw.ansAr != null ? raw.ansAr : "").trim(),
+          arState: String(raw.arState != null ? raw.arState : "").trim(),
+          createdAt: ivCreated, updatedAt: ivUpdated
+        };
+      }
+      if (raw.kind === "cat") {
+        var ivName = String(raw.name != null ? raw.name : "").trim();
+        if (!ivName) return null;
+        return { id: ivId, section: "iv", kind: "cat", name: ivName, createdAt: ivCreated, updatedAt: ivUpdated };
+      }
+      var ivQ = String(raw.q != null ? raw.q : "").trim();
+      var ivA = String(raw.ans != null ? raw.ans : "").trim();
+      if (!ivQ || !ivA) return null;
+      return {
+        id: ivId, section: "iv", kind: "q",
+        catId: String(raw.catId != null ? raw.catId : "").trim(),
+        q: ivQ,
+        mean: String(raw.mean != null ? raw.mean : "").trim(),
+        ans: ivA,
+        ansAr: String(raw.ansAr != null ? raw.ansAr : "").trim(),
+        arState: String(raw.arState != null ? raw.arState : "").trim(),
+        createdAt: ivCreated, updatedAt: ivUpdated
+      };
+    }
     if (raw.section === GRAMMAR) {
       var gtitle = String(raw.title != null ? raw.title : "").trim();
       if (!gtitle) return null;
@@ -10888,6 +11048,717 @@
     }
   });
 
+
+  /* ---------------- interview terms for fresh graduates, by personality ---------------- */
+  var IV_ICONS = {
+    crown: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.6 7.6 7.2 10.7 12 4.4l4.8 6.3 4.6-3.1-1.9 10.6a1 1 0 0 1-1 .8H5.5a1 1 0 0 1-1-.8z"/></svg>',
+    calm: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg>',
+    social: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.1"/><path d="M3.6 19.2c.6-3 2.8-4.8 5.4-4.8s4.8 1.8 5.4 4.8"/><circle cx="17.2" cy="9.6" r="2.5"/><path d="M15.6 14.7c2.1.2 3.8 1.7 4.4 4.3"/></svg>',
+    detail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2"/><path d="M15.4 15.4 20.4 20.4"/></svg>',
+    creative: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.1a5.7 5.7 0 0 1 3.3 10.3c-.5.4-.8 1-.8 1.6h-5c0-.6-.3-1.2-.8-1.6A5.7 5.7 0 0 1 12 3.1Z"/><path d="M9.6 17.6h4.8M10.4 20.2h3.2"/></svg>',
+    fire: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.7 2.2c.4 2.1 1.7 3.4 3.2 4.8 1.8 1.7 3.1 3.4 3.1 6a7 7 0 0 1-14 0c0-1.9.8-3.3 1.9-4.6.2 1.2.9 2 1.8 2.4-.3-2.6.6-5.6 4-8.6Z"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg>'
+  };
+
+  var IV_CATS = [
+    { key: "lead", label: "القيادي", icon: "crown" },
+    { key: "calm", label: "الهادئ", icon: "calm" },
+    { key: "social", label: "الاجتماعي", icon: "social" },
+    { key: "detail", label: "الدقيق", icon: "detail" },
+    { key: "creative", label: "المبدع", icon: "creative" },
+    { key: "pressure", label: "اللي بيشتغل تحت ضغط", icon: "fire" }
+  ];
+  var IV_ITEMS = [
+    ["Tell me about a time you led a team.", "احكيلي عن مرة قدت فيها فريق.", "I led a small team on [project]. I split the work by skill, agreed one clear goal and a deadline, and checked in daily until we delivered [result].", "قدت فريق صغير في [مشروع]. قسّمت الشغل على حسب مهارة كل واحد، واتفقنا على هدف وموعد واضحين، وتابعت يومياً لحد ما سلّمنا [النتيجة].", "lead"],
+    ["How do you handle a team member who is not delivering?", "بتتعامل إزاي مع عضو فريق مش بيسلّم شغله؟", "I talk to them privately first to find the real reason. Then we agree one clear goal and a date, and I follow up. Escalating is my last step, not my first.", "بكلمه لوحده الأول عشان أعرف السبب الحقيقي. بعدها بنتفق على هدف واحد وموعد واضحين، وأتابع معاه. التصعيد عندي آخر خطوة مش أول خطوة.", "lead"],
+    ["How do you delegate work?", "بتوزّع الشغل إزاي؟", "I match tasks to each person's strength, spell out the result and the deadline, leave room for their own method, and follow up without doing their work for them.", "بوزّع المهام على حسب مهارة كل واحد، وبوضّح النتيجة المطلوبة والموعد، وبسيب له مساحة لطريقته، وأتابع من غير ما أعمل شغله بداله.", "lead"],
+    ["Tell me about a decision you made with incomplete information.", "قرار خدته ومعلوماتك كانت ناقصة؟", "I decide with what I have, write down what I know and what I assumed, and check the result afterwards. If an assumption was wrong, I correct course fast.", "باخد القرار بالمعلومات اللي عندي، وبكتب إيه اللي عارفه وإيه اللي افترضته، وبراجع النتيجة بعدها. ولو الافتراض طلع غلط بعدّل بسرعة.", "lead"],
+    ["How do you handle conflict inside a team?", "بتتعامل إزاي مع خلاف جوه الفريق؟", "I separate the person from the idea, hear both sides, name the real problem, and propose a solution with criteria everyone can see.", "بفصل بين الشخص والفكرة، وبسمع الطرفين، وبحدد المشكلة الحقيقية، وبقترح حل بمعايير الكل شايفها.", "lead"],
+    ["How do you motivate people?", "بتحفّز الناس إزاي؟", "I motivate with clear goals and visible credit. Everyone knows what they own and why it matters, and I remove obstacles instead of pushing harder.", "بحفّز بهدف واضح وتقدير ظاهر: كل واحد عارف هو مسؤول عن إيه وليه، وبشيل العوائق من طريقه بدل ما أضغط عليه أكتر.", "lead"],
+    ["Describe a time you took ownership of a failure.", "احكيلي عن مرة اتحمّلت فيها مسؤولية فشل.", "I say it was my mistake without softening it, explain what I learned, and put one concrete step in place so it cannot repeat.", "بقول إنها غلطتي من غير تلميع، وبشرح اللي اتعلمته، وبحط خطوة واحدة عملية تمنع تكرارها.", "lead"],
+    ["How do you set priorities for a team?", "بتحدد أولويات الفريق إزاي؟", "I rank by impact and urgency: whatever blocks someone else comes first, then the work with the biggest result, with a short daily review.", "برتب بالأثر والإلحاح: أي حاجة بتوقف حد تاني بتيجي الأول، بعدها الشغل اللي نتيجته أكبر، مع مراجعة قصيرة كل يوم.", "lead"],
+    ["Why should you lead and not someone else?", "ليه انت اللي تقود مش حد تاني؟", "I don't claim to be the best in the room. What I bring is structure, listening, and getting the team to the result on time, and that is what repeats in my work.", "مش بزعم إني أحسن واحد في القعدة. اللي بقدمه هو التنظيم والسمع وتوصيل الفريق للنتيجة في وقتها، وده اللي بيتكرر في شغلي.", "lead"],
+    ["How do you handle a teammate who takes credit for your work?", "زميل بينسب شغلك لنفسه؟", "I talk to them privately and calmly, point to the facts, and if it continues I document it and raise it with the manager in confidence.", "بكلمه لوحده بهدوء، وببيّن الحقائق، ولو اتكرر بوثّق وبكلم المدير بخصوصية.", "lead"],
+    ["How do you make sure your team understands a goal?", "بتتأكد إن الفريق فاهم الهدف إزاي؟", "I explain the goal in plain words, ask each person to repeat it in their own words, and write it where the whole team can see it.", "بشرح الهدف بكلام بسيط، وبسأل كل واحد يعيده بصيغته، وبكتبه في مكان الفريق كله يشوفه.", "lead"],
+    ["Tell me about a time you had to give tough feedback.", "مرة اديت فيها فيدباك صعب؟", "I give it about the behaviour, not the person, in private, with one concrete example and one clear step to improve.", "بدي الفيدباك على السلوك مش على الشخص، وبخصوصية، ومع مثال واحد وخطوة واحدة واضحة للتحسين.", "lead"],
+    ["How do you handle a team that misses a deadline?", "فريق فاته موعد التسليم؟", "I find the real cause first, then we split the responsibility and adjust the plan instead of looking for someone to blame.", "بفهم السبب الحقيقي الأول، وبعدها بنوزّع المسؤولية ونعدّل الخطة بدل ما ندور على حد نلومه.", "lead"],
+    ["How do you decide who does what?", "بتقرر مين يعمل إيه إزاي؟", "I assign by skill and available time, and I agree the expected result with each person before we start.", "بوزّع على حسب المهارة والوقت المتاح، وبتفق مع كل واحد على النتيجة المطلوبة قبل ما نبدأ.", "lead"],
+    ["How do you lead without a title?", "بتقود من غير لقب إداري إزاي؟", "I lead by the work: I solve a problem, make the direction clear, and help others. People follow whoever makes their job easier.", "بقتدي بالشغل نفسه: بحل مشكلة، وأوضّح الاتجاه، وبساعد غيري. الناس بتتابع اللي بيسهّل شغلها.", "lead"],
+    ["How do you handle a change in priorities from above?", "تغيير أولويات جاي من فوق؟", "I explain the reason to the team, re-rank the work by impact, and keep the top two goals visible so nothing else competes with them.", "بشرح السبب للفريق، وبعيد ترتيب الشغل بالأثر، وبخلي أهم هدفين قدام الكل عشان مفيش حاجة تزاحمهم.", "lead"],
+    ["How do you run a meeting?", "بتدير اجتماع إزاي؟", "I set a written goal, a fixed time and the fewest people needed, and we leave with decisions and tasks, each with an owner and a date.", "بحدد هدف مكتوب ووقت محدد وأقل عدد ناس، وبنخرج من الاجتماع بقرارات ومهام، لكل واحدة مسؤول وموعد.", "lead"],
+    ["How do you onboard a new team member?", "بتدمج عضو جديد إزاي؟", "First week is about clarity: who does what, where the documents live, and one small task they finish end to end on their own.", "الأسبوع الأول كله وضوح: مين بيعمل إيه، والملفات فين، ومهمة صغيرة يخلصها لوحده من أولها لآخرها.", "lead"],
+    ["How do you handle two team members who cannot work together?", "اتنين مش قادرين يشتغلوا مع بعض؟", "I separate the work into clear tasks with clear owners, and I work on the cause of the conflict if it can be fixed.", "بفصل الشغل لمهام واضحة بمسؤول واضح، وبتعامل مع سبب الخلاف لو كان قابل للحل.", "lead"],
+    ["Tell me about a complex problem you broke down.", "مشكلة معقدة فكّكتها لأجزاء؟", "I split it into small parts, pick the part that matters most, work it with evidence or numbers, and then act.", "بفككها لأجزاء صغيرة، وبختار الجزء الأهم، وبشتغله بالدليل أو الأرقام، وبعدها بنفّذ.", "calm"],
+    ["How do you make a decision when data is missing?", "بتاخد قرار ومعلوماتك ناقصة إزاي؟", "I define the worst case, take a decision I can reverse, and set a clear signal that would make me change course.", "بحدد أسوأ سيناريو، وباخد قرار قابل للرجوع، وبحدد إشارة واضحة تخليني أغيّر المسار.", "calm"],
+    ["Give an example of a mistake in your analysis.", "مثال على غلطة في تحليلك؟", "I name the assumption that turned out wrong, how I caught it, and the check I added afterwards so it does not repeat.", "بذكر الافتراض اللي طلع غلط، وإزاي لقطته، والفحص اللي ضفته بعدها عشان متتكررش.", "calm"],
+    ["How do you verify your own work?", "بتتأكد من شغلك إزاي؟", "I test the result against a second source, redo the steps from scratch, and ask someone to review it when the decision matters.", "بختبر النتيجة بمصدر تاني، وبعيد الخطوات من الأول، وبسأل حد يراجع لو القرار مهم.", "calm"],
+    ["Do you prefer working alone or in a team?", "تفضل تشتغل لوحدك ولا في فريق؟", "I'm comfortable with both: deep focus on my own for analysis, and working with others on review and decisions.", "مرتاح في الاتنين: تركيز عميق لوحدي في التحليل، وشغل مع الناس في المراجعة والقرارات.", "calm"],
+    ["How do you handle feedback you disagree with?", "فيدباك مش مقتنع بيه، بتتعامل معاه إزاي؟", "I listen, ask for the evidence behind it, and separate my opinion from the outcome. If the evidence is on their side, I change my mind.", "بسمع، وبسأل عن الدليل اللي ورا الكلام، وبفصل رأيي عن النتيجة. ولو الدليل معاه بغيّر رأيي.", "calm"],
+    ["Describe a time you had to learn something fast.", "مرة اتعلمت حاجة بسرعة؟", "I make a short plan: day one the basics, day two a small real task, day three a review with someone experienced.", "بعمل خطة قصيرة: أول يوم الأساسيات، تاني يوم مهمة صغيرة حقيقية، تالت يوم مراجعة مع حد خبير.", "calm"],
+    ["What do you do when you are stuck?", "بتعمل إيه لما تقف في حاجة؟", "I set a time limit on my own attempt, write down what I tried, then ask or search. I don't stay on the same point for hours.", "بحط وقت محدد لمحاولتي، وبكتب اللي جربته، وبعدها بسأل أو أدور. مش بفضل ساعات على نفس النقطة.", "calm"],
+    ["How do you handle ambiguity?", "بتتعامل إزاي مع الغموض؟", "I ask, I write my assumptions down, and I find out who owns the decision before I move.", "بسأل، وبكتب افتراضاتي، وبعرف مين صاحب القرار قبل ما أتحرك.", "calm"],
+    ["How do you structure your thinking before a big task?", "بترتب تفكيرك قبل مهمة كبيرة إزاي؟", "I write the real question, the inputs, the steps, and who has to approve, before I start executing.", "بكتب السؤال الحقيقي، والمدخلات، والخطوات، ومين لازم يوافق، قبل ما أبدأ التنفيذ.", "calm"],
+    ["How do you check your assumptions?", "بتتحقق من افتراضاتك إزاي؟", "I write my assumptions out, ask someone to attack them, and test the risky one on a small example first.", "بكتب افتراضاتي صريحة، وبسأل حد يهاجمها، وبختبر الخطر منها على مثال صغير الأول.", "calm"],
+    ["Tell me about a time you changed your mind.", "مرة غيرت رأيك؟", "I changed my mind when better evidence appeared and explained why to the team. To me that is a decision, not a weakness.", "غيّرت رأيي لما ظهر دليل أحسن، وشرحت السبب للفريق. ده عندي قرار مش ضعف.", "calm"],
+    ["How do you measure whether your work was good?", "بتقيس جودة شغلك إزاي؟", "I set the measure before I start: is the problem solved, on time, with how many errors. Then I review after delivery.", "بحدد المعيار قبل ما أبدأ: المشكلة اتحلت؟ في الوقت؟ بكام غلطة؟ وبعدها براجع بعد التسليم.", "calm"],
+    ["How do you handle a task you have never done?", "مهمة جديدة عليك خالص؟", "I break it into parts, take the smallest part and try it, and ask someone who has done it before.", "بفككها لأجزاء، وباخد أصغر جزء وأجربه، وبسأل حد عملها قبل كده.", "calm"],
+    ["How do you avoid rushing into a solution?", "بتتجنب التسرع في الحل إزاي؟", "I take five minutes to name the real problem and write two possible solutions before I pick one.", "باخد خمس دقايق أحدد المشكلة الحقيقية وأكتب حلين قبل ما أختار واحد.", "calm"],
+    ["How do you compare two options?", "بتقارن بين حلين إزاي؟", "I write the criteria first: cost, time, risk, and how easy it is to undo. Then I choose one clear option.", "بكتب المعايير الأول: التكلفة، الوقت، الخطر، وسهولة الرجوع. وبعدها بختار قرار واحد واضح.", "calm"],
+    ["How do you keep your notes useful?", "بتخلي ملاحظاتك مفيدة إزاي؟", "One note per topic, with the date, the decision and the reason. I read it before any similar decision.", "ملاحظة واحدة لكل موضوع، فيها التاريخ والقرار والسبب. وبرجع لها قبل أي قرار مشابه.", "calm"],
+    ["What do you do when you find an error in your finished work?", "لقيت غلطة في شغل خلص؟", "I report it right away, fix it, and explain the impact. Staying quiet is the bigger risk.", "ببلّغ فوراً، وبصلحها، وبشرح الأثر. السكوت هو الخطر الأكبر.", "calm"],
+    ["How do you decide when to stop researching?", "إمتى توقف البحث وتقرر؟", "I stop when a new fact would no longer change the decision, or when the time I set is up, and I record why I stopped.", "بوقف لما المعلومة الجديدة مبقتش هتغيّر القرار، أو لما الوقت اللي حددته يخلص، وبسجل وقفت ليه.", "calm"],
+    ["Tell me about yourself.", "احكيلي عن نفسك.", "I'm [name], a [major] graduate, and I worked on [project or internship] for [duration]. The main thing I learned was [lesson], and I'm applying for this role because [reason].", "أنا [الاسم]، خريج [التخصص]، واشتغلت على [مشروع أو تدريب] لمدة [مدة]. أهم حاجة اتعلمتها كانت [الدرس]، وبقدم على الوظيفة دي لأن [السبب].", "social"],
+    ["How do you handle an angry client or colleague?", "بتتعامل إزاي مع عميل أو زميل متعصب؟", "I let them finish, repeat the problem back in my own words to check I understood, and promise one clear next step with a time. Then I follow up.", "بسيبهم يكملوا، وبعيد المشكلة بصيغتي أتأكد إني فهمت، وبوعد بخطوة واحدة واضحة بموعد. وبعدها بتابع.", "social"],
+    ["How do you explain something technical to a non-technical person?", "بتشرح حاجة تقنية لحد مش تقني إزاي؟", "I use an example from their own day, no jargon, and finish with one simple question to check it landed.", "بستخدم مثال من يومه هو، من غير مصطلحات، وبخلص بسؤال بسيط أتأكد إنه وصل.", "social"],
+    ["Tell me about a time you helped a colleague.", "مرة ساعدت فيها زميل؟", "A teammate was behind on a task, so I sat with them for [how long] and we re-ordered the steps together. They delivered on time and I didn't take their work over.", "زميل كان متأخر في مهمة، فقعدت معاه [مدة] ورتبنا الخطوات مع بعض. سلّم في وقته وأنا ما خدتش شغله.", "social"],
+    ["How do you build relationships with a new team?", "بتبني علاقات مع فريق جديد إزاي؟", "I ask people about their work, help with something small early, and show up to the regular reviews.", "بسأل الناس عن شغلهم، وبساعد في حاجة صغيرة بدري، وبحضر المراجعات الدورية.", "social"],
+    ["How do you handle criticism in front of others?", "نقد قدام الناس، بتتعامل معاه إزاي؟", "I take it calmly, don't argue in front of everyone, and ask for the details in private afterwards.", "بستقبلها بهدوء، ومش بجادل قدام الكل، وبسأل عن التفاصيل لوحدنا بعدها.", "social"],
+    ["What makes you a good team player?", "إيه اللي يخليك عضو فريق كويس؟", "I deliver what I promised, share what I know, and ask early instead of holding the team up.", "بسلّم اللي وعدت بيه، وبشارك اللي عارفه، وبسأل بدري بدل ما أعطّل الفريق.", "social"],
+    ["How do you handle disagreement with a colleague?", "خلاف مع زميل، بتتعامل معاه إزاي؟", "We argue the idea with evidence, not opinion. If we still disagree, we take it to the owner as a clear either/or.", "بناقش الفكرة بالدليل مش بالرأي. ولو لسه مختلفين بنرفعها للمسؤول كخيارين واضحين.", "social"],
+    ["How do you handle a colleague who interrupts you?", "زميل بيقاطعك دايماً؟", "I calmly agree a time to talk, say I need to finish one thing first, and then come back to them.", "بحدد وقت للكلام بهدوء، وبقول إني محتاج أخلص حاجة الأول، وبعدها برجع له.", "social"],
+    ["How do you give feedback to a peer?", "بتدي فيدباك لزميل إزاي؟", "I give it in private, about the situation rather than the person, with one example and one practical suggestion.", "بديها بخصوصية، عن الموقف مش عن الشخص، بمثال واحد واقتراح عملي واحد.", "social"],
+    ["How do you say no to a request?", "بترفض طلب إزاي؟", "I decline clearly and politely, give the reason, and offer an alternative: not today, but I can help tomorrow, or here is who can.", "برفض بوضوح وبأدب، وبقول السبب، وبعرض بديل: مش النهارده، لكن أقدر أساعدك بكره، أو ده اللي يقدر.", "social"],
+    ["How do you work with someone from a different culture?", "بتشتغل مع حد من ثقافة تانية إزاي؟", "I ask about their preferences for communication and timing, and put the agreements in writing so nothing is left to guesswork.", "بسأل عن تفضيلاتهم في التواصل والوقت، وبكتب الاتفاقات عشان مفيش حاجة تتفسر غلط.", "social"],
+    ["How do you handle a client who changes requirements?", "عميل بيغير الطلبات؟", "I document the request first, show the impact on the time, and agree the priorities in writing.", "بوثّق الطلب الأول، وبوضّح أثره على الوقت، وبتفق على الأولويات كتابة.", "social"],
+    ["How do you introduce yourself in a meeting?", "بتعرّف نفسك في اجتماع إزاي؟", "Short and clear: my name, my role, and one sentence on what I'm working on.", "قصير وواضح: اسمي، دوري، وجملة واحدة عن اللي بشتغل عليه.", "social"],
+    ["How do you handle gossip at work?", "كلام ونميمة في الشغل؟", "I don't join in, I listen without commenting, and I steer the conversation back to the person who owns it.", "بمشاركش، وبسمع من غير تعليق، وبرجع الكلام لصاحب الموضوع.", "social"],
+    ["How do you ask for help?", "بتطلب مساعدة إزاي؟", "I ask after a clear attempt: here is what I tried, here is where I'm stuck, here is exactly what I need.", "بسأل بعد محاولة واضحة: ده اللي جربته، وده اللي وقفت عنده، وده اللي محتاجه بالتحديد.", "social"],
+    ["How do you keep a team informed?", "بتخلي الفريق عارف اللي بيحصل إزاي؟", "A short regular update: what's done, what's next, what's blocking.", "تحديث قصير ودوري: خلص إيه، واللي جاي، وإيه اللي واقف.", "social"],
+    ["How do you handle a misunderstanding with a manager?", "سوء فهم مع المدير؟", "I ask for the details instead of assuming, and I confirm the expectations in writing.", "بسأل عن التفاصيل بدل ما أفترض، وبتأكد من التوقعات كتابة.", "social"],
+    ["Tell me about a time you caught a mistake others missed.", "مرة لقطت غلطة محدش شافها؟", "I caught a detail nobody else had checked, verified it against a second source, and fixed it before we delivered. The impact we avoided was [impact].", "لقطت تفصيلة محدش تاني راجعها، وأكدتها بمصدر تاني، وصلحتها قبل التسليم. والأثر اللي اتجنبناه كان [الأثر].", "detail"],
+    ["How do you make sure nothing falls through?", "بتتأكد إن مفيش حاجة بتضيع إزاي؟", "A fixed checklist, clear file names, and one final review before anything goes out.", "قائمة مراجعة ثابتة، وأسماء ملفات واضحة، ومراجعة أخيرة قبل أي حاجة تطلع.", "detail"],
+    ["How do you handle repetitive work?", "بتتعامل إزاي مع الشغل المتكرر؟", "I automate the repeated part and log any deviation instead of trusting memory.", "بوتمت الجزء المتكرر، وبسجل أي انحراف بدل ما أعتمد على الذاكرة.", "detail"],
+    ["Describe your documentation style.", "بتوثّق شغلك إزاي؟", "Steps anyone can repeat, with the date and the reason, so someone else can run it without asking me.", "خطوات أي حد يقدر يكررها، مع التاريخ والسبب، عشان حد تاني ينفذها من غير ما يسألني.", "detail"],
+    ["How do you review someone else's work?", "بتراجع شغل حد تاني إزاي؟", "Clear labels: this is right, this needs a change, with the reason and a suggestion. And we start with what matters most.", "تسمية واضحة: ده صح وده محتاج تعديل، مع السبب والاقتراح. وبنبدأ بالأهم.", "detail"],
+    ["How do you keep track of details in a long project?", "بتتابع تفاصيل مشروع طويل إزاي؟", "One log for tasks and decisions, and a weekly check of where we are against the plan.", "سجل واحد للمهام والقرارات، ومراجعة أسبوعية لفين إحنا من الخطة.", "detail"],
+    ["How do you handle a task with unclear requirements?", "مهمة متطلباتها مش واضحة؟", "I ask specific questions, write down what I understood, and confirm it before I start.", "بسأل أسئلة محددة، وبكتب اللي فهمته، وبتأكد منه قبل ما أبدأ.", "detail"],
+    ["How do you stay organized with many tasks?", "بتنظّم نفسك مع مهام كتير إزاي؟", "One list for everything, the top three for the day, and a weekly review.", "قائمة واحدة لكل حاجة، وأهم تلاتة لليوم، ومراجعة أسبوعية.", "detail"],
+    ["How do you handle a hard deadline with many details?", "موعد صعب وتفاصيل كتير؟", "I separate what must be right from what can wait, and review in stages instead of one pass at the end.", "بفصل اللي لازم يبقى مظبوط عن اللي ممكن يستنى، وبراجع على مراحل بدل مرة واحدة في الآخر.", "detail"],
+    ["How do you keep files and names consistent?", "بتخلي أسماء الملفات منظمة إزاي؟", "One pattern: date, topic, version. No spaces, no vague names.", "نمط واحد: تاريخ، موضوع، نسخة. من غير مسافات ولا أسماء غامضة.", "detail"],
+    ["How do you check numbers before sending?", "بتراجع الأرقام قبل الإرسال إزاي؟", "I recalculate a second way, compare against the original source, and ask for a second pair of eyes when the number matters.", "بعيد الحساب بطريقة تانية، وبقارن بالمصدر الأصلي، وبسأل حد تاني يبص لو الرقم مهم.", "detail"],
+    ["How do you handle a small error you notice late?", "غلطة صغيرة اكتشفتها متأخر؟", "I report it immediately, with the impact and the correction. A quiet error grows.", "ببلّغ فوراً، بالأثر والتصحيح. الغلطة الهادية بتكبر.", "detail"],
+    ["How do you keep a checklist that people actually use?", "بتخلي التشيك ليست مستخدمة فعلاً؟", "Short, in the order you actually do the work, one clear action per line.", "قصيرة، بترتيب الشغل الحقيقي، وخطوة واحدة واضحة في كل سطر.", "detail"],
+    ["How do you handle conflicting instructions?", "تعليمات متضاربة؟", "I go back to the decision owner quickly and show the conflict as two options instead of guessing.", "برجع لصاحب القرار بسرعة، وبعرض التعارض كخيارين بدل ما أخمّن.", "detail"],
+    ["How do you make handover easy?", "بتسهّل تسليم الشغل لحد تاني إزاي؟", "One file: current status, next steps, risks, and who to ask.", "ملف واحد: الوضع الحالي، الخطوات الجاية، المخاطر، ومين تسأله.", "detail"],
+    ["How do you keep track of many small tasks?", "بتتابع مهام صغيرة كتير إزاي؟", "One list with reminders, and a five-minute review every morning.", "قائمة واحدة بتذكيرات، ومراجعة خمس دقايق كل صباح.", "detail"],
+    ["How do you avoid repeating the same mistake?", "بتتجنب تكرار نفس الغلطة إزاي؟", "I write the cause somewhere I'll find it, and add a check into the process itself.", "بكتب السبب في مكان هألاقيه، وبضيف فحص جوه العملية نفسها.", "detail"],
+    ["Tell me about something you improved on your own.", "حاجة حسّنتها من نفسك؟", "I improved [idea] on my own, ran it with minimal resources, and the result was [result].", "طوّرت [فكرة] لوحدي، ونفذتها بأقل موارد، والنتيجة كانت [النتيجة].", "creative"],
+    ["How do you come up with new ideas?", "بتجيب أفكار جديدة إزاي؟", "I collect real problems from the work, try small solutions quickly, and keep what works.", "بجمع مشاكل حقيقية من الشغل، وبجرب حلول صغيرة بسرعة، وبحتفظ باللي بينفع.", "creative"],
+    ["Describe a time you tried something and it failed.", "مرة جربت حاجة وفشلت؟", "I tried [idea] and it failed because [reason]. What I learned, I applied later in [place].", "جربت [فكرة] وفشلت لأن [السبب]. واللي اتعلمته طبقته بعدها في [مكان].", "creative"],
+    ["How do you handle rules you think are wrong?", "قاعدة شايفها غلط، بتتعامل معاها إزاي؟", "I follow the rule first, then propose the change with evidence.", "بنفذ القاعدة الأول، وبعدها بقترح التغيير بالدليل.", "creative"],
+    ["How do you learn a new tool quickly?", "بتتعلم أداة جديدة بسرعة إزاي؟", "I start with one small task end to end, read the basics, and ask about the common mistakes.", "ببدأ بمهمة صغيرة من أولها لآخرها، وبقرأ الأساسيات، وبسأل عن الأخطاء الشائعة.", "creative"],
+    ["Give an example of a creative solution.", "مثال على حل مبتكر؟", "I had [problem] with a tight deadline, so I used [unusual approach], and the result was [measurable outcome].", "كان عندي [مشكلة] ووقت ضيق، فاستخدمت [حل غير معتاد]، والنتيجة كانت [نتيجة قابلة للقياس].", "creative"],
+    ["How do you improve a process you inherited?", "بتحسّن عملية موجودة إزاي؟", "I measure the process first, find the step that wastes the most time, change one thing, and measure again.", "بقيس العملية الأول، وبحدد الخطوة اللي بتضيع أكبر وقت، وبغيّر حاجة واحدة، وبقيس تاني.", "creative"],
+    ["How do you find time for new ideas?", "بتلاقي وقت للأفكار الجديدة إزاي؟", "I block a fixed slot every week. It doesn't need a big idea, a small improvement is enough.", "بحجز وقت ثابت كل أسبوع. مش محتاج فكرة كبيرة، تحسين صغير كفاية.", "creative"],
+    ["How do you test an idea cheaply?", "بتختبر فكرة بأقل تكلفة إزاي؟", "I build a small or manual version first, and only scale it if it works.", "بعمل نسخة صغيرة أو يدوية الأول، وبكبّرها بس لو نفعت.", "creative"],
+    ["How do you handle a boss who rejects your idea?", "مدير رافض فكرتك؟", "I ask what their criteria are, then bring evidence or a smaller version instead of arguing.", "بسأل معاييره إيه، وبعدها بجيب دليل أو نسخة أصغر بدل الجدال.", "creative"],
+    ["How do you stay creative in routine work?", "بتفضل مبدع وسط الشغل الروتيني؟", "I keep fifteen minutes a week to improve one thing in the routine itself.", "بحجز ربع ساعة في الأسبوع أظبط فيها حاجة واحدة في الروتين نفسه.", "creative"],
+    ["How do you combine ideas from different fields?", "بتدمج أفكار من مجالات مختلفة إزاي؟", "I read outside my field and ask: what works there that could work here?", "بقرأ بره مجالي، وبسأل: إيه اللي بيشتغل هناك وممكن يشتغل هنا؟", "creative"],
+    ["How do you present a new idea to a team?", "بتقدم فكرة جديدة للفريق إزاي؟", "Four points: the problem, the idea in one sentence, the benefit, and the smallest first step.", "أربع نقط: المشكلة، والفكرة في جملة، والفايدة، وأصغر خطوة أولى.", "creative"],
+    ["How do you decide which idea to pursue?", "بتختار فكرة تنفذها إزاي؟", "Impact against effort, and how easily I can undo it if it doesn't work.", "الأثر مقابل المجهود، وسهولة الرجوع لو منفعتش.", "creative"],
+    ["How do you handle creative block?", "بتتعامل إزاي مع انسداد الأفكار؟", "I change task for a bit, walk or talk to someone, then come back to the smallest piece.", "بغيّر المهمة شوية، وبمشي أو أتكلم مع حد، وبعدها برجع لأصغر جزء.", "creative"],
+    ["How do you make an old solution work in a new situation?", "حل قديم في موقف جديد؟", "I map the new constraints first, then change the part that no longer fits instead of throwing the whole solution away.", "بفهم القيود الجديدة الأول، وبعدّل الجزء اللي مبقتش مناسب بدل ما أرمي الحل كله.", "creative"],
+    ["How do you handle pressure and deadlines?", "بتتعامل إزاي مع الضغط والمواعيد؟", "I rank the work by impact, protect blocks of focus time, and flag a risk early rather than late.", "برتب الشغل بالأثر، وبحمي فترات تركيز، وببلّغ عن الخطر بدري مش متأخر.", "pressure"],
+    ["Tell me about a time you worked under pressure.", "مرة اشتغلت تحت ضغط؟", "In [situation] I did [steps] in that order, and the result was [outcome].", "في [الموقف] عملت [الخطوات] بالترتيب ده، والنتيجة كانت [النتيجة].", "pressure"],
+    ["What do you do when a problem appears near the deadline?", "مشكلة ظهرت قبل التسليم؟", "I report the size and the impact immediately with the options I have, and pick the fastest safe path.", "ببلّغ بالحجم والأثر فوراً مع الخيارات اللي عندي، وبختار أسرع طريق آمن.", "pressure"],
+    ["How do you respond to pressure to cut corners?", "ضغط عشان تختصر وخلاص؟", "I show the real cost of the shortcut and offer the fastest safe route instead of a flat no.", "ببيّن التكلفة الحقيقية للاختصار، وبعرض أسرع طريق آمن بدل «لأ» جافة.", "pressure"],
+    ["How do you prioritise when everything is urgent?", "كل حاجة مستعجلة، بترتب إزاي؟", "I rank by impact and by who is blocked. Whatever blocks others goes first, the rest gets agreed dates.", "برتب بالأثر وبمين متعطل. اللي بيوقف غيره الأول، والباقي بمواعيد متفق عليها.", "pressure"],
+    ["How do you deal with failure?", "بتتعامل إزاي مع الفشل؟", "I separate the failure from the lesson and leave with one clear action to take next.", "بفصل الفشل عن الدرس، وبخرج بخطوة واحدة واضحة أعملها بعدها.", "pressure"],
+    ["What do you do when you are not sure?", "لما متأكدش، بتعمل إيه؟", "I say I'm not sure, say what I do know, and say how I'll find out. I don't guess with confidence.", "بقول إني مش متأكد، وبقول اللي أعرفه، وبقول إزاي هعرف. مش بخمّن بثقة.", "pressure"],
+    ["How do you stay calm during an incident?", "بتفضل هادي وقت مشكلة كبيرة إزاي؟", "Contain first, document as we go, keep the team informed, and take small decisions in sequence instead of one big rushed one.", "بحتوي الأول، وبوثّق وأنا ماشي، وبخلي الفريق في الصورة، وباخد قرارات صغيرة بالترتيب بدل قرار كبير متسرع.", "pressure"],
+    ["How do you handle a difficult manager?", "مدير صعب، بتتعامل معاه إزاي؟", "I get the expectations precise, agree how and when we communicate, and put the agreements in writing.", "بظبط التوقعات بدقة، وبتفق على طريقة ووقت التواصل، وبكتب الاتفاقات.", "pressure"],
+    ["What motivates you when things get hard?", "إيه اللي بيحفّزك وقت الصعوبة؟", "Progress. When I see the problem start to break down step by step, that is what keeps me going.", "التقدّم. لما أشوف المشكلة بتبدأ تتفكك خطوة خطوة، ده اللي بيخليني أكمل.", "pressure"],
+    ["Tell me about a time you made a mistake under pressure.", "غلطة عملتها تحت ضغط؟", "I made a mistake under pressure: [mistake]. I caught it by [how], took [immediate step], and learned [lesson].", "عملت غلطة تحت ضغط: [الغلطة]. لقطتها بـ[الطريقة]، وخدت [الخطوة الفورية]، واتعلمت [الدرس].", "pressure"],
+    ["How do you keep working when you are tired?", "بتكمل شغل وانت تعبان إزاي؟", "I rank what matters, take short breaks, and say so if quality will suffer instead of handing in something incomplete.", "برتب اللي يهم، وباخد راحات قصيرة، وبقول لو الجودة هتتأثر بدل ما أسلّم حاجة ناقصة.", "pressure"],
+    ["How do you handle an emergency you are not trained for?", "طارئ مش متدرب عليه؟", "I contain it, find out who owns the decision, and follow clear instructions instead of improvising.", "بحتوي الموقف، وبعرف مين صاحب القرار، وبمشي على تعليمات واضحة بدل الارتجال.", "pressure"],
+    ["How do you communicate bad news?", "بتوصل خبر وحش إزاي؟", "Early and plainly: the size, the impact, and at least two options.", "بدري وبصراحة: الحجم، والأثر، وخيارين على الأقل.", "pressure"],
+    ["How do you handle being blamed for something you did not do?", "اتلومت على حاجة مش بتاعتك؟", "Calmly lay out the facts and the order they happened in, and ask for a solution rather than arguing back.", "بعرض الوقائع وترتيبها بهدوء، وبسأل عن حل بدل ما أرد بعصبية.", "pressure"],
+    ["How do you keep a team calm under pressure?", "بتهدي الفريق وقت الضغط إزاي؟", "Clarity: what matters right now, who does what, and what can wait.", "وضوح: إيه اللي يهم دلوقتي، ومين بيعمل إيه، وإيه اللي يستنى.", "pressure"],
+    ["How do you handle a sudden change of plan?", "خطة اتغيرت فجأة؟", "I understand the reason, identify who is affected, and re-order the next three steps immediately.", "بفهم السبب، وبحدد اللي اتأثر، وبعيد ترتيب التلات خطوات الجاية فوراً.", "pressure"],
+    ["How do you decide what to drop when time runs out?", "وقت ضيق، بتلغي إيه؟", "I drop what doesn't change the main result, and I get the owner to agree to it in writing.", "بلغي اللي مش بيغيّر النتيجة الأساسية، وبخلي صاحب الطلب يوافق عليها كتابة.", "pressure"],
+    ["How do you recover after a bad day?", "بترجع لنفسك بعد يوم وحش إزاي؟", "A short review: what was in my control, and the first step tomorrow.", "مراجعة قصيرة: إيه اللي كان تحت سيطرتي، وأول خطوة بكره.", "pressure"],
+    ["How do you handle pressure from more than one manager?", "ضغط من أكتر من مدير؟", "I write the requests down, show the conflict, and let them agree the order. I don't pick for them.", "بكتب الطلبات، وبعرض التعارض، وبخليهم يتفقوا على الترتيب. مش بختار أنا بدالهم.", "pressure"],
+    ["What would you do if your team disagreed with your decision?", "هتعمل إيه لو الفريق مش موافق على قرارك؟", "I hear every objection, restate the reason and the evidence, and change the decision if the objection is right. If we still go ahead, I explain why and own the outcome.", "بسمع كل الاعتراضات، وبعيد السبب والدليل، وبغيّر القرار لو الاعتراض صح. ولو مشينا بالقرا، بشرح ليه وأتحمل النتيجة.", "lead"],
+    ["What is your greatest strength?", "إيه أقوى حاجة فيك؟", "My strongest point is [trait relevant to the role], and it showed in [one short example].", "أقوى حاجة عندي هي [صفة ليها علاقة بالوظيفة]، وظهرت في [مثال قصير واحد].", "lead"],
+    ["What would you do if a key team member resigned mid-project?", "لو عضو مهم ساب المشروع في نصه؟", "I map their open work straight away, spread what is critical across the team, and ask for a replacement with a clear spec, without stopping the project.", "بحدد شغله المفتوح فوراً، وبوزّع المهم على الفريق، وبطلب بديل بمواصفات واضحة، من غير ما أوقف المشروع.", "lead"],
+    ["How do you explain a technical decision to non-technical stakeholders?", "بتشرح قرار تقني لأصحاب قرار مش تقنيين إزاي؟", "The options, the cost and the risk in numbers, no jargon, and one sentence on what it means for the work.", "الخيارات والتكلفة والخطر بالأرقام، من غير مصطلحات، وجملة واحدة عن معناها للشغل.", "lead"],
+    ["What is your biggest weakness?", "إيه أكبر نقطة ضعف فيك؟", "My biggest weakness is [real but not fatal weakness], and what I'm doing about it is [step].", "أكبر نقطة ضعف عندي هي [ضعف حقيقي ومش قاتل]، واللي بعمله عشانها هو [خطوة].", "calm"],
+    ["What would you do if you found an error in a report you already sent?", "لقيت غلطة في تقرير بعتّه خلاص؟", "I report it immediately, state the size of the impact, send a clear correction, and add a check that stops it happening again.", "ببلّغ فوراً، وبقول حجم الأثر، وببعت تصحيح واضح، وبضيف فحص يمنع تكراره.", "calm"],
+    ["How do you handle a question you cannot answer?", "بتتعامل إزاي مع سؤال مش عارف إجابته؟", "I say I'm not sure, say what I do know, and say how I would find out. I don't make something up.", "بقول إني مش متأكد، وبقول اللي أعرفه، وبقول إزاي هعرف. مش بختلق حاجة.", "calm"],
+    ["Which part of your work do you double-check the most?", "أي جزء في شغلك بتراجعه أكتر؟", "Whatever costs the most when it's wrong: numbers, names and dates, and I check them with [method].", "أي حاجة غلطها بيكلف أكتر: الأرقام والأسماء والتواريخ، وبفحصها بـ[طريقة].", "calm"],
+    ["What would you do if a client refused to work with you?", "لو عميل رفض يشتغل معاك؟", "I find the real reason first, fix what is in my hands, and ask my manager to reassign if it can't be fixed.", "بفهم السبب الحقيقي الأول، وبصلح اللي في إيدي، وبطلب من مديري يعيد التوزيع لو مفيش حل.", "social"],
+    ["How would you introduce a new colleague to the team?", "بتعرّف زميل جديد على الفريق إزاي؟", "A short round: who does what, who to ask about what, and one small task together so people actually meet.", "تعريف سريع: مين بيعمل إيه، ومين تسأله في إيه، ومهمة صغيرة مع بعض عشان الناس تتعرف فعلاً.", "social"],
+    ["Tell me about a time you persuaded someone.", "مرة أقنعت فيها حد بحاجة؟", "In [situation] the real objection was [objection], so I used [evidence or example], and the result was [outcome].", "في [الموقف] كان الاعتراض الحقيقي [الاعتراض]، فاستخدمت [دليل أو مثال]، والنتيجة كانت [النتيجة].", "social"],
+    ["What would you do if two sources give different numbers?", "رقمين مختلفين من مصدرين؟", "I go back to the original source, work out why they differ (a date? a definition?), and record which number I used and why.", "برجع للمصدر الأصلي، وبعرف ليه مختلفين (تاريخ؟ تعريف؟)، وبسجل الرقم اللي استخدمته وليه.", "detail"],
+    ["What would you do if you noticed an error in a colleague's work right before a meeting?", "غلطة في شغل زميل قبل اجتماع؟", "I tell them quickly and privately, with the correction or a replacement ready, so they are not surprised in the room.", "بقوله بسرعة وبخصوصية، ومعه التصحيح أو بديل جاهز، عشان ميتفاجئش في الاجتماع.", "detail"],
+    ["What tools do you use to keep track of your work?", "بتستخدم إيه عشان تتابع شغلك؟", "I use [real tool] to keep tasks and dates in one place, and I review it every morning.", "بستخدم [أداة حقيقية] عشان المهام والمواعيد تبقى في مكان واحد، وبراجعها كل صباح.", "detail"],
+    ["What would you do if the tool you need does not exist?", "الأداة اللي محتاجها مش موجودة؟", "I build the smallest manual version that gets the result, try it once, and then ask for a proper tool if the work repeats.", "بعمل أصغر نسخة يدوية توصّل للنتيجة، وبجربها مرة، وبعدها بطلب أداة حقيقية لو الشغل بيتكرر.", "creative"],
+    ["Tell me about an idea you had that nobody asked for.", "فكرة جبتها من غير ما حد يطلبها؟", "I came up with [idea] without being asked, did it because [reason], and the result was [outcome].", "جبت فكرة [كذا] من غير ما حد يطلبها، وعملتها لأن [السبب]، والنتيجة كانت [النتيجة].", "creative"],
+    ["What would you do if your idea was rejected twice?", "فكرتك اترفضت مرتين؟", "I ask exactly why it was rejected, change the idea or test it on a smaller scale, then bring it back with evidence.", "بسأل بالظبط ليه اترفضت، وبعدّل الفكرة أو أختبرها على نطاق أصغر، وبعدها برجع بالدليل.", "creative"],
+    ["What would you do if the system goes down during a live demo?", "النظام وقع في عرض مباشر؟", "I tell the room calmly, switch to the backup (screens or video), and fix the system in parallel.", "بقول للجمهور بهدوء، وبتحول للبديل (سكرينات أو فيديو)، وبصلح النظام في نفس الوقت.", "pressure"],
+    ["How do you handle a deadline you know you cannot meet?", "موعد متأكد إنك مش هتقدر تسلّمه؟", "I flag it early with the reasons and the options: partial delivery, an extension, or a smaller scope. The owner decides.", "ببلّغ بدري بالأسباب والخيارات: تسليم جزئي، أو تمديد، أو نطاق أصغر. وصاحب الطلب هو اللي يقرر.", "pressure"],
+    ["Tell me about the most stressful situation you faced.", "أصعب موقف ضغط عديت بيه؟", "The hardest was [situation]. What was in my control was [what], my first decision was [decision], and the outcome was [outcome].", "أصعب موقف كان [الموقف]. اللي كان تحت سيطرتي هو [كذا]، وأول قرار خدته كان [القرار]، والنتيجة كانت [النتيجة].", "pressure"],
+    ["What would you do if you had to deliver with half the time?", "لو لازم تسلّم في نص الوقت؟", "I define the minimum that still delivers the value, cut what isn't essential, and agree the new scope with the owner before I start.", "بحدد الحد الأدنى اللي لسه بيوصّل الفايدة، وبشيل اللي مش أساسي، وبتفق على النطاق الجديد مع صاحب الطلب قبل ما أبدأ.", "pressure"]
+  ];var ivEl = {
+    panel: document.getElementById("interview-panel"),
+    q: document.getElementById("iv-q"),
+    list: document.getElementById("iv-list"),
+    status: document.getElementById("iv-status"),
+    meta: document.getElementById("iv-meta"),
+    tabN: document.getElementById("iv-tab-n"),
+    back: document.getElementById("iv-back"),
+    addQ: document.getElementById("iv-add-q"),
+    addCat: document.getElementById("iv-add-cat"),
+    modal: document.getElementById("iv-modal"),
+    mTitle: document.getElementById("iv-modal-title"),
+    mCat: document.getElementById("iv-m-cat"),
+    mName: document.getElementById("iv-m-name"),
+    mQ: document.getElementById("iv-m-q"),
+    mMean: document.getElementById("iv-m-mean"),
+    mAns: document.getElementById("iv-m-ans"),
+    fCat: document.getElementById("iv-f-cat"),
+    fName: document.getElementById("iv-f-name"),
+    fQ: document.getElementById("iv-f-q"),
+    fMean: document.getElementById("iv-f-mean"),
+    fAns: document.getElementById("iv-f-ans"),
+    mQline: document.getElementById("iv-m-qline"),
+    mSave: document.getElementById("iv-m-save"),
+    mPolish: document.getElementById("iv-m-polish"),
+    mRestore: document.getElementById("iv-m-restore"),
+    mAiMsg: document.getElementById("iv-m-ai-msg"),
+    mCancel: document.getElementById("iv-m-cancel"),
+    mMsg: document.getElementById("iv-m-msg")
+  };
+  var ivReturnSection = null;
+  var ivCustom = { cats: [], items: [], ov: {} };   /* his own additions + his edited answers */
+  var ivMode = null;                        /* "cat" | "q" */
+  var ivEditing = null;
+
+  function ivEsc(t) {
+    return String(t == null ? "" : t)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function ivIcon(name) { return IV_ICONS[name] || IV_ICONS.star; }
+
+  function ivKeyOf(q) { return String(q || "").trim().toLowerCase(); }
+
+  function ivIconOf(key) {
+    for (var i = 0; i < IV_CATS.length; i++) if (IV_CATS[i].key === key) return IV_CATS[i].icon;
+    return "star";
+  }
+
+  function ivLabel(key) {
+    for (var i = 0; i < IV_CATS.length; i++) if (IV_CATS[i].key === key) return IV_CATS[i].label;
+    for (var j = 0; j < ivCustom.cats.length; j++) if (ivCustom.cats[j].id === key) return ivCustom.cats[j].name;
+    return "";
+  }
+
+  function ivCatList() {
+    var out = IV_CATS.map(function (c) { return { key: c.key, label: c.label, icon: c.icon, builtin: true }; });
+    ivCustom.cats.forEach(function (c) { out.push({ key: c.id, label: c.name, icon: "star", builtin: false, rec: c }); });
+    return out;
+  }
+
+  function ivAll() {
+    var out = IV_ITEMS.map(function (it) {
+      var ov = ivCustom.ov[ivKeyOf(it[0])];
+      return {
+        en: it[0], mean: it[1],
+        ans: ov ? ov.ans : it[2],
+        ansAr: ov ? (ov.ansAr || "") : it[3],
+        arState: ov ? (ov.arState || (ov.ansAr ? "ok" : "pending")) : "ok",
+        cat: it[4],
+        builtin: true, edited: !!ov, ovRec: ov || null, key: ivKeyOf(it[0])
+      };
+    });
+    ivCustom.items.forEach(function (r) {
+      out.push({
+        en: r.q, mean: r.mean, ans: r.ans,
+        ansAr: r.ansAr || "",
+        arState: r.arState || (r.ansAr ? "ok" : "pending"),
+        cat: r.catId, builtin: false, rec: r
+      });
+    });
+    return out;
+  }
+
+  function ivLoad() {
+    return Store.all().then(function (all) {
+      var cats = [], items = [], ov = {};
+      (all || []).forEach(function (r) {
+        if (!r || r.section !== "iv") return;
+        if (r.kind === "cat") cats.push(r);
+        else if (r.kind === "ov") ov[r.key] = r;
+        else items.push(r);
+      });
+      cats.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+      items.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+      ivCustom.cats = cats;
+      ivCustom.items = items;
+      ivCustom.ov = ov;
+    }).catch(function () {});
+  }
+
+  /* Arabic translation of an English answer, through the app's own worker
+     (no key in the page). Resolves with the Arabic text, rejects on any failure. */
+  function ivTranslate(text) {
+    if (typeof window.vocabTranslate !== "function") return Promise.reject({ code: "noconfig" });
+    return window.vocabTranslate(text);
+  }
+
+  function ivActBtn(kind, label, svg, fn, extra) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "dict-act " + kind + (extra ? " " + extra : "");
+    b.setAttribute("aria-label", label);
+    b.setAttribute("title", label);
+    b.innerHTML = svg;
+    b.addEventListener("click", fn);
+    return b;
+  }
+
+  var SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.8" y="8.8" width="11.4" height="11.4" rx="2.6"/><path d="M15.4 5.4A2.6 2.6 0 0 0 12.8 2.8H5.6A2.8 2.8 0 0 0 2.8 5.6v7.2a2.6 2.6 0 0 0 2.6 2.6"/></svg>';
+  var SVG_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5.4v13.2M5.4 12h13.2"/></svg>';
+  var SVG_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/></svg>';
+  var SVG_UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h9.2a5.3 5.3 0 0 1 0 10.6H8.5"/><path d="M7.6 5.4 3.8 9.5l3.8 4.1"/></svg>';
+  var SVG_RETRY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 12a8.4 8.4 0 1 1-2.9-6.4"/><path d="M20.7 4.2v5.1h-5.1"/></svg>';
+  var SVG_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.6 7l.8 12.2h9.2L17.4 7"/></svg>';
+
+  function ivCopy(text) {
+    var done = function () { toast("اتنسخ السؤال والإجابة"); };
+    var legacy = function () {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (e) { return false; }
+    };
+    if (legacy()) { done(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { toast("مقدرتش أنسخ", true); });
+    } else { toast("مقدرتش أنسخ", true); }
+  }
+
+  function ivCard(item) {
+    var card = document.createElement("div");
+    card.className = "iv-card";
+
+    var top = document.createElement("div");
+    top.className = "iv-top";
+    var q = document.createElement("span");
+    q.className = "iv-q";
+    q.dir = "ltr";
+    q.textContent = item.en;
+    var cat = document.createElement("span");
+    cat.className = "iv-cat";
+    cat.innerHTML = '<span class="iv-c-ic">' + ivIcon(ivIconOf(item.cat)) + "</span>" + ivEsc(ivLabel(item.cat));
+    top.appendChild(q);
+    top.appendChild(cat);
+
+    var mean = document.createElement("p");
+    mean.className = "iv-mean";
+    mean.dir = "rtl";
+    mean.textContent = item.mean || "";
+
+    var a = document.createElement("p");
+    a.className = "iv-a";
+    a.dir = "ltr";
+    a.lang = "en";
+    a.textContent = item.ans;
+
+    var aAr = document.createElement("p");
+    aAr.className = "iv-a-ar";
+    aAr.dir = "rtl";
+    if (item.ansAr) {
+      aAr.textContent = item.ansAr;
+    } else if (item.arState === "pending") {
+      aAr.classList.add("is-pending");
+      aAr.textContent = "…الترجمة العربية بتتكتب";
+    } else {
+      aAr.classList.add("is-pending");
+      aAr.textContent = "الترجمة العربية لسه مش جاهزة — الإنجليزي محفوظ.";
+    }
+
+    var acts = document.createElement("div");
+    acts.className = "iv-acts";
+    acts.appendChild(ivActBtn("copy", "انسخ السؤال والإجابة", SVG_COPY, function () {
+      ivCopy(item.en + "\n" + (item.mean ? item.mean + "\n" : "") + item.ans + "\n" + (item.ansAr || ""));
+    }));
+    acts.appendChild(ivActBtn("plus", "ضيف السؤال في قسم", SVG_PLUS, function () {
+      openDictAdd([item.en, item.ans, ""]);
+    }));
+    if (item.builtin) {
+      acts.appendChild(ivActBtn("copy", "عدّل الإجابة على مقاسك", SVG_EDIT, function () {
+        ivOpenModal("ans", { key: item.key, q: item.en, ans: item.ans });
+      }));
+      if (item.edited && item.ovRec) {
+        acts.appendChild(ivActBtn("copy", "رجّع الإجابة الأصلية", SVG_UNDO, function () {
+          if (!window.confirm("ترجّع الإجابة الأصلية وتلغي تعديلك؟")) return;
+          Store.writeBatch([], false, item.ovRec.id).then(function () {
+            return ivLoad();
+          }).then(function () { ivRender(); toast("رجعت الإجابة الأصلية"); })
+            .catch(function () { toast("مقدرتش أرجّعها", true); });
+        }));
+      }
+    }
+    if (item.arState === "failed") {
+      acts.appendChild(ivActBtn("copy", "جرّب الترجمة تاني", SVG_RETRY, function () {
+        ivRetranslate(item);
+      }));
+    }
+    if (!item.builtin && item.rec) {
+      acts.appendChild(ivActBtn("copy", "عدّل السؤال", SVG_EDIT, function () {
+        ivOpenModal("q", item.rec);
+      }));
+      acts.appendChild(ivActBtn("copy iv-del", "امسح السؤال", SVG_TRASH, function () {
+        if (!window.confirm("تمسح السؤال ده؟ مش هيرجع تاني.")) return;
+        Store.writeBatch([], false, item.rec.id).then(function () {
+          return ivLoad();
+        }).then(function () { ivRender(); toast("اتمسح"); }).catch(function () { toast("مقدرتش أمسح", true); });
+      }));
+    }
+
+    card.appendChild(top);
+    if (item.mean) card.appendChild(mean);
+    card.appendChild(a);
+    card.appendChild(aAr);
+    card.appendChild(acts);
+    return card;
+  }
+
+  /* Re-run the Arabic translation for one card and store the result.
+     The English answer is already saved; this only fills the Arabic line. */
+  function ivRetranslate(item) {
+    var rec = item.builtin ? item.ovRec : item.rec;
+    if (!rec) return;
+    rec.arState = "pending";
+    Store.put(rec).then(function () { return ivLoad(); }).then(function () { ivRender(); }).catch(function () {});
+    ivTranslate(item.ans).then(function (ar) {
+      rec.ansAr = ar; rec.arState = "ok"; rec.updatedAt = Date.now();
+      return Store.put(rec);
+    }).then(function () { return ivLoad(); }).then(function () {
+      ivRender(); toast("اترجمت الإجابة");
+    }).catch(function () {
+      rec.arState = "failed";
+      Store.put(rec).then(function () { return ivLoad(); }).then(function () { ivRender(); }).catch(function () {});
+    });
+  }
+
+  function ivRender() {
+    if (!ivEl.list) return;
+    var q = (ivEl.q && ivEl.q.value ? ivEl.q.value : "").trim().toLowerCase();
+    var all = ivAll();
+    var cats = ivCatList();
+    ivEl.list.innerHTML = "";
+    var shown = 0;
+    cats.forEach(function (c) {
+      var rows = all.filter(function (it) {
+        if (it.cat !== c.key) return false;
+        if (!q) return true;
+        return it.en.toLowerCase().indexOf(q) >= 0 || (it.mean || "").indexOf(q) >= 0 ||
+               (it.ans || "").toLowerCase().indexOf(q) >= 0 || (it.ansAr || "").indexOf(q) >= 0 ||
+               c.label.indexOf(q) >= 0;
+      });
+      if (!rows.length && (q || c.builtin)) return;
+      var head = document.createElement("h3");
+      head.className = "iv-group";
+      head.innerHTML = '<span class="iv-g-ic">' + ivIcon(c.icon) + '</span><span class="iv-g-t">' + ivEsc(c.label) + "</span>";
+      var n = document.createElement("span");
+      n.textContent = rows.length;
+      head.appendChild(n);
+      if (!c.builtin) {
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "iv-add iv-del";
+        del.textContent = "امسح الشخصية";
+        del.addEventListener("click", function () {
+          if (!window.confirm("تمسح شخصية «" + c.rec.name + "» وكل أسئلتها؟")) return;
+          var ids = ivCustom.items.filter(function (r) { return r.catId === c.rec.id; }).map(function (r) { return r.id; });
+          var chain = Promise.resolve();
+          ids.forEach(function (id) { chain = chain.then(function () { return Store.writeBatch([], false, id); }); });
+          chain.then(function () { return Store.writeBatch([], false, c.rec.id); })
+            .then(function () { return ivLoad(); })
+            .then(function () { ivRender(); toast("اتمسحت الشخصية"); })
+            .catch(function () { toast("مقدرتش أمسح", true); });
+        });
+        head.appendChild(del);
+      }
+      ivEl.list.appendChild(head);
+      if (!rows.length) {
+        var empty = document.createElement("p");
+        empty.className = "iv-empty";
+        empty.textContent = "مفيش أسئلة هنا لسه — دوس «+ سؤال لشخصية» واختار الشخصية دي.";
+        ivEl.list.appendChild(empty);
+      }
+      rows.forEach(function (it) { ivEl.list.appendChild(ivCard(it)); shown++; });
+    });
+    if (ivEl.status) {
+      ivEl.status.className = "dict-status";
+      ivEl.status.textContent = q
+        ? (shown ? shown + " نتيجة" : "مفيش حاجة بالكلمة دي — جرّب كلمة تانية")
+        : "اختار شخصيتك واقرا الأسئلة، أو ابحث عن أي سؤال. تقدر تضيف شخصية أو سؤال من فوق.";
+    }
+    if (ivEl.meta) ivEl.meta.textContent = all.length + " سؤال";
+    if (ivEl.tabN) ivEl.tabN.textContent = all.length;
+  }
+
+  /* ---- the little editor: add a personality, or a question with its answer ---- */
+  function ivModalShow(on) {
+    if (!ivEl.modal) return;
+    ivEl.modal.hidden = !on;
+  }
+
+  function ivOpenModal(mode, rec) {
+    if (!ivEl.modal) return;
+    ivMode = mode;
+    ivEditing = rec || null;
+    if (ivEl.mMsg) ivEl.mMsg.textContent = "";
+    if (mode === "ans") {
+      if (ivEl.mTitle) ivEl.mTitle.textContent = "عدّل الإجابة على مقاسك";
+      if (ivEl.mQline) { ivEl.mQline.hidden = false; ivEl.mQline.textContent = rec.q; }
+      if (ivEl.fName) ivEl.fName.hidden = true;
+      if (ivEl.fCat) ivEl.fCat.hidden = true;
+      if (ivEl.fQ) ivEl.fQ.hidden = true;
+      if (ivEl.fMean) ivEl.fMean.hidden = true;
+      if (ivEl.fAns) ivEl.fAns.hidden = false;
+      if (ivEl.mAns) ivEl.mAns.value = rec.ans;
+      ivAiReset();
+      ivModalShow(true);
+      setTimeout(function () { try { ivEl.mAns.focus({ preventScroll: true }); } catch (e) {} }, 120);
+      return;
+    }
+    if (ivEl.mQline) ivEl.mQline.hidden = true;
+    var isCat = mode === "cat";
+    if (ivEl.mTitle) ivEl.mTitle.textContent = isCat
+      ? (rec ? "عدّل الشخصية" : "شخصية جديدة")
+      : (rec ? "عدّل السؤال" : "سؤال جديد");
+    if (ivEl.fName) ivEl.fName.hidden = !isCat;
+    if (ivEl.fCat) ivEl.fCat.hidden = isCat;
+    if (ivEl.fQ) ivEl.fQ.hidden = isCat;
+    if (ivEl.fMean) ivEl.fMean.hidden = isCat;
+    if (ivEl.fAns) ivEl.fAns.hidden = isCat;
+
+    if (isCat) {
+      if (ivEl.mName) ivEl.mName.value = rec ? rec.name : "";
+    } else {
+      if (ivEl.mCat) {
+        ivEl.mCat.innerHTML = "";
+        ivCatList().forEach(function (c) {
+          var o = document.createElement("option");
+          o.value = c.key;
+          o.textContent = c.label;
+          ivEl.mCat.appendChild(o);
+        });
+        ivEl.mCat.value = rec ? rec.catId : (ivCatList()[0] || {}).key || "";
+      }
+      if (ivEl.mQ) ivEl.mQ.value = rec ? rec.q : "";
+      if (ivEl.mMean) ivEl.mMean.value = rec ? rec.mean : "";
+      if (ivEl.mAns) ivEl.mAns.value = rec ? rec.ans : "";
+      ivAiReset();
+    }
+    ivModalShow(true);
+    setTimeout(function () {
+      try {
+        var f = isCat ? ivEl.mName : ivEl.mQ;
+        if (f) f.focus({ preventScroll: true });
+      } catch (e) {}
+    }, 120);
+  }
+
+  var ivAnsBackup = "";
+
+  function ivAiMsg(text, isErr) {
+    if (!ivEl.mAiMsg) return;
+    ivEl.mAiMsg.textContent = text || "";
+    ivEl.mAiMsg.className = "iv-ai-msg" + (isErr ? " is-err" : "");
+  }
+
+  function ivAiReset() {
+    ivAnsBackup = "";
+    if (ivEl.mRestore) ivEl.mRestore.hidden = true;
+    ivAiMsg("");
+  }
+
+  /* Fire AI: rewrite the answer he typed, in English, same meaning. His own text is
+     kept so he can always go back to it. */
+  function ivPolish() {
+    var t = ivEl.mAns ? ivEl.mAns.value.trim() : "";
+    if (!t) { ivAiMsg("اكتب إجابتك الأول، وبعدين ظبّطها.", true); return; }
+    if (typeof window.vocabPolish !== "function") { ivAiMsg("الفاير إيه آي مش متاح دلوقتي — كلامك زي ما هو.", true); return; }
+    var before = ivEl.mAns.value;
+    if (ivEl.mPolish) ivEl.mPolish.disabled = true;
+    ivAiMsg("الفاير إيه آي بيظبطها…");
+    window.vocabPolish(t).then(function (out) {
+      if (ivEl.mPolish) ivEl.mPolish.disabled = false;
+      ivAnsBackup = before;
+      ivEl.mAns.value = out;
+      if (ivEl.mRestore) ivEl.mRestore.hidden = false;
+      ivAiMsg("دي النسخة المظبوطة — عدّلها براحتك، أو دوس «رجّع كلامي».");
+    }).catch(function (err) {
+      if (ivEl.mPolish) ivEl.mPolish.disabled = false;
+      var e = err || {};
+      if (e.code === "locked") ivAiMsg("ظبّطها بالفاير إيه آي للمشتركين في الفاير إيه آي. كلامك محفوظ زي ما هو، وتقدر تحفظه عادي.", true);
+      else if (e.code === "offline") ivAiMsg("مفيش نت دلوقتي — كلامك زي ما هو، جرّب تاني بعدين.", true);
+      else if (e.code === "timeout") ivAiMsg("الفاير إيه آي خد وقت طويل — كلامك زي ما هو.", true);
+      else if (e.status === 429) ivAiMsg("الفاير إيه آي مشغول دلوقتي — كلامك زي ما هو، جرّب بعد شوية.", true);
+      else ivAiMsg("مقدرش يظبطها دلوقتي — كلامك زي ما هو، وتقدر تحفظه عادي.", true);
+    });
+  }
+
+  if (ivEl.mPolish) ivEl.mPolish.addEventListener("click", ivPolish);
+  if (ivEl.mRestore) ivEl.mRestore.addEventListener("click", function () {
+    if (!ivAnsBackup) return;
+    ivEl.mAns.value = ivAnsBackup;
+    ivEl.mRestore.hidden = true;
+    ivAiMsg("رجّعنا كلامك.");
+  });
+
+  function ivSave() {
+    var now = Date.now();
+    if (ivMode === "ans") {
+      var txt = ivEl.mAns ? ivEl.mAns.value.trim() : "";
+      if (!txt) { if (ivEl.mMsg) ivEl.mMsg.textContent = "اكتب الإجابة الأول."; return; }
+      var cur = ivCustom.ov[ivEditing.key];
+      var same = cur && cur.ans === txt && cur.ansAr;
+      var ovRec = {
+        id: cur ? cur.id : uid(),
+        section: "iv", kind: "ov",
+        key: ivEditing.key,
+        ans: txt,
+        ansAr: cur ? (cur.ansAr || "") : "",
+        arState: same ? "ok" : "pending",
+        createdAt: cur ? cur.createdAt : now,
+        updatedAt: now
+      };
+      Store.put(ovRec).then(function () { return ivLoad(); }).then(function () {
+        ivModalShow(false); ivRender();
+        toast(same ? "اتحفظت إجابتك" : "اتحفظت — الترجمة بتيجي");
+        if (same) return null;
+        return ivTranslate(txt).then(function (ar) {
+          ovRec.ansAr = ar; ovRec.arState = "ok"; ovRec.updatedAt = Date.now();
+          return Store.put(ovRec);
+        }).then(function () { return ivLoad(); }).then(function () { ivRender(); })
+          .catch(function () {
+            ovRec.arState = "failed";
+            return Store.put(ovRec).then(function () { return ivLoad(); }).then(function () { ivRender(); });
+          });
+      }).catch(function () { if (ivEl.mMsg) ivEl.mMsg.textContent = "مقدرتش أحفظ — جرّب تاني."; });
+      return;
+    }
+    if (ivMode === "cat") {
+      var name = ivEl.mName ? ivEl.mName.value.trim() : "";
+      if (!name) { if (ivEl.mMsg) ivEl.mMsg.textContent = "اكتب اسم الشخصية الأول."; return; }
+      var catRec = {
+        id: ivEditing ? ivEditing.id : uid(),
+        section: "iv", kind: "cat", name: name,
+        createdAt: ivEditing ? ivEditing.createdAt : now,
+        updatedAt: now
+      };
+      Store.put(catRec).then(function () { return ivLoad(); }).then(function () {
+        ivModalShow(false); ivRender(); toast("اتحفظت الشخصية");
+      }).catch(function () { if (ivEl.mMsg) ivEl.mMsg.textContent = "مقدرتش أحفظ — جرّب تاني."; });
+      return;
+    }
+    var qq = ivEl.mQ ? ivEl.mQ.value.trim() : "";
+    var ans = ivEl.mAns ? ivEl.mAns.value.trim() : "";
+    if (!qq || !ans) {
+      if (ivEl.mMsg) ivEl.mMsg.textContent = "السؤال والإجابة لازم يكونوا مكتوبين.";
+      return;
+    }
+    var sameAns = ivEditing && ivEditing.ans === ans && ivEditing.ansAr;
+    var qRec = {
+      id: ivEditing ? ivEditing.id : uid(),
+      section: "iv", kind: "q",
+      catId: ivEl.mCat ? ivEl.mCat.value : "",
+      q: qq,
+      mean: ivEl.mMean ? ivEl.mMean.value.trim() : "",
+      ans: ans,
+      ansAr: ivEditing ? (ivEditing.ansAr || "") : "",
+      arState: sameAns ? "ok" : "pending",
+      createdAt: ivEditing ? ivEditing.createdAt : now,
+      updatedAt: now
+    };
+    Store.put(qRec).then(function () { return ivLoad(); }).then(function () {
+      ivModalShow(false); ivRender();
+      toast(sameAns ? "اتحفظ السؤال" : "اتحفظ — الترجمة بتيجي");
+      if (sameAns) return null;
+      return ivTranslate(ans).then(function (ar) {
+        qRec.ansAr = ar; qRec.arState = "ok"; qRec.updatedAt = Date.now();
+        return Store.put(qRec);
+      }).then(function () { return ivLoad(); }).then(function () { ivRender(); })
+        .catch(function () {
+          qRec.arState = "failed";
+          return Store.put(qRec).then(function () { return ivLoad(); }).then(function () { ivRender(); });
+        });
+    }).catch(function () { if (ivEl.mMsg) ivEl.mMsg.textContent = "مقدرتش أحفظ — جرّب تاني."; });
+  }
+
+  if (ivEl.mSave) ivEl.mSave.addEventListener("click", ivSave);
+  if (ivEl.mCancel) ivEl.mCancel.addEventListener("click", function () { ivModalShow(false); });
+  if (ivEl.modal) ivEl.modal.addEventListener("click", function (ev) { if (ev.target === ivEl.modal) ivModalShow(false); });
+  if (ivEl.addCat) ivEl.addCat.addEventListener("click", function () { ivOpenModal("cat", null); });
+  if (ivEl.addQ) ivEl.addQ.addEventListener("click", function () { ivOpenModal("q", null); });
+
+  function showInterview() {
+    if (state.section && state.section !== "interview") ivReturnSection = state.section;
+    el.tabs.forEach(function (t) {
+      t.setAttribute("aria-selected", t.getAttribute("data-section") === "interview" ? "true" : "false");
+    });
+    gEl.vocabPanel.hidden = true;
+    gEl.panel.hidden = true;
+    rvEl.panel.hidden = true;
+    qzEl.panel.hidden = true;
+    if (synEl.panel) synEl.panel.hidden = true;
+    if (misEl.panel) misEl.panel.hidden = true;
+    if (colEl.panel) colEl.panel.hidden = true;
+    if (dictEl.panel) { dictEl.panel.hidden = true; dictEl.panel.classList.remove("dict-screen"); }
+    ivEl.panel.hidden = false;
+    ivEl.panel.classList.add("dict-screen");
+    document.documentElement.classList.add("dict-open");
+    document.body.classList.add("dict-open");
+    try { ivEl.panel.scrollTop = 0; } catch (e) {}
+    stopSpeaking();
+    ivRender();
+    ivLoad().then(ivRender);
+  }
+
+  function closeInterview() {
+    if (!ivEl.panel) return;
+    ivModalShow(false);
+    ivEl.panel.classList.remove("dict-screen");
+    ivEl.panel.hidden = true;
+    document.documentElement.classList.remove("dict-open");
+    document.body.classList.remove("dict-open");
+    var back = ivReturnSection || "cyber";
+    ivReturnSection = null;
+    setSection(back);
+  }
+
+  if (ivEl.back) ivEl.back.addEventListener("click", closeInterview);
+  if (ivEl.q) {
+    var ivTimer = null;
+    ivEl.q.addEventListener("input", function () {
+      clearTimeout(ivTimer);
+      ivTimer = setTimeout(ivRender, 80);
+    });
+  }
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && ivEl.panel && !ivEl.panel.hidden && ivEl.panel.classList.contains("dict-screen")) {
+      if (ivEl.modal && !ivEl.modal.hidden) { ivModalShow(false); return; }
+      ev.preventDefault();
+      closeInterview();
+    }
+  });
+  if (ivEl.tabN) ivEl.tabN.textContent = IV_ITEMS.length;
+  ivLoad();
+
   if (dictEl.q) {
     var dictTimer = null;
     dictEl.q.addEventListener("input", function () {
@@ -11481,6 +12352,46 @@
         throw { code: (netErr && netErr.name === "AbortError") ? "timeout" : "offline", message: (netErr && netErr.message) || "network" };
       });
     }
+  };
+
+  /* ---------- Arabic translation helper (used by the interview answers) ----------
+     Same worker, same device id, still no key in the page. It only translates one
+     short sentence and returns plain Arabic text. */
+  window.vocabTranslate = function (text) {
+    var t = String(text || "").trim();
+    if (!t) return Promise.reject({ code: "empty" });
+    var prompt =
+      "Translate this English job-interview answer into natural Egyptian Arabic. " +
+      "Keep every bracketed placeholder, but translate the word inside it too " +
+      "(for example [name] becomes [الاسم]). Keep the first-person meaning. " +
+      "Do not add any name, company, number or date that is not already there. " +
+      "Reply with the Arabic translation only: no notes, no quotes, no English.\n\n" + t;
+    return AI.ask([{ role: "user", text: prompt }]).then(function (out) {
+      var s2 = String(out || "").trim();
+      s2 = s2.replace(/^[\s"'`«\u201c\u201d]+|[\s"'`»\u201c\u201d]+$/g, "").trim();
+      if (!s2) throw { code: "empty" };
+      return s2;
+    });
+  };
+
+  /* ---------- Fire AI polish (used by the interview answer editor) ----------
+     Same worker, same paid gate as the assistant. Rewrites one English answer. */
+  window.vocabPolish = function (text) {
+    var t = String(text || "").trim();
+    if (!t) return Promise.reject({ code: "empty" });
+    if (typeof isUnlocked === "function" && !isUnlocked()) return Promise.reject({ code: "locked" });
+    var prompt =
+      "Rewrite this English job-interview answer so it sounds natural, confident and professional. " +
+      "Keep it in the first person and keep exactly the same meaning. " +
+      "Never add or invent a name, company, place, school, number, date or result that is not already in the text. " +
+      "Keep every bracketed placeholder exactly as written, character for character, and do not fill any of them in. " +
+      "Keep it about the same length. " +
+      "Reply with the rewritten English answer only: no notes, no quotes, no Arabic.\n\n" + t;
+    return AI.ask([{ role: "user", text: prompt }]).then(function (out) {
+      var s2 = String(out || "").trim().replace(/^[\s"'`]+|[\s"'`]+$/g, "").trim();
+      if (!s2) throw { code: "empty" };
+      return s2;
+    });
   };
 
   /* ---------- Arabic messages for every failure ---------- */
