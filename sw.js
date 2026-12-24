@@ -1,10 +1,20 @@
 /* Elrashedy dictionary - offline shell.
-   Keeps the page and the icons available offline. The page itself and the
-   manifest are always revalidated against the network first, so a new
-   index.html you upload shows up on the next online open instead of being
-   stuck in the cache. */
-var CACHE = "vocab-shell-v1";
-var CORE = ["./", "./index.html", "./manifest.json"];
+   v2: the dictionary data file is cached here too, so the whole app works
+   offline after one online visit (the page's own cache never filled because it
+   clones the response too late). The page itself is revalidated against the
+   network first, so a new index.html you upload shows up on the next online
+   open instead of being stuck in the cache. */
+var CACHE = "vocab-shell-v2";
+var CORE = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-512.png",
+  "./dictionary.json.gz"
+];
+var DICT = "dictionary.json.gz";
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -32,8 +42,27 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
-  if (url.origin !== self.location.origin) return;               /* AI proxy, dictionary mirror: untouched */
-  if (url.pathname.slice(-19) === "/dictionary.json.gz") return; /* the page caches this one itself */
+  if (url.origin !== self.location.origin) return;          /* AI proxy, dictionary mirror: untouched */
+
+  var isDict = url.pathname.slice(-DICT.length) === "/" + DICT;
+  if (isDict) {
+    /* serve the cached copy at once and refresh it in the background */
+    e.respondWith(
+      caches.open(CACHE).then(function (c) {
+        return c.match(url.href).then(function (hit) {
+          var net = fetch(req).then(function (res) {
+            if (res && res.ok) {
+              var copy = res.clone();
+              c.put(url.href, copy).catch(function () {});
+            }
+            return res;
+          }).catch(function () { return hit; });
+          return hit || net;
+        });
+      })
+    );
+    return;
+  }
 
   var isManifest = url.pathname.slice(-14) === "/manifest.json";
   if (req.mode === "navigate" || isManifest) {
