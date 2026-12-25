@@ -2182,6 +2182,31 @@
   @media (prefers-reduced-motion:reduce){
     .free-notice::before,.free-notice .fn-flame{animation:none}
   }
+
+  /* app update: same bar shape as the notice above it, quieter colour, shown only when the APK changed */
+  .app-update-bar{
+    position:relative;z-index:59;
+    display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:nowrap;
+    padding:7px 12px 8px;margin:0;
+    border-bottom:1px solid #1f6f68;
+    background:linear-gradient(180deg,#0c2b29 0%,#08201f 55%,#061a19 100%);
+    box-shadow:inset 0 1px 0 rgba(64,224,208,.20), 0 6px 18px -10px rgba(0,0,0,.85);
+    font-family:var(--sans);color:#e8fffb;text-align:center;
+  }
+  .app-update-bar[hidden]{display:none !important}
+  .app-update-bar .aub-glyph{flex:0 0 auto;width:16px;height:16px;color:#4fe0cf;filter:drop-shadow(0 0 6px rgba(46,196,182,.6))}
+  .app-update-bar .aub-text{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(11.5px,3.3vw,13.5px);font-weight:700;line-height:1.4;text-shadow:0 1px 0 rgba(0,24,22,.6)}
+  .app-update-bar .aub-go{
+    flex:0 0 auto;text-decoration:none;white-space:nowrap;
+    padding:5px 13px;border-radius:8px;border:1px solid rgba(79,224,207,.5);
+    background:rgba(46,196,182,.18);color:#dcfffa;font-weight:800;font-size:12.5px;
+  }
+  .app-update-bar .aub-go:hover{background:rgba(46,196,182,.3)}
+  .app-update-bar .aub-x{
+    flex:0 0 auto;background:none;border:0;color:#8db6b1;font-size:13px;line-height:1;
+    padding:6px 4px;cursor:pointer;
+  }
+  .app-update-bar .aub-x:hover{color:#d6fffa}
 </style>
 
 <!-- free-period notice: fixed fiery look, the same in every skin, stays on top while scrolling -->
@@ -2192,6 +2217,14 @@
 </div>
 
 <p class="trial-left" id="trial-left" dir="rtl" lang="ar" hidden></p>
+
+<!-- app update: appears only when the APK on the site differs from the one this page last saw -->
+<div class="app-update-bar" id="app-update-bar" role="status" aria-live="polite" hidden>
+  <svg class="aub-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5v10.5m0 0 4-4m-4 4-4-4M4.5 19h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <p class="aub-text" id="app-update-text" dir="auto">فيه نسخة أحدث من التطبيق على موقعك.</p>
+  <a class="aub-go" id="app-update-go" href="https://abdulrahman28398637-dev.github.io/Elrashedy-dictionary-/Elrashedy%20dictionary.apk" rel="noopener">تحديث</a>
+  <button type="button" class="aub-x" id="app-update-x" aria-label="إغلاق">&#10005;</button>
+</div>
 
 
 <!-- opening sequence: three steps, shown on every open (Arabic RTL on steps 1-2, English LTR on step 3) -->
@@ -5652,6 +5685,86 @@
     });
   }
   window.addEventListener("load", function () { setTimeout(gDraftRescue, 1200); });
+
+  /* ---- v31: an update bar at the top, only when the APK on the site is new ----
+     The page asks the site for the APK's headers; a changed etag (or last-modified)
+     against the value kept on this phone means a newer build is there to install.
+     Anything that goes wrong stays silent: no bar, no error, no waiting. */
+
+  var APK_URL = "https://abdulrahman28398637-dev.github.io/Elrashedy-dictionary-/Elrashedy%20dictionary.apk";
+  var APK_SEEN_KEY = "vocab-apk-stamp";
+  var APK_DISMISS_KEY = "vocab-apk-dismissed";
+  var apkStampPending = "";
+
+  function appUpdatePaint() {
+    var t = document.getElementById("app-update-text");
+    var go = document.getElementById("app-update-go");
+    var x = document.getElementById("app-update-x");
+    if (t) t.textContent = T("A newer version is on your site.", "فيه نسخة أحدث من التطبيق على موقعك.");
+    if (go) go.textContent = T("Update", "تحديث");
+    if (x) x.setAttribute("aria-label", T("Hide this for now", "إخفاء دلوقتي"));
+  }
+
+  function appUpdateHide() {
+    var bar = document.getElementById("app-update-bar");
+    if (bar) bar.hidden = true;
+  }
+
+  function appUpdateShow() {
+    var bar = document.getElementById("app-update-bar");
+    if (!bar) return;
+    appUpdatePaint();
+    bar.hidden = false;
+  }
+
+  function appUpdateCheck() {
+    var bar = document.getElementById("app-update-bar");
+    if (!bar || !window.fetch) return;
+    try { if (sessionStorage.getItem(APK_DISMISS_KEY) === "1") return; } catch (e) {}
+    var opts = { method: "HEAD", cache: "no-store" };
+    var ctrl = null;
+    var timer = 0;
+    if (typeof AbortController === "function") {
+      ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 7000);
+    }
+    fetch(APK_URL, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res || !res.ok) return "";
+      return res.headers.get("etag") || res.headers.get("last-modified") || "";
+    }).then(function (stamp) {
+      if (!stamp) return;
+      var seen = "";
+      try { seen = localStorage.getItem(APK_SEEN_KEY) || ""; } catch (e) { seen = ""; }
+      if (!seen) { try { localStorage.setItem(APK_SEEN_KEY, stamp); } catch (e) {} return; }
+      if (seen === stamp) return;
+      apkStampPending = stamp;
+      appUpdateShow();
+    }).catch(function () { if (timer) clearTimeout(timer); });
+  }
+
+  (function appUpdateWire() {
+    var go = document.getElementById("app-update-go");
+    var x = document.getElementById("app-update-x");
+    if (go) go.addEventListener("click", function () {
+      try { if (apkStampPending) localStorage.setItem(APK_SEEN_KEY, apkStampPending); } catch (e) {}
+      appUpdateHide();
+    });
+    if (x) x.addEventListener("click", function () {
+      try { sessionStorage.setItem(APK_DISMISS_KEY, "1"); } catch (e) {}
+      appUpdateHide();
+    });
+    document.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest(".lang-btn") : null;
+      if (!b) return;
+      setTimeout(function () {
+        var bar = document.getElementById("app-update-bar");
+        if (bar && !bar.hidden) appUpdatePaint();
+      }, 80);
+    });
+    setTimeout(appUpdateCheck, 2500);
+  })();
 
   function gQuickPhoto(rec) {
     if (!rec) return;
