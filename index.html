@@ -1363,6 +1363,8 @@
   .photo-view .pv-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;display:block}
   .photo-view .pv-nav{display:flex;gap:9px;justify-content:center;padding:10px 13px 16px}
   .photo-view .pv-nav .btn{flex:0 1 140px;justify-content:center}
+  .photo-view .pv-stage video{max-width:100%;max-height:100%;object-fit:contain;display:block;background:#05070c;border-radius:6px}
+  .photo-view .cam-tip{margin:0;padding:0 13px 8px;font-size:11.5px;line-height:1.5;color:var(--ink-dim);text-align:center}
 
   /* ---------- language select, growing sentence field ---------- */
   select{
@@ -3046,6 +3048,18 @@
   <div class="pv-nav">
     <button type="button" class="btn small ghost" id="g-viewer-prev">&#8249; Previous</button>
     <button type="button" class="btn small ghost" id="g-viewer-next">Next &#8250;</button>
+  </div>
+</div>
+
+<div class="photo-view" id="g-cam-view" role="dialog" aria-modal="true" aria-label="Camera" hidden>
+  <div class="pv-bar">
+    <span class="pv-count" id="g-cam-count">camera</span>
+    <button type="button" class="btn small" id="g-cam-close">&#10005; Close</button>
+  </div>
+  <div class="pv-stage"><video id="g-cam-video" playsinline autoplay muted></video></div>
+  <p class="cam-tip" id="g-cam-tip"></p>
+  <div class="pv-nav">
+    <button type="button" class="btn primary small" id="g-cam-shot">&#128247; Capture</button>
   </div>
 </div>
 
@@ -5245,6 +5259,7 @@
     gDraft.forEach(function (p) { if (p.url) { try { URL.revokeObjectURL(p.url); } catch (e) {} } });
     gDraft = [];
     gRenderDraft();
+    gDraftStashClear();
   }
 
   function gDraftFromRecord(rec) {
@@ -5276,7 +5291,7 @@
       }).catch(function () {
         toast(T("Could not use that photo.", "\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0635\u0648\u0631\u0629 \u062f\u064a."), true);
       });
-    }, Promise.resolve()).then(function () { gPhotoBusy(false); gRenderDraft(); scheduleStorageLine(); });
+    }, Promise.resolve()).then(function () { gPhotoBusy(false); gRenderDraft(); gDraftStashNow(); scheduleStorageLine(); });
   }
 
   // Write the draft photos, save the rule, then drop the photos the user removed.
@@ -5414,15 +5429,238 @@
     gShowViewPhoto();
   }
 
+  /* ---- v30: take the photo inside the page ----
+     Tapping "Camera" used to hand the shot to the phone's camera app, which pushes the
+     app's screen aside; on a small phone the app came back from the start and the photo
+     was gone. The shot is taken in the page with getUserMedia now, so nothing leaves the
+     app. If the phone will not give the page a camera, he is told and sent to the gallery. */
+
+  var gCamEl = {
+    view: document.getElementById("g-cam-view"),
+    video: document.getElementById("g-cam-video"),
+    count: document.getElementById("g-cam-count"),
+    tip: document.getElementById("g-cam-tip"),
+    shot: document.getElementById("g-cam-shot"),
+    close: document.getElementById("g-cam-close")
+  };
+
+  var gCamState = { stream: null, target: null, open: false };
+  var gCamBlocked = false;            // the phone refused the camera once: go to the gallery from then on
+
+  function gCamCanUse() {
+    return !!(gCamEl.view && gCamEl.video && navigator.mediaDevices &&
+      typeof navigator.mediaDevices.getUserMedia === "function" &&
+      window.isSecureContext !== false);
+  }
+
+  function gCamStopStream() {
+    var s = gCamState.stream;
+    gCamState.stream = null;
+    if (!s) return;
+    try { s.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e) {}
+    if (gCamEl.video) { try { gCamEl.video.srcObject = null; } catch (e) {} }
+  }
+
+  function gCamHide() {
+    gCamState.open = false;
+    gCamStopStream();
+    if (gCamEl.view) gCamEl.view.hidden = true;
+    document.documentElement.classList.remove("io-lock");
+  }
+
+  // No camera inside the page: say it once, then let him shoot with the phone camera and
+  // pick the picture from the gallery (that picker is light and does not restart the app).
+  function gCamFallback(target, explain) {
+    gCamHide();
+    gCamBlocked = true;
+    gQuickTarget = target || null;
+    if (explain) toast(T("The camera cannot open inside the app on this phone. Take the photo with your phone camera, then pick it with the Gallery button.",
+      "الكاميرا مش بتفتح جوه التطبيق على الموبايل ده. صوّر بكاميرا الموبايل، وبعدين اختار الصورة من زرار المعرض."), true);
+    if (gPhEl.filePick) gPhEl.filePick.click();
+  }
+
+  function gCamStart(target) {
+    gDraftStashNow();
+    if (gCamBlocked || !gCamCanUse()) { gCamFallback(target, !gCamBlocked); return; }
+    gCamState.target = target || null;
+    if (gCamEl.count) gCamEl.count.textContent = T("camera", "الكاميرا");
+    if (gCamEl.shot) {
+      gCamEl.shot.textContent = "\uD83D\uDCF7 " + T("Capture", "التقط");
+      gCamEl.shot.disabled = true;
+    }
+    if (gCamEl.close) gCamEl.close.textContent = "\u2715 " + T("Close", "إغلاق");
+    if (gCamEl.tip) gCamEl.tip.textContent = T("Point the camera at the rule on paper, then tap Capture.",
+      "صوّب الكاميرا على القاعدة اللي على الورق، وبعدين اضغط التقط.");
+    if (gCamEl.view) {
+      gCamEl.view.setAttribute("aria-label", T("Camera", "الكاميرا"));
+      gCamEl.view.hidden = false;
+    }
+    document.documentElement.classList.add("io-lock");
+    gCamState.open = true;
+    var wants = { audio: false, video: { facingMode: { ideal: "environment" } } };
+    var ask;
+    try { ask = navigator.mediaDevices.getUserMedia(wants); } catch (e) { gCamFallback(gCamState.target, true); return; }
+    ask.then(function (stream) {
+      if (!gCamState.open) {
+        try { stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e) {}
+        return;
+      }
+      gCamState.stream = stream;
+      var v = gCamEl.video;
+      v.muted = true;
+      v.setAttribute("playsinline", "");
+      v.setAttribute("autoplay", "");
+      v.srcObject = stream;
+      var played = v.play();
+      if (played && played.catch) played.catch(function () {});
+    }).catch(function () {
+      if (gCamState.open) gCamFallback(gCamState.target, true);
+    });
+  }
+
+  // One frame from the live preview -> the same compression, thumbnail and save path as before.
+  function gCamShoot() {
+    var v = gCamEl.video;
+    if (!v || !v.videoWidth || !v.videoHeight) return;
+    var canvas = document.createElement("canvas");
+    canvas.width = v.videoWidth;
+    canvas.height = v.videoHeight;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) { toast(T("Could not use that photo.", "مش قادر أستخدم الصورة دي."), true); return; }
+    ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+    var target = gCamState.target;
+    gCamHide();
+    var use = function (blob) {
+      if (!blob) { toast(T("Could not use that photo.", "مش قادر أستخدم الصورة دي."), true); return; }
+      var file = blob;
+      try { file = new File([blob], "camera-" + Date.now() + ".jpg", { type: "image/jpeg" }); } catch (e) { file = blob; }
+      if (target) gAttachPhotoToRecord(target, [file]);
+      else gAddPhotoFiles([file]);
+    };
+    if (typeof canvas.toBlob === "function") canvas.toBlob(function (b) { use(b); }, "image/jpeg", 0.92);
+    else use(null);
+  }
+
+  if (gCamEl.shot) {
+    gCamEl.shot.addEventListener("click", gCamShoot);
+    gCamEl.close.addEventListener("click", gCamHide);
+    gCamEl.video.addEventListener("loadedmetadata", function () { gCamEl.shot.disabled = false; });
+    gCamEl.video.addEventListener("playing", function () { gCamEl.shot.disabled = false; });
+    document.addEventListener("visibilitychange", function () { if (document.hidden && gCamState.open) gCamHide(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && gCamState.open) gCamHide(); });
+  }
+
+  /* ---- v30b: a restart must not throw the draft away ----
+     On a small phone Android can end the app's screen while the camera or the gallery is
+     open. The rule being written (title, notes and the photos not saved yet) is kept in its
+     own small database, so the form comes back the way he left it instead of empty. */
+
+  var GDRAFT_DB = "elrashedy-grammar-draft";
+  var GDRAFT_STORE = "draft";
+  var GDRAFT_TTL = 2 * 60 * 60 * 1000;   // bring a draft back only within two hours
+  var gDraftRescueDone = false;
+
+  function gDraftDB() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error("no-idb")); return; }
+      var req;
+      try { req = indexedDB.open(GDRAFT_DB, 1); } catch (e) { reject(e); return; }
+      req.onupgradeneeded = function () {
+        try { if (!req.result.objectStoreNames.contains(GDRAFT_STORE)) req.result.createObjectStore(GDRAFT_STORE); } catch (e) {}
+      };
+      req.onsuccess = function () {
+        var db = req.result;
+        var has = false;
+        try { has = db.objectStoreNames.contains(GDRAFT_STORE); } catch (e) { has = false; }
+        if (has) { resolve(db); return; }
+        // a database made by an older build without the store: drop the version and start again
+        try { db.close(); } catch (e) {}
+        var fix = indexedDB.open(GDRAFT_DB, db.version + 1);
+        fix.onupgradeneeded = function () {
+          try { if (!fix.result.objectStoreNames.contains(GDRAFT_STORE)) fix.result.createObjectStore(GDRAFT_STORE); } catch (e) {}
+        };
+        fix.onsuccess = function () { resolve(fix.result); };
+        fix.onerror = function () { reject(fix.error || new Error("idb")); };
+        fix.onblocked = function () { reject(new Error("blocked")); };
+      };
+      req.onerror = function () { reject(req.error || new Error("idb")); };
+      req.onblocked = function () { reject(new Error("blocked")); };
+    });
+  }
+
+  function gDraftRun(mode, work) {
+    return gDraftDB().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx, out = null;
+        try { tx = db.transaction(GDRAFT_STORE, mode); } catch (e) { try { db.close(); } catch (x) {} resolve(null); return; }
+        try { out = work(tx.objectStore(GDRAFT_STORE)); } catch (e) {}
+        tx.oncomplete = function () { try { db.close(); } catch (e) {} resolve(out && ("result" in out) ? out.result : true); };
+        tx.onerror = tx.onabort = function () { try { db.close(); } catch (e) {} resolve(null); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function gDraftStashNow() {
+    if (!gEl.title || !gEl.body) return Promise.resolve(null);
+    if (gState.editingId) return Promise.resolve(null);
+    var title = gEl.title.value || "";
+    var body = gEl.body.value || "";
+    if (!title.trim() && !body.trim() && !gDraft.length) return gDraftStashClear();
+    var photos = gDraft.map(function (p) {
+      return { blob: p.blob, thumb: p.thumb || p.blob, w: p.w || 0, h: p.h || 0, bytes: p.bytes || 0, mime: p.mime || "image/jpeg" };
+    });
+    var rec = { title: title, body: body, photos: photos, ts: Date.now() };
+    return gDraftRun("readwrite", function (store) { return store.put(rec, "current"); });
+  }
+
+  function gDraftStashClear() {
+    return gDraftRun("readwrite", function (store) { return store.delete("current"); });
+  }
+
+  // After a restart: put the unfinished rule and its photos back into the form.
+  function gDraftRescue() {
+    if (gDraftRescueDone || !gEl.title || !gEl.body) return;
+    gDraftRescueDone = true;
+    gDraftRun("readonly", function (store) { return store.get("current"); }).then(function (rec) {
+      if (!rec || !rec.ts || Date.now() - rec.ts > GDRAFT_TTL) return;
+      if (gState.editingId) return;
+      if (gEl.title.value.trim() || gEl.body.value.trim() || gDraft.length) return;
+      var photos = (rec.photos || []).filter(function (p) { return p && p.blob; });
+      if (!rec.title && !rec.body && !photos.length) return;
+      gEl.title.value = rec.title || "";
+      gEl.body.value = rec.body || "";
+      gAutoGrow();
+      gDraft = photos.map(function (p) {
+        return { id: uid(), isNew: true, blob: p.blob, thumb: p.thumb || p.blob, w: p.w || 0, h: p.h || 0, bytes: p.bytes || 0, mime: p.mime || "image/jpeg" };
+      });
+      gRenderDraft();
+      var tab = document.getElementById("tab-grammar");
+      if (tab) tab.click();
+      setTimeout(function () {
+        try { if (gEl.form && gEl.form.scrollIntoView) gEl.form.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+      }, 260);
+      toast(T("I put back the rule you were writing before the app closed.",
+        "رجّعت القاعدة اللي كنت بتكتبها قبل ما التطبيق يقفل."));
+    }).catch(function () {});
+  }
+
+  var gDraftStashTimer = null;
+  if (gEl.form) {
+    gEl.form.addEventListener("input", function () {
+      clearTimeout(gDraftStashTimer);
+      gDraftStashTimer = setTimeout(function () { gDraftStashNow(); }, 900);
+    });
+  }
+  window.addEventListener("load", function () { setTimeout(gDraftRescue, 1200); });
+
   function gQuickPhoto(rec) {
     if (!rec) return;
-    gQuickTarget = rec;
-    gPhEl.fileCam.click();
+    gCamStart(rec);
   }
 
   if (gPhEl.cam) {
-    gPhEl.cam.addEventListener("click", function () { gQuickTarget = null; gPhEl.fileCam.click(); });
-    gPhEl.pick.addEventListener("click", function () { gPhEl.filePick.click(); });
+    gPhEl.cam.addEventListener("click", function () { gCamStart(null); });
+    gPhEl.pick.addEventListener("click", function () { gDraftStashNow(); gQuickTarget = null; gPhEl.filePick.click(); });
 
     gPhEl.fileCam.addEventListener("change", function () {
       var files = gPhEl.fileCam.files;
@@ -5433,7 +5671,10 @@
     });
     gPhEl.filePick.addEventListener("change", function () {
       var files = gPhEl.filePick.files;
-      gAddPhotoFiles(files).then(function () { gPhEl.filePick.value = ""; });
+      var target = gQuickTarget;
+      gQuickTarget = null;
+      var job = target ? gAttachPhotoToRecord(target, files) : gAddPhotoFiles(files);
+      job.then(function () { gPhEl.filePick.value = ""; });
     });
 
     gPhEl.viewClose.addEventListener("click", gCloseViewer);
