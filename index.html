@@ -1947,7 +1947,7 @@
   .io-text-open{margin-top:11px;font-size:12px;min-height:34px;padding:6px 12px;color:var(--ink-mute);border-style:dashed}
 
   /* ---------- opening sequence (every open) ---------- */
-  html.op-lock, body.op-lock{overflow:hidden}
+  /* scroll-lock removed: it could stay on after the opening and block scrolling */
   #opening{
     position:fixed; inset:0; z-index:9000;
     direction:ltr; text-align:center; color:var(--ink);
@@ -2266,6 +2266,20 @@
     document.documentElement.classList.add("op-lock");
     document.body.classList.add("op-lock");
     show(0);
+
+    /* safety: the scroll lock must never outlive the overlay */
+    function unlock() {
+      var op = document.getElementById("opening");
+      if (!op || op.hidden || op.classList.contains("op-hide")) {
+        document.documentElement.classList.remove("op-lock");
+        document.body.classList.remove("op-lock");
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+      }
+    }
+    window.addEventListener("pageshow", function () { window.setTimeout(unlock, 0); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) window.setTimeout(unlock, 0); });
+    window.setTimeout(unlock, 12000);
   })();
 </script>
 
