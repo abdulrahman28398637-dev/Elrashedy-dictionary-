@@ -1123,6 +1123,209 @@
   .tab[aria-selected="true"] .sig{color:var(--teal)}
   .tab[aria-selected="true"] .n{color:var(--teal);border-color:var(--teal-deep)}
 
+
+  /* ================= دليل الاستخدام — the in-app guide ================= */
+  .guide-tab{
+    appearance:none;cursor:pointer;
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.02em;font-weight:700;
+    color:#ffd6a6;
+    background:linear-gradient(168deg,#171116,#0a0809 60%,#100a0b);
+    border:1px solid rgba(255,142,42,.62);
+    border-radius:999px;padding:9px 13px;
+    display:flex;align-items:center;gap:8px;white-space:nowrap;
+    box-shadow:0 0 0 1px rgba(255,110,30,.14), 0 0 18px -5px rgba(255,92,20,.8);
+    transition:filter .15s,transform .06s,border-color .15s;
+  }
+  .guide-tab:hover{filter:brightness(1.16);border-color:rgba(255,182,82,.92)}
+  .guide-tab:active{transform:translateY(1px)}
+  .guide-tab svg{width:15px;height:15px;color:#ffb877}
+
+  .hero-guide-row{margin:15px 0 4px}
+
+  /* the way into the guide: a black-flame button, dark body with a hot rim */
+  .hero-guide{
+    position:relative;isolation:isolate;overflow:hidden;
+    appearance:none;cursor:pointer;
+    width:100%;max-width:460px;
+    display:flex;align-items:center;gap:13px;text-align:start;
+    padding:15px 16px;border-radius:20px;
+    border:1px solid rgba(255,142,42,.62);
+    color:#fff;
+    background:
+      radial-gradient(130% 170% at 8% -20%, rgba(120,40,190,.34), transparent 58%),
+      radial-gradient(120% 160% at 96% 118%, rgba(255,84,16,.20), transparent 62%),
+      linear-gradient(168deg,#151016 0%,#08070a 48%,#0d0809 100%);
+    box-shadow:
+      0 0 0 1px rgba(255,120,36,.22),
+      0 0 24px -2px rgba(255,104,24,.62),
+      0 0 70px -10px rgba(255,58,0,.72),
+      0 0 110px -40px rgba(190,60,255,.55),
+      0 24px 46px -28px #000;
+    transition:transform .08s,border-color .15s;
+  }
+  .hero-guide::before{
+    content:"";position:absolute;left:-12%;right:-12%;bottom:-48%;height:92%;pointer-events:none;
+    background:radial-gradient(56% 100% at 50% 100%, rgba(255,104,22,.46), rgba(255,58,0,.14) 56%, transparent 80%);
+    animation:hg-fire 3.6s ease-in-out infinite;
+  }
+  .hero-guide::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(104deg,transparent 18%,rgba(255,176,80,.15) 45%,rgba(255,90,20,.05) 57%,transparent 84%);
+    background-size:230% 100%;
+    animation:hg-sweep 6.5s linear infinite;
+  }
+  .hero-guide:hover{border-color:rgba(255,182,82,.92)}
+  .hero-guide:active{transform:translateY(1px)}
+  @keyframes hg-sweep{0%{background-position:180% 0}100%{background-position:-90% 0}}
+  @keyframes hg-fire{
+    0%,100%{opacity:.72;transform:translateY(2%) scale(.98)}
+    50%{opacity:1;transform:translateY(0) scale(1.04)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .hero-guide::before,.hero-guide::after{animation:none}
+  }
+
+  .hero-guide .hg-ic,
+  .hero-guide .hg-tx,
+  .hero-guide .hg-go{position:relative;z-index:1}
+
+  .hg-ic{flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+    background:radial-gradient(120% 130% at 50% 118%, rgba(255,122,26,.58), rgba(14,8,8,.97) 74%);
+    border:1px solid rgba(255,158,66,.72);color:#ffc879;
+    box-shadow:0 0 16px -2px rgba(255,104,20,.85), inset 0 0 12px rgba(255,90,20,.3)}
+  .hg-ic svg{width:22px;height:22px}
+  .hg-tx{flex:1 1 auto;min-width:0;display:block}
+  .hg-tx b{display:block;font-size:16.5px;font-weight:800;line-height:1.3;letter-spacing:.01em;
+    color:#fff;text-shadow:0 0 14px rgba(255,140,50,.55),0 1px 0 rgba(0,0,0,.6)}
+  .hg-tx i{display:block;font-style:normal;font-size:12px;color:#ffb877;line-height:1.5;margin-top:2px}
+  .hg-go{flex:0 0 auto;display:grid;place-items:center;color:#ffbe6b;opacity:.95;
+    filter:drop-shadow(0 0 9px rgba(255,120,30,.95))}
+  .hg-go svg{width:19px;height:19px}
+
+  .guide-view{
+    position:fixed;inset:0;z-index:140;
+    display:flex;flex-direction:column;
+    background:
+      radial-gradient(120% 55% at 100% 0%, rgba(var(--accent-rgb),.11), transparent 62%),
+      radial-gradient(120% 55% at 0% 0%, rgba(200,16,46,.11), transparent 62%),
+      var(--bg);
+    animation:gIn .22s ease-out;
+  }
+  .guide-view[hidden]{display:none}
+  @keyframes gIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+  .guide-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 14px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(11,19,27,.97),rgba(8,13,19,.9));
+  }
+  .gh-left{display:flex;align-items:center;gap:11px;min-width:0}
+  .gh-badge{
+    flex:0 0 auto;width:40px;height:40px;border-radius:13px;
+    display:grid;place-items:center;
+    background:linear-gradient(150deg,rgba(var(--accent-rgb),.26),rgba(var(--accent-rgb),.05));
+    border:1px solid rgba(var(--accent-rgb),.45);color:var(--teal);
+    box-shadow:0 10px 24px -16px rgba(var(--accent-rgb),.95);
+  }
+  .gh-badge svg{width:22px;height:22px}
+  .guide-head h2{margin:0;font-size:16px;line-height:1.3}
+  .guide-head p{margin:2px 0 0;font-size:11.5px;color:var(--ink-mute);line-height:1.4}
+
+  .guide-chips{
+    display:flex;gap:7px;overflow-x:auto;padding:9px 14px;
+    border-bottom:1px solid var(--line);background:rgba(8,13,19,.85);
+    scrollbar-width:none;
+  }
+  .guide-chips::-webkit-scrollbar{display:none}
+  .g-chip{
+    flex:0 0 auto;appearance:none;cursor:pointer;
+    font-family:var(--sans);font-size:12px;font-weight:700;
+    color:var(--ink-dim);background:var(--panel);
+    border:1px solid var(--line);border-radius:999px;padding:6px 11px;
+    white-space:nowrap;transition:color .15s,border-color .15s,background .15s;
+  }
+  .g-chip:hover{color:var(--ink);border-color:var(--teal-deep);background:var(--panel-2)}
+
+  .guide-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 14px 44px;
+    scrollbar-width:thin;scrollbar-color:#2b4152 transparent}
+  .guide-body::-webkit-scrollbar{width:7px}
+  .guide-body::-webkit-scrollbar-track{background:transparent}
+  .guide-body::-webkit-scrollbar-thumb{background:#22333f;border-radius:99px}
+  .guide-body::-webkit-scrollbar-thumb:hover{background:#2f4757}
+  .g-wrap{max-width:680px;margin:0 auto;display:grid;gap:14px}
+
+  .g-hero{
+    position:relative;overflow:hidden;
+    border:1px solid var(--line-2);border-radius:18px;padding:17px 15px 15px;
+    background:
+      radial-gradient(130% 120% at 100% 0%, rgba(var(--accent-rgb),.18), transparent 62%),
+      linear-gradient(160deg,var(--panel-2),var(--surface-3));
+    box-shadow:0 18px 40px -30px rgba(0,0,0,.95);
+  }
+  .g-hero-ico{
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:10px;
+    background:linear-gradient(150deg,rgba(217,178,106,.3),rgba(217,178,106,.05));
+    border:1px solid rgba(217,178,106,.45);color:#f0d59b;
+    box-shadow:0 10px 24px -16px rgba(217,178,106,.8);
+  }
+  .g-hero-ico svg{width:24px;height:24px}
+  .g-hero h3{margin:0 0 7px;font-size:19px;line-height:1.35}
+  .g-hero p{margin:0;font-size:13.5px;line-height:1.75;color:var(--ink-dim)}
+  .g-hero-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .g-hero-chips span{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11.5px;font-weight:700;color:var(--ink);
+    background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);
+    border-radius:999px;padding:5px 10px;
+  }
+  .g-hero-chips svg{width:13px;height:13px;color:var(--teal)}
+
+  .g-card{
+    border:1px solid var(--line);border-radius:18px;padding:15px 14px 6px;
+    background:linear-gradient(180deg,var(--panel),var(--surface-4));
+    scroll-margin-top:10px;
+    box-shadow:0 16px 36px -32px #000;
+  }
+  .g-card-head{display:flex;align-items:flex-start;gap:11px;position:relative;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+  .g-tile{flex:0 0 auto;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;border:1px solid var(--line-2)}
+  .g-tile svg{width:21px;height:21px}
+  .g-tile.tone-teal{background:linear-gradient(150deg,rgba(var(--accent-rgb),.32),rgba(18,134,125,.08));border-color:rgba(var(--accent-rgb),.45);color:var(--teal)}
+  .g-tile.tone-gold{background:linear-gradient(150deg,rgba(217,178,106,.32),rgba(160,120,40,.08));border-color:rgba(217,178,106,.45);color:#f0d59b}
+  .g-tile.tone-rose{background:linear-gradient(150deg,rgba(200,16,46,.34),rgba(120,10,28,.1));border-color:rgba(224,69,95,.45);color:#ffb3bf}
+  .g-tile.tone-blue{background:linear-gradient(150deg,rgba(76,140,255,.3),rgba(30,60,140,.08));border-color:rgba(96,160,255,.4);color:#a8c8ff}
+  .g-tile.tone-violet{background:linear-gradient(150deg,rgba(150,110,255,.3),rgba(70,40,140,.08));border-color:rgba(160,120,255,.4);color:#cbb6ff}
+  .g-card-head h3{margin:0;font-size:15.5px;line-height:1.35}
+  .g-lead{margin:4px 0 0;font-size:12.5px;line-height:1.65;color:var(--ink-mute)}
+  .g-num{position:absolute;inset-inline-end:0;top:-2px;font-family:var(--mono);font-size:11px;color:var(--ink-mute);opacity:.55}
+
+  .g-items{list-style:none;margin:0;padding:9px 0 3px;display:grid;gap:1px}
+  .g-items li{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.035)}
+  .g-items li:last-child{border-bottom:0}
+  .g-i{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-5);border:1px solid var(--line);color:var(--teal)}
+  .g-i svg{width:15px;height:15px}
+  .g-items b{display:block;font-size:13.5px;margin-bottom:2px;font-weight:750}
+  .g-items span{font-size:12.5px;line-height:1.7;color:var(--ink-dim)}
+
+  .g-steps{list-style:none;margin:0;padding:11px 0 5px;display:grid;gap:9px}
+  .g-steps li{display:flex;gap:10px;align-items:flex-start}
+  .g-step-n{
+    flex:0 0 auto;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+    font-family:var(--mono);font-size:12px;font-weight:700;
+    background:rgba(var(--accent-rgb),.16);border:1px solid rgba(var(--accent-rgb),.42);color:var(--teal);
+  }
+  .g-steps p{margin:0;font-size:13px;line-height:1.7;color:var(--ink)}
+
+  .g-faq{display:grid;gap:8px;padding:11px 0 8px}
+  .g-faq details{border:1px solid var(--line);border-radius:12px;background:var(--surface-5)}
+  .g-faq summary{cursor:pointer;list-style:none;padding:11px 12px;font-size:13px;font-weight:700;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+  .g-faq summary::-webkit-details-marker{display:none}
+  .g-faq summary::before{content:"+";font-family:var(--mono);color:var(--teal);font-weight:700;flex:0 0 auto}
+  .g-faq details[open] summary::before{content:"−"}
+  .g-faq p{margin:0;padding:0 12px 12px;font-size:12.5px;line-height:1.8;color:var(--ink-dim)}
+
+  .g-end{text-align:center;font-size:11.5px;line-height:1.8;color:var(--ink-mute);padding:4px 0 0}
+  .g-end b{color:var(--ink-dim)}
+
   /* ---------- panels ---------- */
   .panel{
     background:var(--panel-2);
@@ -1737,6 +1940,8 @@
   .globe-btn .globe-caret{font-size:10px;line-height:1;color:var(--teal)}
   .globe-btn:active{transform:translateY(1px)}
   .globe-btn[aria-expanded="true"]{border-color:var(--teal-deep);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.32)}
+  /* the dictionary is a full-screen panel (z 200), so sheets opened from it must sit above it */
+  #dict-add-picker, #dict-src-sheet{z-index:240}
   .sheet-picker{max-width:520px}
   .sheet-picker .space-langs{
     display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px
@@ -1859,6 +2064,28 @@
   .dict-w{font-family:var(--mono);font-size:16.5px;font-weight:700;color:var(--ink);direction:ltr;unicode-bidi:isolate;word-break:break-word}
   .dict-ar{font-size:15.5px;color:var(--teal);direction:rtl;unicode-bidi:isolate;line-height:1.65;margin-top:3px}
   .dict-en{font-size:13px;color:var(--ink-dim);direction:ltr;unicode-bidi:isolate;line-height:1.5;margin-top:3px}
+  /* v33: which side of the dictionary matched */
+  .dict-wline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .dict-tag{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;line-height:1.4;
+    padding:2px 6px;border-radius:6px;border:1px solid currentColor;opacity:.72;direction:ltr;unicode-bidi:isolate}
+  .dict-tag.ar{color:var(--teal)}
+  .dict-tag.en{color:var(--ink-mute)}
+  .dict-src{flex:0 0 auto;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;line-height:1.4;
+    padding:2px 5px;border-radius:5px;border:1px solid var(--line-2);color:var(--ink-dim);opacity:.9;direction:ltr}
+  .dict-srcbar{margin-top:10px;display:flex;justify-content:flex-end}
+  .dict-srcbtn{appearance:none;cursor:pointer;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);
+    color:var(--ink-dim);padding:6px 12px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+  .dict-srcbtn b{font-family:var(--mono);font-size:11px;color:var(--teal)}
+  .dict-srcbtn:active{transform:translateY(1px)}
+  .dict-src-row{appearance:none;cursor:pointer;width:100%;display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;
+    border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--panel);color:var(--ink);
+    padding:11px 13px;margin-bottom:8px;text-align:start;font:inherit}
+  .dict-src-row .sr-name{font-weight:700;font-size:14.5px}
+  .dict-src-row .sr-meta{font-family:var(--mono);font-size:11px;color:var(--ink-mute)}
+  .dict-src-row .sr-sw{width:38px;height:22px;border-radius:999px;border:1px solid var(--line-2);background:var(--field);position:relative;flex:0 0 auto}
+  .dict-src-row .sr-sw:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink-mute);transition:left .15s}
+  .dict-src-row.is-on .sr-sw{background:var(--teal-deep);border-color:var(--teal)}
+  .dict-src-row.is-on .sr-sw:after{left:18px;background:#fff}
   .dict-status{font-size:13px;color:var(--ink-dim);margin-top:10px;line-height:1.5}
   /* v30: real progress while the dictionary downloads once */
   .dict-prog{margin-top:12px}
@@ -1873,6 +2100,8 @@
   .dict-prog-line span:last-child{flex:0 0 auto;font-variant-numeric:tabular-nums}
   .dict-status.err{color:var(--crimson-soft)}
   .dict-credit{font-size:11px;color:var(--ink-mute);margin:18px 0 0;line-height:1.6;max-width:640px}
+  .dict-credit .dc-lead{display:block;margin-bottom:3px;opacity:.85}
+  .dict-credit .dc-line{display:block;margin-top:3px;unicode-bidi:isolate;opacity:.8}
   .dict-near{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
   .dict-chip{appearance:none;cursor:pointer;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink-dim);padding:7px 12px;font-family:var(--mono);font-size:13px;direction:ltr}
   .dict-chip:active{transform:translateY(1px)}
@@ -2090,6 +2319,10 @@
   }
   html[data-theme="boy"] .dict-w, html[data-theme="girl"] .dict-w{color:#fff3ec}
   html[data-theme="boy"] .dict-ar, html[data-theme="girl"] .dict-ar{color:#ffa257}
+  html[data-theme="boy"] .dict-tag.ar, html[data-theme="girl"] .dict-tag.ar{color:#ffa257}
+  html[data-theme="boy"] .dict-tag.en, html[data-theme="girl"] .dict-tag.en{color:#d9bea3}
+  html[data-theme="boy"] .dict-src, html[data-theme="girl"] .dict-src{border-color:#7a3413;color:#ffab63}
+  html[data-theme="boy"] .dict-src-row, html[data-theme="girl"] .dict-src-row{border-color:#4a2918;background:#150b06}
   html[data-theme="boy"] .dict-en, html[data-theme="girl"] .dict-en{color:#e2c4ae}
   html[data-theme="boy"] .dict-act, html[data-theme="girl"] .dict-act{
     border-color:#7a3413;
@@ -2331,6 +2564,16 @@
 
     <h1>Elrashedy dictionary</h1>
     <p class="sub">One place for every new word: technical words, general English, terms, and the language you are learning. Built to hold thousands of entries for years, on this device only.</p>
+    <div class="hero-guide-row">
+      <button type="button" class="hero-guide" id="hero-guide" aria-haspopup="dialog" aria-controls="guide-view">
+        <span class="hg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c2.4-.9 5-.9 8 .6 3-1.5 5.6-1.5 8-.6v13.1c-2.4-.9-5-.9-8 .6-3-1.5-5.6-1.5-8-.6z"/><path d="M12 5.8v13.1"/></svg></span>
+        <span class="hg-tx">
+          <b id="hero-guide-label">دليل الاستخدام</b>
+          <i id="hero-guide-sub">كل زرار بيعمل إيه، خطوة بخطوة</i>
+        </span>
+        <span class="hg-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.7 2.2c.4 2.1 1.7 3.4 3.2 4.8 1.8 1.7 3.1 3.4 3.1 6a7 7 0 0 1-14 0c0-1.9.8-3.3 1.9-4.6.2 1.2.9 2 1.8 2.4-.3-2.6.6-5.6 4-8.6Z"/></svg></span>
+      </button>
+    </div>
     <div class="theme-deco" aria-hidden="true">
       <span class="deco-boy">
         <svg class="deco-ic" viewBox="0 0 24 24" fill="currentColor"><g><rect x="1.7" y="9.7" width="2.7" height="4.6" rx="1.2"/><rect x="5.2" y="6.5" width="3.5" height="11" rx="1.5"/><rect x="15.3" y="6.5" width="3.5" height="11" rx="1.5"/><rect x="19.6" y="9.7" width="2.7" height="4.6" rx="1.2"/><rect x="8.3" y="10.9" width="7.4" height="2.2" rx="1.1"/></g></svg>
@@ -2462,7 +2705,11 @@
 </div>
 
 <main class="wrap">
-  <nav class="tabs" role="tablist" aria-label="Vocabulary sections">
+    <nav class="tabs" role="tablist" aria-label="Vocabulary sections">
+    <button class="guide-tab" id="tab-guide" type="button" aria-haspopup="dialog" aria-controls="guide-view" title="دليل الاستخدام">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.2c2.4-.9 5-.9 8 .6 3-1.5 5.6-1.5 8-.6v13.1c-2.4-.9-5-.9-8 .6-3-1.5-5.6-1.5-8-.6z"/><path d="M12 5.8v13.1"/></svg>
+      <span id="guide-tab-label">دليل الاستخدام</span>
+    </button>
     <button class="tab" role="tab" id="tab-cyber" aria-selected="true" aria-controls="panel" data-section="cyber">
       <span class="sig" aria-hidden="true">▮</span> <span class="tl" data-tab-label="cyber">Technical words</span> <span class="n" data-count="cyber">0</span>
     </button>
@@ -3049,13 +3296,16 @@
       <span class="meta" id="dict-meta"></span>
     </div>
 
-    <p class="g-note" id="dict-note">(دوّر على أي كلمة إنجليزي... هتلاقيها)</p>
+    <p class="g-note" id="dict-note">(دوّر على أي كلمة إنجليزي أو عربي... هتلاقيها)</p>
 
     <div class="dict-search">
       <div class="search">
         <span class="glyph" aria-hidden="true">&gt;_</span>
         <label class="sr-only" for="dict-q">Search the dictionary</label>
-        <input type="text" id="dict-q" dir="ltr" placeholder="Type an English word…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+        <input type="text" id="dict-q" dir="auto" placeholder="Type an English or Arabic word…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+      </div>
+      <div class="dict-srcbar">
+        <button type="button" class="dict-srcbtn" id="dict-src-open"><span id="dict-src-label">القواميس</span> <b id="dict-src-count">3</b></button>
       </div>
     </div>
 
@@ -3068,6 +3318,21 @@
     <p class="dict-credit" id="dict-credit"></p>
   </section>
 </main>
+
+<div class="guide-view" id="guide-view" role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-label="دليل الاستخدام" hidden>
+  <div class="guide-head">
+    <div class="gh-left">
+      <span class="gh-badge" id="guide-badge" aria-hidden="true"></span>
+      <div>
+        <h2 id="guide-title">دليل الاستخدام</h2>
+        <p id="guide-sub">كل حاجة في التطبيق، بالكلام البسيط.</p>
+      </div>
+    </div>
+    <button type="button" class="btn ghost small" id="guide-close">إغلاق ✕</button>
+  </div>
+  <div class="guide-chips" id="guide-chips" role="group" aria-label="أقسام الدليل"></div>
+  <div class="guide-body" id="guide-body"></div>
+</div>
 
 <div class="photo-view" id="g-viewer" role="dialog" aria-modal="true" aria-label="Rule photo" hidden>
   <div class="pv-bar">
@@ -3163,6 +3428,20 @@
       <p class="io-note" id="dict-add-note">اختار القسم اللي تحب تضيف فيه الكلمة — الفورم بيفتح جاهز بالكلمة والمعنى.</p>
       <div class="dict-add-grid" id="dict-add-grid"></div>
       <p class="io-note" id="dict-add-hint"></p>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-back" id="dict-src-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dict-src-title">
+    <div class="sheet-head">
+      <h3 id="dict-src-title">القواميس</h3>
+      <button type="button" class="btn ghost small" id="dict-src-close">إغلاق ✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="io-note" id="dict-src-note"></p>
+      <div id="dict-src-list"></div>
+      <p class="io-note" id="dict-src-hint"></p>
     </div>
   </div>
 </div>
@@ -5764,6 +6043,364 @@
       }, 80);
     });
     setTimeout(appUpdateCheck, 2500);
+  })();
+
+  /* ================= دليل الاستخدام — a plain-language booklet =================
+     A separate full-screen screen, opened from the bright tab at the top of the
+     section row. It explains every part of the app in everyday Arabic (and English
+     when the interface is switched), with no technical words, and it works offline
+     because everything here is inside this file. */
+
+  var GUIDE_ICONS = {
+    book: "<path d=\"M4 5.2c2.4-.9 5-.9 8 .6 3-1.5 5.6-1.5 8-.6v13.1c-2.4-.9-5-.9-8 .6-3-1.5-5.6-1.5-8-.6z\"/><path d=\"M12 5.8v13.1\"/>",
+    layers: "<path d=\"M12 3.4 3.6 7.6 12 11.8l8.4-4.2z\"/><path d=\"M3.6 12.2 12 16.4l8.4-4.2\"/><path d=\"M3.6 16.6 12 20.8l8.4-4.2\"/>",
+    plus: "<path d=\"M12 5v14M5 12h14\"/>",
+    paste: "<rect x=\"7.4\" y=\"4.2\" width=\"9.2\" height=\"3.8\" rx=\"1.3\"/><path d=\"M8.6 6.2H6.4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11.2a2 2 0 0 0 2-2v-10a2 2 0 0 0-2-2h-2.2\"/>",
+    repeat: "<path d=\"M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8\"/><path d=\"M19.4 4.4v4.4h-4.4\"/><path d=\"M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8\"/><path d=\"M4.6 19.6v-4.4h4.4\"/>",
+    target: "<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\"/><path d=\"M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6\"/>",
+    camera: "<path d=\"M4.2 8.6h2.6l1.4-2.2h7.6l1.4 2.2h2.6a1.8 1.8 0 0 1 1.8 1.8v7.2a1.8 1.8 0 0 1-1.8 1.8H4.2a1.8 1.8 0 0 1-1.8-1.8v-7.2a1.8 1.8 0 0 1 1.8-1.8Z\"/><circle cx=\"12\" cy=\"13.6\" r=\"3.2\"/>",
+    shield: "<path d=\"M12 2.9 19.5 5.8v6c0 4.6-3.2 8-7.5 9.6-4.3-1.6-7.5-5-7.5-9.6v-6z\"/><path d=\"M9 12.2l2.1 2.1 4-4.3\"/>",
+    palette: "<path d=\"M12 3.2a8.8 8.8 0 0 0 0 17.6c1.5 0 2.2-.9 2.2-1.9 0-1.5-1.3-1.7-1.3-2.9 0-.9.8-1.6 1.9-1.6h1.6a4.4 4.4 0 0 0 4.4-4.4c0-3.7-3.9-6.8-8.8-6.8Z\"/><circle cx=\"8.4\" cy=\"10.2\" r=\"1\"/><circle cx=\"12\" cy=\"7.8\" r=\"1\"/><circle cx=\"15.6\" cy=\"10.2\" r=\"1\"/>",
+    download: "<path d=\"M12 4v10.6\"/><path d=\"m7.8 10.6 4.2 4.2 4.2-4.2\"/><path d=\"M4.8 19.4h14.4\"/>",
+    question: "<circle cx=\"12\" cy=\"12\" r=\"8.6\"/><path d=\"M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.7v.4\"/><circle cx=\"12\" cy=\"16.7\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/>",
+    spark: "<path d=\"M12 3.4l1.7 4.3 4.3 1.7-4.3 1.7L12 15.4l-1.7-4.3L6 9.4l4.3-1.7z\"/><path d=\"M18.4 15.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/>",
+    phone: "<rect x=\"6.4\" y=\"2.8\" width=\"11.2\" height=\"18.4\" rx=\"2.4\"/><path d=\"M10.4 18.4h3.2\"/>",
+    search: "<circle cx=\"10.8\" cy=\"10.8\" r=\"6.4\"/><path d=\"m15.6 15.6 4.2 4.2\"/>",
+    check: "<path d=\"m5 12.6 4.6 4.6L19 7.4\"/>",
+    pencil: "<path d=\"M4.6 19.4l4.2-1 9.6-9.6-3.2-3.2-9.6 9.6z\"/><path d=\"m13.4 6.6 3.2 3.2\"/>",
+    trash: "<path d=\"M4.8 7.4h14.4\"/><path d=\"M9.4 7.4V5.6a1.4 1.4 0 0 1 1.4-1.4h2.4a1.4 1.4 0 0 1 1.4 1.4v1.8\"/><path d=\"M6.6 7.4l.9 11.2a1.8 1.8 0 0 0 1.8 1.6h5.4a1.8 1.8 0 0 0 1.8-1.6l.9-11.2\"/>",
+    globe: "<circle cx=\"12\" cy=\"12\" r=\"8.6\"/><path d=\"M3.4 12h17.2\"/><path d=\"M12 3.4c2.2 2.4 3.4 5.4 3.4 8.6s-1.2 6.2-3.4 8.6c-2.2-2.4-3.4-5.4-3.4-8.6s1.2-6.2 3.4-8.6Z\"/>",
+    lock: "<rect x=\"5\" y=\"10.4\" width=\"14\" height=\"9.6\" rx=\"2.2\"/><path d=\"M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6\"/>",
+    crown: "<path d=\"M3.4 8.2 8 11.4 12 5l4 6.4 4.6-3.2-1.9 10.4H5.3z\"/>",
+    speaker: "<path d=\"M4.6 9.4h3.2L12.6 5.6v12.8L7.8 14.6H4.6z\"/><path d=\"M16 9a4.2 4.2 0 0 1 0 6\"/><path d=\"M18.4 6.6a7.6 7.6 0 0 1 0 10.8\"/>",
+    whatsapp: "<path d=\"M20.2 11.6a8.2 8.2 0 0 1-12.2 7.2L3.8 20.2l1.4-4.1a8.2 8.2 0 1 1 15-4.5Z\"/><path d=\"M8.9 8.6c.3-.6.7-.6 1-.6h.5c.2 0 .4 0 .6.5l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.2-.2.3 0 .6.4.6 1.4 1.7 2.4 2.1.3.1.4 0 .6-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .4-.2 1.4-1.6 1.6-.4.1-.9.1-1.4 0-2.6-.6-4.9-2.9-5.6-5.5-.1-.5-.1-1 0-1.4Z\"/>",
+    image: "<rect x=\"3.4\" y=\"5\" width=\"17.2\" height=\"14\" rx=\"2.2\"/><circle cx=\"8.8\" cy=\"10\" r=\"1.5\"/><path d=\"m4.6 17.6 4.6-4.4 3.4 3.2 2.8-2.6 3.8 3.8\"/>",
+    list: "<path d=\"M8.4 7h11M8.4 12h11M8.4 17h11\"/><circle cx=\"4.8\" cy=\"7\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"4.8\" cy=\"12\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"4.8\" cy=\"17\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/>"
+  };
+
+  function guideSvg(name, cls) {
+    var d = GUIDE_ICONS[name] || GUIDE_ICONS.spark;
+    return "<svg class=\"" + (cls || "g-svg") + "\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\">" + d + "</svg>";
+  }
+
+  /* every string is [Arabic, English] */
+  var GUIDE_DATA = [
+    {
+      id: "start", icon: "spark", tone: "teal", chip: ["البداية", "Start"],
+      title: ["ابدأ من هنا", "Start here"],
+      lead: ["التطبيق ده دفتر واحد بيلمّ كل كلمة جديدة عندك: الكلمة، معناها، جملتها، وقواعدك وصورها. كل ده بيتحفظ على تليفونك، وبيشتغل من غير نت.",
+        "One notebook for every new word: the word, its meaning, its sentence, plus your grammar rules and their photos. Everything stays on your phone and works without internet."],
+      items: [
+        { icon: "phone", name: ["بياناتك على جهازك", "Your data is on your device"], text: ["مفيش حساب ومفيش سيرفر. كل حاجة بتكتبها قاعدة على تليفونك انت بس.", "No account, no server. Everything you write stays on your own phone."] },
+        { icon: "spark", name: ["بيشتغل أوفلاين", "Works offline"], text: ["بعد أول فتحة، التطبيق بيفتح ويشتغل عادي من غير إنترنت خالص.", "After the first open, the app works with no internet at all."] },
+        { icon: "search", name: ["بحث واحد لكل حاجة", "One search for everything"], text: ["خانة البحث اللي فوق الشرايط بتدوّر في كل الأقسام مرة واحدة.", "The search box above the section tabs looks through every section at once."] }
+      ]
+    },
+    {
+      id: "sections", icon: "layers", tone: "gold", chip: ["الأقسام", "Sections"],
+      title: ["الأقسام", "The sections"],
+      lead: ["كل قسم زي دفتر صغير لوحده، وكل قسم جنبه رقم بيوريك فيه كام كلمة.",
+        "Each section is its own little notebook, and the number beside it shows how many words it holds."],
+      items: [
+        { icon: "list", name: ["كلمات تقنية", "Technical words"], text: ["مصطلحات الشغل أو الدراسة: سايبر، برمجة، شبكات، أي حاجة تقنية.", "Terms from work or study: cyber, programming, networks, anything technical."] },
+        { icon: "list", name: ["إنجليزي عام", "General English"], text: ["كلمات الإنجليزي اليومية اللي بتقابلك في الكلام.", "Everyday English words you meet in real conversation."] },
+        { icon: "globe", name: ["قسم اللغة اللي بتتعلمها", "The language you are learning"], text: ["القسم التالت بيتغير من زرار الكورة الأرضية تحت: اختر تركي يبقى القسم تركي، وهكذا.", "The third section follows the globe button below: pick Turkish and that section becomes Turkish."] },
+        { icon: "list", name: ["مصطلحات", "Terms"], text: ["مصطلحات قصيرة بمعناها، من غير جمل طويلة.", "Short terms with their meaning, without long sentences."] },
+        { icon: "question", name: ["إنترفيو", "Interview"], text: ["أسئلة الإنترفيو بالإنجليزي، وتحت كل سؤال معناه بالعربي، وتحت كل إجابة ترجمتها. وتقدر تضيف شخصية أو سؤال بنفسك.", "Interview questions in English, each with its Arabic meaning and an Arabic translation of the answer. You can add your own personality or question."] },
+        { icon: "book", name: ["القواعد", "Grammar"], text: ["دفتر قواعدك، وكل قاعدة ممكن يكون معاها صورة من الورق.", "Your rulebook, and any rule can carry a photo of the page."] },
+        { icon: "repeat", name: ["المراجعة", "Review"], text: ["الكلمات اللي ميعادها رجع النهاردة.", "The words whose turn to come back is today."] },
+        { icon: "target", name: ["الاختبار", "Quiz"], text: ["أسئلة اختيار من متعدد من كلماتك انت.", "Multiple-choice questions built from your own words."] },
+        { icon: "layers", name: ["المترادفات", "Synonyms"], text: ["كلمات ليها نفس المعنى في مجموعة واحدة.", "Words that share one meaning, in one group."] },
+        { icon: "shield", name: ["سجل الأخطاء", "Mistake log"], text: ["كل غلطة بتتسجل لوحدها مع تصحيحها وسببها.", "Every mistake is kept with its correction and the reason."] },
+        { icon: "list", name: ["المتلازمات", "Collocations"], text: ["كلمة أساسية، وتحتها الجمل اللي بتيجي معاها.", "One headword, and the phrases that go with it."] },
+        { icon: "search", name: ["Fire Dictionary", "Fire Dictionary"], text: ["قاموس كبير بتدوّر فيه على أي كلمة إنجليزي، وتضيفها لأي قسم بضغطة.", "A big dictionary: look up any English word and add it to a section in one tap."] }
+      ]
+    },
+    {
+      id: "add", icon: "plus", tone: "teal", chip: ["إضافة كلمة", "Add a word"],
+      title: ["إزاي تضيف كلمة", "Adding a word"],
+      lead: ["خمس خطوات بس، وبتاخد أقل من دقيقة.", "Five steps, less than a minute."],
+      steps: [
+        ["افتح القسم اللي عايز تضيف فيه من الشرايط اللي فوق.", "Open the section you want from the tabs at the top."],
+        ["اكتب الكلمة في خانة Word / Term.", "Type the word in the Word / Term box."],
+        ["اكتب المعنى. من غير معنى الكلمة مش هتدخل الاختبار.", "Write the meaning. Without one, the word cannot enter the quiz."],
+        ["اكتب جملة فيها الكلمة، وترجمتها بالعربي لو حابب.", "Write a sentence that uses the word, and its Arabic translation if you like."],
+        ["دوس + Add entry. الكلمة بتنزل في القايمة على طول.", "Tap + Add entry. The word drops into the list right away."]
+      ],
+      items: [
+        { icon: "pencil", name: ["تعديل كلمة", "Edit a word"], text: ["دوس على القلم ✎ جنب الكلمة، عدّل، وبعدين Save changes.", "Tap the pencil ✎ beside the word, change what you want, then Save changes."] },
+        { icon: "trash", name: ["مسح كلمة", "Delete a word"], text: ["دوس على السلة 🗑، وبيسألك تأكيد قبل ما يمسح.", "Tap the bin 🗑, and it asks you to confirm before deleting."] },
+        { icon: "speaker", name: ["النطق", "Pronunciation"], text: ["خانة Arabic pronunciation للنطق بالعربي، وزرار 🔊 بينطق الكلمة بصوت واضح.", "The Arabic pronunciation box holds the sound in Arabic letters, and the 🔊 button says the word out loud."] },
+        { icon: "list", name: ["نوع الكلمة", "Part of speech"], text: ["اسم أو فعل أو صفة أو ظرف. بيتحفظ مع الكلمة وبيظهر في المراجعة.", "Noun, verb, adjective or adverb. It is saved with the word and shown in Review."] }
+      ]
+    },
+    {
+      id: "paste", icon: "paste", tone: "blue", chip: ["لصق قائمة", "Paste a list"],
+      title: ["لصق قائمة كلمات مرة واحدة", "Paste a whole list at once"],
+      lead: ["لو عندك ورقة فيها كلمات كتير، مش لازم تكتبهم واحدة واحدة.",
+        "If you have a page of words, you do not have to type them one by one."],
+      steps: [
+        ["دوس زرار Paste list اللي جنب خانة البحث.", "Tap the Paste list button beside the search box."],
+        ["اكتب كل كلمة في سطر لوحدها، وبعدها شرطة والمعنى: كلمة - معنى.", "Put one word per line, then a dash and the meaning: word - meaning."],
+        ["تحت خالص تقدر تحط جمل: سطر لكل كلمة بنفس الترتيب.", "Below that you can add sentences: one line per word, in the same order."],
+        ["دوس Add rows. مفيش حاجة بتتحفظ قبل ما تدوس.", "Tap Add rows. Nothing is saved before you do."]
+      ]
+    },
+    {
+      id: "review", icon: "repeat", tone: "teal", chip: ["المراجعة", "Review"],
+      title: ["المراجعة", "Review"],
+      lead: ["المراجعة بتوريك الكلمة لوحدها الأول، وتفكّرك بيها في ميعادها بالظبط.",
+        "Review shows you the word on its own first, and brings it back exactly when it is due."],
+      items: [
+        { icon: "check", name: ["تأكيد", "Confirm"], text: ["لو فاكرها: دوس تأكيد، هتشوف معناها وجملتها، وبعدين التالي.", "If you remember it: tap Confirm, see its meaning and sentence, then Next."] },
+        { icon: "target", name: ["✗ مش عارفها", "✗ I don't know it"], text: ["لو مش فاكرها: بتتسجل في سجل الأخطاء وبترجعلك تاني بسرعة.", "If you do not: it goes to the mistake log and comes back to you soon."] },
+        { icon: "list", name: ["الأرقام اللي فوق", "The numbers on top"], text: ["due = مستحقة النهاردة · new = جديدة · learning = بتتعلمها · known = بقت معروفة عندك.", "due = ready today · new = never seen · learning = still settling · known = you own it."] }
+      ]
+    },
+    {
+      id: "quiz", icon: "target", tone: "rose", chip: ["الاختبار", "Quiz"],
+      title: ["الاختبار", "Quiz"],
+      lead: ["الاختبار بيسألك من كلماتك انت، مش من كتاب.", "The quiz asks about your own words, not a book's."],
+      items: [
+        { icon: "list", name: ["اختار القسم", "Pick a section"], text: ["الاختبار بيعمل أسئلة من قسم واحد، ومحتاج 4 كلمات على الأقل في القسم ده وكل واحدة ليها معنى.", "A quiz runs on one section, and needs at least 4 words there that have a meaning."] },
+        { icon: "question", name: ["4 اختيارات", "Four choices"], text: ["كل سؤال بيوريك كلمة و4 معاني، وانت تختار الصح.", "Each question shows a word and four meanings, and you pick the right one."] },
+        { icon: "shield", name: ["الغلط بيرجع", "Wrong ones come back"], text: ["الغلط بيتسجل في سجل الأخطاء، وبيرجعلك في المراجعة بكرة.", "A wrong answer goes to the mistake log and comes back in Review tomorrow."] },
+        { icon: "check", name: ["النتيجة", "Your score"], text: ["في الآخر بتشوف نتيجتك، وتقدر تبدأ اختبار تاني على طول.", "At the end you see your score, and you can start another quiz straight away."] }
+      ]
+    },
+    {
+      id: "grammar", icon: "camera", tone: "gold", chip: ["القواعد", "Grammar"],
+      title: ["القواعد وصورها", "Grammar and its photos"],
+      lead: ["اكتب القاعدة بكلامك، وصوّر الورقة اللي كتبتها عليها لو حابب.",
+        "Write the rule in your own words, and photograph the page you wrote it on if you like."],
+      items: [
+        { icon: "pencil", name: ["عنوان وشرح", "Title and notes"], text: ["عنوان القاعدة، وتحته الشرح بأي لغة تحب.", "A title for the rule, and the explanation underneath in any language."] },
+        { icon: "camera", name: ["الكاميرا", "Camera"], text: ["بتفتح تصوير جوه التطبيق نفسه وتصوّر الورقة على طول. لو التطبيق قال إن الكاميرا مش متاحة على الموبايل، صوّر بكاميرا الموبايل واختار الصورة من المعرض.", "It opens a camera inside the app itself and you shoot the page right there. If the app says the camera is not available on this phone, take the photo with your phone camera and choose it from the gallery."] },
+        { icon: "image", name: ["المعرض", "Gallery"], text: ["تختار صورة جاهزة من صور الموبايل.", "Pick a picture you already have on the phone."] },
+        { icon: "search", name: ["الصورة الكبيرة", "The big picture"], text: ["دوس على الصورة الصغيرة جنب القاعدة تكبر. وفيها زرار مسح، بيدوس عليه مرتين عشان يتأكد.", "Tap the small picture beside the rule to open it big. It has a delete button that asks you to tap twice."] },
+        { icon: "shield", name: ["مش هتضيع", "Nothing is lost"], text: ["لو التطبيق قفل وانت بتصوّر، القاعدة اللي كنت بتكتبها وصورها بترجع زي ما هي.", "If the app closes while you are shooting, the rule you were writing comes back with its photo."] }
+      ]
+    },
+    {
+      id: "more", icon: "layers", tone: "violet", chip: ["المترادفات", "Synonyms"],
+      title: ["المترادفات والمتلازمات وسجل الأخطاء", "Synonyms, collocations and mistakes"],
+      items: [
+        { icon: "layers", name: ["المترادفات", "Synonyms"], text: ["مجموعة كلمات ليها نفس المعنى، وكل كلمة ليها جملتها لوحدها.", "A group of words that share one meaning, and each word keeps its own sentence."] },
+        { icon: "list", name: ["المتلازمات", "Collocations"], text: ["كلمة أساسية، وتحتها الجمل اللي بتيجي معاها، ومعنى كل جملة لوحدها.", "One headword, the phrases that go with it, and the meaning of each phrase."] },
+        { icon: "shield", name: ["سجل الأخطاء", "Mistake log"], text: ["كل غلطة من المراجعة أو الاختبار بتتسجل لوحدها، وتقدر تضيف غلطة بنفسك مع تصحيحها وسببها.", "Every miss from Review or Quiz is kept, and you can add your own mistake with its correction and the reason."] }
+      ]
+    },
+    {
+      id: "backup", icon: "shield", tone: "rose", chip: ["نسخة احتياطية", "Backup"],
+      title: ["النسخة الاحتياطية · أهم حاجة", "Backup · the important part"],
+      lead: ["كل بياناتك على الجهاز ده بس. النسخة هي اللي بتنقذها لو مسحت التطبيق أو غيّرت الموبايل.",
+        "All your data lives on this device only. A backup is what saves it if you delete the app or change phones."],
+      items: [
+        { icon: "download", name: ["نسخة كاملة (كل حاجة)", "Full backup (everything)"], text: ["ملف واحد فيه الكلمات والجمل والقواعد وصورها. نزّله واحفظه في مكان آمن.", "One file with the words, sentences, rules and their photos. Download it and keep it somewhere safe."] },
+        { icon: "download", name: ["استيراد النسخة", "Import a backup"], text: ["على موبايل جديد: استيراد النسخة ← اختار الملف ← كل حاجة بترجع زي ما كانت.", "On a new phone: Import → choose the file → everything comes back."] },
+        { icon: "whatsapp", name: ["نسخة على واتساب", "Backup to WhatsApp"], text: ["تبعت نسخة على واتساب، وأكد إنها وصلت من الزرار اللي بيظهر جنبها.", "Sends a copy to WhatsApp; confirm it arrived with the button that appears beside it."] },
+        { icon: "list", name: ["إعدادات النسخ الاحتياطي", "Backup settings"], text: ["آخر نسخة، والمساحة المستخدمة، وميعاد النسخة اليومية اللي بيذكرك بيها.", "The last backup, the space used, and the daily reminder time."] },
+        { icon: "lock", name: ["خد بالك", "Be careful"], text: ["لو مسحت التطبيق أو مسحت بيانات المتصفح، البيانات ممكن تضيع. اعمل نسخة كاملة كل فترة.", "If you delete the app or clear the browser data, the words can be lost. Make a full backup now and then."] }
+      ]
+    },
+    {
+      id: "look", icon: "palette", tone: "blue", chip: ["الشكل واللغة", "Look"],
+      title: ["الشكل واللغة", "Look and language"],
+      items: [
+        { icon: "globe", name: ["عربي / English", "Arabic / English"], text: ["بيغيّر لغة الواجهة كلها بضغطة.", "Switches the whole interface in one tap."] },
+        { icon: "globe", name: ["زرار الكورة الأرضية", "The globe button"], text: ["بيغيّر اللغة اللي بتتعلمها، والقسم التالت بيمشي عليها.", "Changes the language you are learning, and the third section follows it."] },
+        { icon: "spark", name: ["Fire AI", "Fire AI"], text: ["مساعد اللغة اللي جوه التطبيق. لو عليه قفل، بيفتح مع الاشتراك.", "The language helper inside the app. If it shows a lock, it opens with the subscription."] },
+        { icon: "palette", name: ["النوع والثيم", "Gender and theme"], text: ["اختار رجالي أو بناتي، والثيم اللي يريحك: الحالي أو رجالي أو بناتي.", "Choose رجالي or بناتي, and the theme that suits you."] },
+        { icon: "crown", name: ["اشتراك", "Subscription"], text: ["زرار الكراون فوق بيفتح كارت الاشتراك وحالته.", "The crown button at the top opens the subscription card and its state."] },
+        { icon: "whatsapp", name: ["تعامل مع المطور", "Contact the developer"], text: ["في آخر الصفحة، بيفتح واتساب المطور على طول.", "At the bottom of the page, it opens the developer on WhatsApp."] }
+      ]
+    },
+    {
+      id: "update", icon: "download", tone: "teal", chip: ["التحديث", "Updates"],
+      title: ["تحديث التطبيق", "Updating the app"],
+      lead: ["لما ينزل نسخة أحدث من التطبيق على موقعك، هتلاقي شريط صغير ظهر فوق لوحده.",
+        "When a newer version of the app lands on your site, a small bar appears on its own at the top."],
+      items: [
+        { icon: "download", name: ["شريط التحديث", "The update bar"], text: ["بيظهر تحت شريط الفترة المجانية، وبيقولك فيه نسخة أحدث.", "It shows under the free-period bar and tells you a newer version exists."] },
+        { icon: "phone", name: ["زرار تحديث", "The Update button"], text: ["دوس تحديث ← نزّل الملف ← ثبّته فوق القديم. بياناتك بتفضل زي ما هي.", "Tap Update, download the file, install it over the old one. Your words stay as they are."] },
+        { icon: "check", name: ["بعد التحديث", "After updating"], text: ["الشريط بيختفي لوحده. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني.", "The bar hides by itself. If you are not ready, tap ✕ and it stays away until you reopen the app."] }
+      ]
+    },
+    {
+      id: "faq", icon: "question", tone: "violet", chip: ["أسئلة", "Questions"],
+      title: ["أسئلة سريعة", "Quick questions"],
+      faq: [
+        [["بياناتي بتضيع لو مسحت التطبيق؟", "Does my data disappear if I delete the app?"],
+          ["أيوه ممكن تضيع، لأن كل حاجة على الجهاز. اعمل نسخة كاملة قبل أي مسح أو تغيير موبايل.", "Yes, it can, because everything sits on the device. Make a full backup before deleting anything or changing phones."]],
+        [["بيشتغل من غير نت؟", "Does it work without internet?"],
+          ["أيوه. بعد أول فتحة التطبيق شغال أوفلاين عادي.", "Yes. After the first open it works offline."]],
+        [["أنقل كل حاجة لموبايل جديد إزاي؟", "How do I move everything to a new phone?"],
+          ["من القديم: نسخة كاملة. على الجديد: استيراد النسخة، واختار نفس الملف.", "On the old phone: full backup. On the new one: Import and choose the same file."]],
+        [["الكاميرا مش بتفتح جوه التطبيق؟", "The camera will not open inside the app?"],
+          ["بعض نسخ التطبيق مش فيها إذن الكاميرا. التطبيق هيقولك تصوّر بكاميرا الموبايل وتختار الصورة من المعرض، والصور بترجع زي ما هي.", "Some builds of the app do not carry the camera permission. The app will tell you to shoot with your phone camera and pick it from the gallery, and your photos still come back."]],
+        [["إزاي أمسح كلمة أو أعدّلها؟", "How do I edit or delete a word?"],
+          ["جنب كل كلمة فيه قلم ✎ للتعديل وسلة 🗑 للمسح، والمسح بيسألك تأكيد.", "Beside every word there is a pencil ✎ to edit and a bin 🗑 to delete; deleting asks you to confirm."]],
+        [["الاختبار مش بيعمل أسئلة؟", "The quiz will not start?"],
+          ["لازم 4 كلمات على الأقل في نفس القسم، وكل كلمة ليها معنى.", "A section needs at least 4 words, each with a meaning."]]
+      ]
+    }
+  ];
+
+  var guideBuilt = false;
+
+  function guideLang(pair) {
+    return (L && L.lang === "ar") ? pair[0] : pair[1];
+  }
+
+  function guideRender() {
+    var body = document.getElementById("guide-body");
+    var chips = document.getElementById("guide-chips");
+    if (!body || !chips) return;
+    var badge = document.getElementById("guide-badge");
+    if (badge) badge.innerHTML = guideSvg("book");
+    var title = document.getElementById("guide-title");
+    var sub = document.getElementById("guide-sub");
+    var closeBtn = document.getElementById("guide-close");
+    var tabLabel = document.getElementById("guide-tab-label");
+    if (title) title.textContent = T("User guide", "دليل الاستخدام");
+    if (sub) sub.textContent = T("Everything in the app, in plain words.", "كل حاجة في التطبيق، بالكلام البسيط.");
+    if (closeBtn) closeBtn.textContent = T("Close ✕", "إغلاق ✕");
+    if (tabLabel) tabLabel.textContent = T("User guide", "دليل الاستخدام");
+    var heroLabel = document.getElementById("hero-guide-label");
+    var heroSub = document.getElementById("hero-guide-sub");
+    if (heroLabel) heroLabel.textContent = T("User guide", "دليل الاستخدام");
+    if (heroSub) heroSub.textContent = T("What every button does, step by step", "كل زرار بيعمل إيه، خطوة بخطوة");
+    var view = document.getElementById("guide-view");
+    if (view) view.setAttribute("aria-label", T("User guide", "دليل الاستخدام"));
+
+    var chipHtml = "";
+    GUIDE_DATA.forEach(function (sec) {
+      chipHtml += "<button type=\"button\" class=\"g-chip\" data-goto=\"" + sec.id + "\">" + guideLang(sec.chip) + "</button>";
+    });
+    chips.innerHTML = chipHtml;
+
+    var html = "";
+    html += "<div class=\"g-wrap\">";
+    html += "<div class=\"g-hero\">" +
+      "<div class=\"g-hero-ico\">" + guideSvg("book") + "</div>" +
+      "<h3>" + T("Your whole notebook, explained", "دفترك كله، مشروح") + "</h3>" +
+      "<p>" + T("This is a small booklet about the app itself: what each part is for and what every button does. Read it once and you will know where everything lives.",
+        "ده كتيّب صغير عن التطبيق نفسه: كل جزء ليه إيه، وكل زرار بيعمل إيه. اقراه مرة، وبعدها هتعرف كل حاجة فين.") + "</p>" +
+      "<div class=\"g-hero-chips\">" +
+        "<span>" + guideSvg("spark") + T("works offline", "بيشتغل أوفلاين") + "</span>" +
+        "<span>" + guideSvg("phone") + T("on your device", "على جهازك") + "</span>" +
+        "<span>" + guideSvg("check") + T("no account", "من غير حساب") + "</span>" +
+      "</div></div>";
+
+    GUIDE_DATA.forEach(function (sec, i) {
+      var num = ("0" + (i + 1)).slice(-2);
+      html += "<section class=\"g-card\" id=\"g-sec-" + sec.id + "\">";
+      html += "<div class=\"g-card-head\">" +
+        "<span class=\"g-tile tone-" + sec.tone + "\">" + guideSvg(sec.icon) + "</span>" +
+        "<div><h3>" + guideLang(sec.title) + "</h3>" +
+        (sec.lead ? "<p class=\"g-lead\">" + guideLang(sec.lead) + "</p>" : "") + "</div>" +
+        "<span class=\"g-num\">" + num + "</span></div>";
+      if (sec.steps) {
+        html += "<ol class=\"g-steps\">";
+        sec.steps.forEach(function (s, n) {
+          html += "<li><span class=\"g-step-n\">" + (n + 1) + "</span><p>" + guideLang(s) + "</p></li>";
+        });
+        html += "</ol>";
+      }
+      if (sec.items) {
+        html += "<ul class=\"g-items\">";
+        sec.items.forEach(function (it) {
+          html += "<li><span class=\"g-i\">" + guideSvg(it.icon) + "</span><div><b>" + guideLang(it.name) + "</b><span>" + guideLang(it.text) + "</span></div></li>";
+        });
+        html += "</ul>";
+      }
+      if (sec.faq) {
+        html += "<div class=\"g-faq\">";
+        sec.faq.forEach(function (row) {
+          html += "<details><summary>" + guideLang(row[0]) + "</summary><p>" + guideLang(row[1]) + "</p></details>";
+        });
+        html += "</div>";
+      }
+      html += "</section>";
+    });
+
+    html += "<p class=\"g-end\"><b>" + T("That is the whole app.", "كده التطبيق كله اتشرح.") + "</b><br>" +
+      T("Come back to this guide any time from the bright tab at the top.", "ارجع للدليل في أي وقت من الشريط الفاتح اللي فوق.") + "</p>";
+    html += "</div>";
+    body.innerHTML = html;
+    body.scrollTop = 0;
+    guideBuilt = true;
+  }
+
+  (function guideWire() {
+    var view = document.getElementById("guide-view");
+    var openBtn = document.getElementById("tab-guide");
+    var closeBtn = document.getElementById("guide-close");
+    var chips = document.getElementById("guide-chips");
+    if (!view || !openBtn || !closeBtn || !chips) return;
+
+    function openGuide() {
+      if (!guideBuilt) guideRender();
+      view.hidden = false;
+      document.documentElement.classList.add("io-lock");
+      var body = document.getElementById("guide-body");
+      if (body) body.scrollTop = 0;
+      try { if (history.pushState) history.pushState({ guide: 1 }, ""); } catch (e) {}
+      setTimeout(function () { try { closeBtn.focus(); } catch (e) {} }, 40);
+    }
+
+    function hideGuide() {
+      view.hidden = true;
+      document.documentElement.classList.remove("io-lock");
+    }
+
+    function closeGuide() {
+      var fromHistory = false;
+      try { fromHistory = !!(history.state && history.state.guide); } catch (e) {}
+      if (fromHistory) { try { history.back(); return; } catch (e) {} }
+      hideGuide();
+    }
+
+    var heroBtn = document.getElementById("hero-guide");
+    if (heroBtn) heroBtn.addEventListener("click", openGuide);
+    openBtn.addEventListener("click", openGuide);
+    closeBtn.addEventListener("click", closeGuide);
+
+    chips.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-goto]") : null;
+      if (!b) return;
+      var sec = document.getElementById("g-sec-" + b.getAttribute("data-goto"));
+      if (sec && sec.scrollIntoView) {
+        try { sec.scrollIntoView({ block: "start", behavior: "smooth" }); }
+        catch (e) { sec.scrollIntoView(); }
+      }
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !view.hidden) closeGuide();
+    });
+
+    window.addEventListener("popstate", function () {
+      if (!view.hidden) hideGuide();
+    });
+
+    /* the guide follows the interface language, whether it is open or closed */
+    document.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest(".lang-btn") : null;
+      if (!b) return;
+      setTimeout(function () {
+        guideBuilt = false;
+        if (!view.hidden) guideRender();
+        else {
+          var tabLabel = document.getElementById("guide-tab-label");
+          if (tabLabel) tabLabel.textContent = T("User guide", "دليل الاستخدام");
+          var heroLabel2 = document.getElementById("hero-guide-label");
+          var heroSub2 = document.getElementById("hero-guide-sub");
+          if (heroLabel2) heroLabel2.textContent = T("User guide", "دليل الاستخدام");
+          if (heroSub2) heroSub2.textContent = T("What every button does, step by step", "كل زرار بيعمل إيه، خطوة بخطوة");
+        }
+      }, 90);
+    });
   })();
 
   function gQuickPhoto(rec) {
@@ -8809,7 +9446,7 @@
     "Search every section \u2014 an Arabic or English meaning, or a word\u2026":
       "\u0627\u0628\u062d\u062b \u0641\u064a \u0643\u0644 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u2014 \u0645\u0639\u0646\u0649 \u0628\u0627\u0644\u0639\u0631\u0628\u064a \u0623\u0648 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u060c \u0623\u0648 \u0643\u0644\u0645\u0629\u2026",
     "e.g. lateral movement": "\u0645\u062b\u0627\u0644: lateral movement",
-    "Type an English word\u2026": "\u0627\u0643\u062a\u0628 \u0643\u0644\u0645\u0629 \u0625\u0646\u062c\u0644\u064a\u0632\u064a\u2026",
+    "Type an English or Arabic word\u2026": "\u0627\u0643\u062a\u0628 \u0643\u0644\u0645\u0629 \u0625\u0646\u062c\u0644\u064a\u0632\u064a \u0623\u0648 \u0639\u0631\u0628\u064a\u2026",
     "short meaning or note": "\u0627\u0644\u0645\u0639\u0646\u0649 \u0623\u0648 \u0645\u0644\u0627\u062d\u0638\u0629 \u0642\u0635\u064a\u0631\u0629",
     "Put the word in context. Enter starts a new line.": "\u062d\u0637 \u0627\u0644\u0643\u0644\u0645\u0629 \u0641\u064a \u062c\u0645\u0644\u0629. Enter \u0628\u064a\u0628\u062f\u0623 \u0633\u0637\u0631 \u062c\u062f\u064a\u062f.",
     "Instant search in this section\u2026": "\u0628\u062d\u062b \u0641\u0648\u0631\u064a \u0641\u064a \u0627\u0644\u0642\u0633\u0645 \u062f\u0647\u2026",
@@ -10409,7 +11046,7 @@
     var t5 = document.getElementById("mis-title"); if (t5) t5.textContent = T("Mistake log", "\u0633\u062c\u0644 \u0627\u0644\u0623\u062e\u0637\u0627\u0621");
     var t6 = document.getElementById("col-title"); if (t6) t6.textContent = T("Collocations", "\u0627\u0644\u0645\u062a\u0644\u0627\u0632\u0645\u0627\u062a");
     if (typeof dictEl !== "undefined" && dictEl && dictEl.panel && !dictEl.panel.hidden) {
-      if (dict.state === "ready" && dict.meta && dictEl.meta) dictEl.meta.textContent = ioNum(dict.meta.count) + T(" words", " \u0643\u0644\u0645\u0629");
+      dictMeta();
       dictRender();
     }
     refreshSpaceUi();
@@ -10984,11 +11621,29 @@
 
   /* ---------------- v22: English–Arabic dictionary (قاموس) ---------------- */
 
-  var DICT_URL = "./dictionary.json.gz";
-  /* backup copy of the same file, used only when the local one is missing */
-  var DICT_MIRROR = "https://abdulrahman28398637-dev.github.io/Elrashedy-dictionary-/dictionary.json.gz";
-  var DICT_CACHE = "vocab-dict-v1";
+  /* ---------------- v34: several dictionaries at once ---------------- */
+  var DICT_CACHE = "vocab-dict-v2";
   var DICT_MIN_Q = 2;
+  var DICT_ON_KEY = "vocab-dict-on-v1";
+
+  var DICT_SOURCES = [
+    {
+      id: "en-ar", head: "en", gloss: "ar", short: "EN\u2013AR",
+      url: "./dictionary.json.gz",
+      mirror: "https://abdulrahman28398637-dev.github.io/Elrashedy-dictionary-/dictionary.json.gz",
+      en: "English\u2013Arabic", ar: "\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u2013\u0639\u0631\u0628\u064a",
+      enCredit: "English\u2013Arabic: FreeDict 0.6.3 (Arabeyes, GPL v2+) + WordNet 3.1 (Princeton University).",
+      arCredit: "\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u2013\u0639\u0631\u0628\u064a: FreeDict 0.6.3 (Arabeyes\u060c GPL v2+) + WordNet 3.1 \u0645\u0646 \u062c\u0627\u0645\u0639\u0629 \u0628\u0631\u064a\u0646\u0633\u062a\u0648\u0646."
+    },
+    {
+      id: "ar-en", head: "ar", gloss: "en", short: "AR\u2013EN",
+      url: "./dict-ar-en.json.gz",
+      mirror: "https://abdulrahman28398637-dev.github.io/Elrashedy-dictionary-/dict-ar-en.json.gz",
+      en: "Arabic\u2013English", ar: "\u0639\u0631\u0628\u064a\u2013\u0625\u0646\u062c\u0644\u064a\u0632\u064a",
+      enCredit: "Arabic\u2013English: FreeDict 0.6.3 (Arabeyes, GPL v2+).",
+      arCredit: "\u0639\u0631\u0628\u064a\u2013\u0625\u0646\u062c\u0644\u064a\u0632\u064a: FreeDict 0.6.3 (Arabeyes\u060c GPL v2+)."
+    }
+  ];
 
   var dictEl = {
     panel: document.getElementById("dict-panel"),
@@ -11004,13 +11659,71 @@
   };
 
   var dict = {
-    state: "idle",          // idle | loading | ready | error
-    words: null,
-    keys: null,
-    meta: null,
     query: "",
-    pending: null
+    loading: null,
+    src: {},
+    on: dictOnRead()
   };
+
+  function dictOnRead() {
+    var out = {};
+    DICT_SOURCES.forEach(function (s) { out[s.id] = true; });
+    try {
+      var raw = localStorage.getItem(DICT_ON_KEY);
+      if (raw) {
+        var v = JSON.parse(raw);
+        DICT_SOURCES.forEach(function (s) { if (typeof v[s.id] === "boolean") out[s.id] = v[s.id]; });
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  function dictOnWrite() {
+    try { localStorage.setItem(DICT_ON_KEY, JSON.stringify(dict.on)); } catch (e) {}
+  }
+
+  function dictSource(id) {
+    for (var i = 0; i < DICT_SOURCES.length; i++) { if (DICT_SOURCES[i].id === id) return DICT_SOURCES[i]; }
+    return null;
+  }
+
+  function dictOnSources() {
+    return DICT_SOURCES.filter(function (s) { return dict.on[s.id] !== false; });
+  }
+
+  function dictReady(s) { return !!s && dict.on[s.id] !== false && srcState(s).state === "ready"; }
+
+  function dictMeta() {
+    var total = 0, lines = [];
+    DICT_SOURCES.forEach(function (s) {
+      if (dict.on[s.id] === false) return;
+      var st = srcState(s);
+      if (st.state !== "ready") return;
+      if (st.meta && st.meta.count) total += st.meta.count;
+      lines.push(T(s.enCredit, s.arCredit));
+    });
+    if (dictEl.meta) dictEl.meta.textContent = total ? ioNum(total) + T(" words", " \u0643\u0644\u0645\u0629") : "";
+    if (dictEl.credit) {
+      dictEl.credit.textContent = "";
+      if (lines.length) {
+        var lead = document.createElement("span");
+        lead.className = "dc-lead";
+        lead.textContent = T("Sources", "\u0627\u0644\u0645\u0635\u0627\u062f\u0631");
+        dictEl.credit.appendChild(lead);
+        lines.forEach(function (t) {
+          var d = document.createElement("span");
+          d.className = "dc-line";
+          d.dir = "auto";
+          d.textContent = t;
+          dictEl.credit.appendChild(d);
+        });
+      }
+    }
+    if (dictSrcEl) {
+      if (dictSrcEl.count) dictSrcEl.count.textContent = ioNum(dictOnSources().length);
+      if (dictSrcEl.label) dictSrcEl.label.textContent = T("Dictionaries", "\u0627\u0644\u0642\u0648\u0627\u0645\u064a\u0633");
+    }
+  }
 
   function dictSay(msg, isErr) {
     if (!dictEl.status) return;
@@ -11024,7 +11737,16 @@
     return new Response(stream).text();
   }
 
-  function dictDecode(buf) {
+
+  /* ---- per-source state ---- */
+  function srcState(s) {
+    var st = dict.src[s.id];
+    if (!st) { st = dict.src[s.id] = { state: "idle", words: null, meta: null, headIdx: null, glossIdx: null }; }
+    return st;
+  }
+
+  function dictDecodeSource(s, buf) {
+    var st = srcState(s);
     var bytes = new Uint8Array(buf);
     var gz = bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
     var text = gz ? dictGunzip(buf) : Promise.resolve(new TextDecoder("utf-8").decode(bytes));
@@ -11032,187 +11754,199 @@
       var data = JSON.parse(raw);
       var list = (data && data.words) || [];
       if (!list.length) throw new Error("empty");
-      var keys = new Array(list.length);
-      for (var i = 0; i < list.length; i++) keys[i] = String(list[i][0] || "").toLowerCase();
-      dict.words = list;
-      dict.keys = keys;
-      dict.meta = data.meta || null;
-      dict.state = "ready";
-      if (dictEl.meta && dict.meta && dict.meta.count) {
-        dictEl.meta.textContent = ioNum(dict.meta.count) + T(" words", " كلمة");
-      }
-      if (dictEl.credit && dict.meta) {
-        dictEl.credit.textContent = T(
-          "Arabic meanings: FreeDict English–Arabic 0.6.3 (Arabeyes, GPL v2+). English definitions: WordNet 3.1, Princeton University — WordNet 3.1 Copyright 2011 by Princeton University, all rights reserved.",
-          "المعاني العربية: قاموس FreeDict إنجليزي–عربي 0.6.3 (Arabeyes، رخصة GPL v2+). التعريفات الإنجليزية: WordNet 3.1 من جامعة برينستون — حقوق النشر 2011."
-        );
-      }
+      st.words = list;
+      st.meta = data.meta || { count: list.length };
+      st.headIdx = null;
+      st.glossIdx = null;
+      st.state = "ready";
+      return list.length;
     });
   }
 
-  function dictLoad() {
-    if (dict.state === "ready") return Promise.resolve();
-    if (dict.state === "loading" && dict.pending) return dict.pending;
-    dict.state = "loading";
-
-    /* opened straight from a downloaded file: there is no folder to fetch from */
-    if (!(location.protocol === "http:" || location.protocol === "https:")) {
-      dict.state = "error";
-      dictSay(T("This copy was opened as a file on the phone, so the dictionary data file cannot be read. Open the app from its web link and the dictionary works.",
-                "النسخة دي مفتوحة كملف على الموبايل، فمفيش ملف قاموس يتقري. افتح التطبيق من رابطه على النت والقاموس هيشتغل."), true);
-      dict.pending = Promise.reject(new Error("file-protocol"));
-      return dict.pending;
-    }
-
-    dictSay(T("Loading the dictionary… first time only.", "بنجهّز القاموس… أول مرة بس."));
-    dict.pending = dictFetchBytes().then(dictDecode).then(function (v) {
-      dictProgHide();
-      return v;
-    }).catch(function (err) {
-      dict.state = "error";
-      dictProgHide();
-      dictSay(T("The dictionary data file is missing. It must sit in the same folder as index.html, named dictionary.json.gz — then the tab works and stays offline after the first load.",
-                "ملف بيانات القاموس مش موجود. لازم يكون جنب index.html واسمه dictionary.json.gz — وبعدها التبويب هيشتغل ويفضل شغال أوفلاين."), true);
-      throw err;
-    });
-    return dict.pending;
+  function dictProgShow(label, i, n) {
+    if (!dictEl.prog) return;
+    dictEl.prog.hidden = false;
+    dictEl.prog.className = "dict-prog indet";
+    if (dictEl.progFill) dictEl.progFill.style.width = "";
+    if (dictEl.progPct) dictEl.progPct.textContent = n > 1 ? i + " / " + n : "";
+    if (dictEl.progLabel) dictEl.progLabel.textContent = label || "";
   }
 
-  /* one download of the bytes, shared by the tab and the quiet prefetch;
-     the page stores its own copy, so the dictionary is there offline */
-    function dictProgShow(total) {
-      if (!dictEl.prog) return;
-      dictEl.prog.hidden = false;
-      dictEl.prog.className = "dict-prog" + (total ? "" : " indet");
-      if (dictEl.progFill) dictEl.progFill.style.width = total ? "0%" : "";
-      if (dictEl.progPct) dictEl.progPct.textContent = total ? "0% · 0.0 / " + (total / 1048576).toFixed(1) + " MB" : "";
-      if (dictEl.progLabel) dictEl.progLabel.textContent = T("Downloading the dictionary…", "بنزّل القاموس…");
-    }
-    function dictProgSet(got, total) {
-      if (!dictEl.prog || !total) return;
-      var pct = Math.max(0, Math.min(100, Math.round(got * 100 / total)));
-      if (dictEl.progFill) dictEl.progFill.style.width = pct + "%";
-      if (dictEl.progPct) dictEl.progPct.textContent = pct + "% · " + (got / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " MB";
-    }
-    function dictProgHide() {
-      if (!dictEl.prog) return;
-      dictEl.prog.hidden = true;
-      dictEl.prog.className = "dict-prog";
-    }
-    function dictSave(buf) {
-      if (!(typeof caches === "object" && caches && caches.open)) return;
-      try {
-        caches.open(DICT_CACHE).then(function (c) {
-          return c.put(DICT_URL, new Response(buf, { headers: { "Content-Type": "application/gzip" } }));
-        }).catch(function () {});
-      } catch (e) {}
-    }
-    function dictGrab(url) {
-      return fetch(url, { cache: "no-store" }).then(function (res) {
-        if (!res.ok) throw new Error("http-" + res.status);
-        var total = parseInt(res.headers.get("Content-Length") || "0", 10) || 0;
-        dictProgShow(total);
-        if (!res.body || !res.body.getReader) {
-          return res.arrayBuffer().then(function (buf) {
-            dictSave(buf);
-            dictProgHide();
-            return buf;
-          });
-        }
-        var reader = res.body.getReader(), chunks = [], got = 0;
-        function pump() {
-          return reader.read().then(function (r) {
-            if (r.done) {
-              return new Blob(chunks).arrayBuffer().then(function (buf) {
-                dictSave(buf);
-                dictProgHide();
-                return buf;
-              });
-            }
-            chunks.push(r.value);
-            got += r.value.length;
-            dictProgSet(got, total);
-            return pump();
-          });
-        }
-        return pump();
-      });
-    }
+  function dictProgHide() {
+    if (!dictEl.prog) return;
+    dictEl.prog.hidden = true;
+    dictEl.prog.className = "dict-prog";
+  }
 
-  var dictFetching = null;
-  function dictFetchBytes() {
-    if (dictFetching) return dictFetching;
-    var p = (typeof caches === "object" && caches && caches.match)
-      ? caches.match(DICT_URL).catch(function () { return null; })
+  function dictSaveBytes(url, buf) {
+    if (!(typeof caches === "object" && caches && caches.open)) return;
+    try {
+      caches.open(DICT_CACHE).then(function (c) {
+        return c.put(url, new Response(buf, { headers: { "Content-Type": "application/gzip" } }));
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function dictGrab(url, saveKey) {
+    return fetch(url, { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("http-" + res.status);
+      return res.arrayBuffer().then(function (buf) { dictSaveBytes(saveKey || url, buf); return buf; });
+    });
+  }
+
+  function dictFetchSource(s) {
+    var hit = (typeof caches === "object" && caches && caches.match)
+      ? caches.match(s.url).catch(function () { return null; })
       : Promise.resolve(null);
-    dictFetching = p.then(function (hit) {
-      if (hit) return hit.arrayBuffer();
-      return dictGrab(DICT_URL).catch(function (first) {
-        if (!DICT_MIRROR) throw first;
-        return dictGrab(DICT_MIRROR);
+    return hit.then(function (r) {
+      if (r) return r.arrayBuffer();
+      return dictGrab(s.url, s.url).catch(function (first) {
+        if (!s.mirror) throw first;
+        return dictGrab(s.mirror, s.url);
       });
-    }).catch(function (err) {
-      dictFetching = null;
-      throw err;
     });
-    return dictFetching;
   }
 
-  /* keep a copy on the phone without opening the tab (2.2 MB, once) */
+  /* load every dictionary that is switched on, one after another */
+  function dictLoad() {
+    if (dict.loading) return dict.loading;
+    if (!(location.protocol === "http:" || location.protocol === "https:")) {
+      dictSay(T("This copy was opened as a file on the phone, so the dictionary files cannot be read. Open the app from its web link and the dictionaries work.",
+                "\u0627\u0644\u0646\u0633\u062e\u0629 \u062f\u064a \u0645\u0641\u062a\u0648\u062d\u0629 \u0643\u0645\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644\u060c \u0641\u0645\u0644\u0641\u0627\u062a \u0627\u0644\u0642\u0648\u0627\u0645\u064a\u0633 \u0645\u0634 \u0628\u062a\u062a\u0642\u0631\u064a. \u0627\u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0645\u0646 \u0631\u0627\u0628\u0637\u0647 \u0639\u0644\u0649 \u0627\u0644\u0646\u062a \u0648\u0627\u0644\u0642\u0648\u0627\u0645\u064a\u0633 \u0647\u062a\u0634\u062a\u063a\u0644."), true);
+      dict.loading = Promise.reject(new Error("file-protocol"));
+      dict.loading.catch(function () {});
+      return dict.loading;
+    }
+    var list = dictOnSources();
+    if (!list.length) {
+      dictSay(T("No dictionary is switched on. Open the dictionary list and switch one on.",
+                "\u0645\u0641\u064a\u0634 \u0642\u0627\u0645\u0648\u0633 \u0634\u063a\u0651\u0627\u0644. \u0627\u0641\u062a\u062d \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0642\u0648\u0627\u0645\u064a\u0633 \u0648\u0634\u063a\u0651\u0644 \u0648\u0627\u062d\u062f."), true);
+      return Promise.resolve();
+    }
+    var i = 0;
+    function step() {
+      while (i < list.length) {
+        var s = list[i];
+        var st = srcState(s);
+        if (st.state === "ready" || st.state === "error") { i++; continue; }
+        st.state = "loading";
+        var n = i + 1;
+        dictProgShow(T("Downloading the dictionaries\u2026 ", "\u0628\u0646\u0632\u0651\u0644 \u0627\u0644\u0642\u0648\u0627\u0645\u064a\u0633\u2026 ") + T(s.en, s.ar) + (list.length > 1 ? " (" + n + "/" + list.length + ")" : ""), n, list.length);
+        i++;
+        return dictFetchSource(s).then(function (buf) { return dictDecodeSource(s, buf); })
+          .then(function () { dictProgHide(); return step(); })
+          .catch(function () { st.state = "error"; dictProgHide(); return step(); });
+      }
+      dictProgHide();
+      dictMeta();
+      var ready = 0;
+      dictOnSources().forEach(function (s) { if (srcState(s).state === "ready") ready++; });
+      if (!ready) {
+        dictSay(T("The dictionary files are missing. They must sit next to index.html as dictionary.json.gz and dict-ar-en.json.gz.",
+                  "\u0645\u0644\u0641\u0627\u062a \u0627\u0644\u0642\u0648\u0627\u0645\u064a\u0633 \u0645\u0634 \u0645\u0648\u062c\u0648\u062f\u0629. \u0644\u0627\u0632\u0645 \u062a\u0643\u0648\u0646 \u062c\u0646\u0628 index.html \u0628\u0623\u0633\u0645\u0627\u0621 dictionary.json.gz \u0648 dict-ar-en.json.gz."), true);
+      }
+      return Promise.resolve();
+    }
+    dict.loading = Promise.resolve().then(step).then(function () { dict.loading = null; }, function () { dict.loading = null; });
+    return dict.loading;
+  }
+
+  /* keep the big English–Arabic file on the phone without opening the tab */
   function dictPrefetch() {
     if (!(location.protocol === "http:" || location.protocol === "https:")) return;
     if (!(typeof caches === "object" && caches && caches.match)) return;
-    caches.match(DICT_URL).then(function (hit) {
+    var s = dictSource("en-ar");
+    if (!s || dict.on[s.id] === false) return;
+    caches.match(s.url).then(function (hit) {
       if (hit) return;
-      dictFetchBytes().catch(function () { dictProgHide(); });
+      dictFetchSource(s).catch(function () {});
     }).catch(function () {});
   }
   if (document.readyState === "complete") window.setTimeout(dictPrefetch, 2500);
   else window.addEventListener("load", function () { window.setTimeout(dictPrefetch, 2500); });
 
-  function dictStart(q) {
-    var keys = dict.keys, lo = 0, hi = keys.length;
-    while (lo < hi) {
-      var mid = (lo + hi) >> 1;
-      if (keys[mid] < q) lo = mid + 1; else hi = mid;
-    }
-    return lo;
+  /* ---- keys: Latin and Arabic ---- */
+  function dictIsArabic(s) { return /[\u0600-\u06FF]/.test(String(s || "")); }
+
+  function dictLatKey(t) { return String(t || "").toLowerCase().trim(); }
+
+  function dictArNorm(s) {
+    return String(s || "")
+      /* keep \u0651 (shadda): \u0627\u0644\u0643\u062a\u0651\u0627\u0628 (writers) is not \u0643\u062a\u0627\u0628 (book) */
+      .replace(/[\u0610-\u061A\u064B-\u0650\u0652-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+      .replace(/\u0649/g, "\u064A")
+      .replace(/\u0629/g, "\u0647")
+      .replace(/[^\u0621-\u064A\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   }
 
-  function dictLook(q) {
-    var keys = dict.keys, words = dict.words, out = [], start = dictStart(q);
-    var exact = start < keys.length && keys[start] === q;
-    if (exact) out.push(words[start]);
-    for (var i = exact ? start + 1 : start; i < keys.length && out.length < 40; i++) {
-      if (keys[i].indexOf(q) !== 0) break;
-      out.push(words[i]);
+  function dictArKey(s) {
+    var n = dictArNorm(s);
+    if (n.length > 3 && n.slice(0, 2) === "\u0627\u0644") n = n.slice(2).replace(/^\s+/, "");
+    return n;
+  }
+
+  function dictKey(lang, t) {
+    if (lang === "ar") return dictArKey(t);
+    return dictLatKey(t);
+  }
+
+  /* ---- one sorted index per side of every dictionary ---- */
+  function srcHeadIdx(s) {
+    var st = srcState(s);
+    if (st.headIdx) return st.headIdx;
+    var w = st.words || [], out = new Array(w.length);
+    for (var i = 0; i < w.length; i++) out[i] = [dictKey(s.head, w[i][0]), i];
+    out.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+    st.headIdx = out;
+    return out;
+  }
+
+  function srcGlossIdx(s) {
+    var st = srcState(s);
+    if (st.glossIdx) return st.glossIdx;
+    var w = st.words || [], out = [];
+    for (var i = 0; i < w.length; i++) {
+      var g = w[i][1];
+      if (!g) continue;
+      var parts = String(g).split(/[\u060C,;\/|()\[\]]+/);
+      for (var j = 0; j < parts.length; j++) {
+        var k = dictKey(s.gloss, parts[j]);
+        if (k.length < 2) continue;
+        out.push([k, i]);
+      }
+    }
+    out.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+    st.glossIdx = out;
+    return out;
+  }
+
+  function idxLook(idx, key, max) {
+    var out = [], seen = {};
+    if (!idx || !idx.length || !key) return out;
+    var lo = 0, hi = idx.length;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (idx[mid][0] < key) lo = mid + 1; else hi = mid; }
+    for (var i = lo; i < idx.length && out.length < max; i++) {
+      if (idx[i][0].indexOf(key) !== 0) break;
+      var wi = idx[i][1];
+      if (seen[wi]) continue;
+      seen[wi] = 1;
+      out.push(wi);
     }
     return out;
   }
 
-  function dictOneEdit(a, b) {
-    if (a === b) return false;
-    var la = a.length, lb = b.length;
-    if (Math.abs(la - lb) > 1) return false;
-    var i = 0, j = 0, edits = 0;
-    while (i < la && j < lb) {
-      if (a.charAt(i) === b.charAt(j)) { i++; j++; continue; }
-      if (++edits > 1) return false;
-      if (la > lb) i++;
-      else if (la < lb) j++;
-      else { i++; j++; }
-    }
-    if (i < la || j < lb) edits++;
-    return edits <= 1;
-  }
-
-  function dictNear(q) {
-    var keys = dict.keys, words = dict.words, out = [], first = q.charAt(0);
-    for (var i = 0; i < keys.length && out.length < 12; i++) {
-      var k = keys[i];
-      if (k.charAt(0) !== first) continue;
-      if (Math.abs(k.length - q.length) > 1) continue;
-      if (dictOneEdit(k, q)) out.push(words[i]);
+  function idxContains(idx, key, max) {
+    var out = [], seen = {};
+    if (!idx || !key) return out;
+    for (var i = 0; i < idx.length && out.length < max; i++) {
+      if (idx[i][0].indexOf(key) < 0) continue;
+      var wi = idx[i][1];
+      if (seen[wi]) continue;
+      seen[wi] = 1;
+      out.push(wi);
     }
     return out;
   }
@@ -11222,32 +11956,53 @@
     row.className = "dict-row";
     var body = document.createElement("div");
     body.className = "dict-body";
+
+    var wline = document.createElement("div");
+    wline.className = "dict-wline";
     var w = document.createElement("div");
     w.className = "dict-w";
-    w.dir = "ltr";
+    w.dir = item.wdir || "ltr";
+    if (item.wlang === "ar") w.lang = "ar";
     w.textContent = item[0];
-    body.appendChild(w);
-    if (item[1]) {
-      var ar = document.createElement("div");
-      ar.className = "dict-ar";
-      ar.dir = "rtl";
-      ar.lang = "ar";
-      ar.textContent = item[1];
-      body.appendChild(ar);
+    wline.appendChild(w);
+    if (item.src) {
+      var sp = document.createElement("span");
+      sp.className = "dict-src";
+      sp.dir = "ltr";
+      sp.textContent = item.src.short;
+      sp.title = T(item.src.en, item.src.ar);
+      wline.appendChild(sp);
     }
-    if (item[2]) {
+    if (item.tag) {
+      var tag = document.createElement("span");
+      tag.className = "dict-tag " + (item.tag === "ar" ? "ar" : "en");
+      tag.dir = "ltr";
+      tag.textContent = item.tag.toUpperCase();
+      wline.appendChild(tag);
+    }
+    body.appendChild(wline);
+
+    if (item.gloss) {
+      var gl = document.createElement("div");
+      gl.className = item.glang === "ar" ? "dict-ar" : "dict-en";
+      gl.dir = item.glang === "ar" ? "rtl" : "ltr";
+      if (item.glang === "ar") gl.lang = "ar";
+      var full = String(item.gloss);
+      gl.textContent = full.length > 190 ? full.slice(0, 190).replace(/[\s;,.]+$/, "") + "\u2026" : full;
+      if (gl.textContent !== full) gl.title = full;
+      body.appendChild(gl);
+    }
+    if (item.def) {
       var en = document.createElement("div");
       en.className = "dict-en";
       en.dir = "ltr";
-      en.textContent = item[2];
+      en.textContent = item.def;
       body.appendChild(en);
     }
     row.appendChild(body);
     row.appendChild(dictRowActs(item));
     return row;
   }
-
-  /* ---------------- dictionary result actions: copy · add to a section ---------------- */
 
   function dictRowActs(item) {
     var box = document.createElement("div");
@@ -11421,46 +12176,166 @@
     if (ev.key === "Escape" && dictAddEl.back && !dictAddEl.back.hidden) closeDictAdd();
   });
 
+  function dictMkRow(s, wi, tagLang) {
+    var w = srcState(s).words[wi];
+    var row = [String(w[0] || ""), "", String(w[2] || "")];
+    row.gloss = String(w[1] || "");
+    row.glang = s.gloss;
+    row.wdir = s.head === "ar" ? "rtl" : "ltr";
+    row.wlang = s.head === "ar" ? "ar" : "en";
+    row.src = s;
+    row.tag = tagLang;
+    if (s.gloss === "ar") row[1] = row.gloss;
+    return row;
+  }
+
+  function dictSearch(q, isAr) {
+    var rows = [], CAP = 40;
+    var want = [];
+    if (isAr) {
+      if (dictReady(dictSource("en-ar"))) want.push(["en-ar", "gloss"]);
+      if (dictReady(dictSource("ar-en"))) want.push(["ar-en", "head"]);
+    } else {
+      if (dictReady(dictSource("en-ar"))) want.push(["en-ar", "head"]);
+    }
+    var needBuild = false;
+    want.forEach(function (p) {
+      var st = srcState(dictSource(p[0]));
+      if (p[1] === "gloss" ? !st.glossIdx : !st.headIdx) needBuild = true;
+    });
+    if (needBuild) {
+      dictSay(T("Preparing the search\u2026 first time only.", "\u0628\u0646\u062c\u0647\u0651\u0632 \u0627\u0644\u0628\u062d\u062b\u2026 \u0623\u0648\u0644 \u0645\u0631\u0629 \u0628\u0633."));
+      setTimeout(function () {
+        want.forEach(function (p) {
+          var s = dictSource(p[0]);
+          if (p[1] === "gloss") srcGlossIdx(s); else srcHeadIdx(s);
+        });
+        dictRender();
+      }, 30);
+      return null;
+    }
+    want.forEach(function (p) {
+      var s = dictSource(p[0]), st = srcState(s);
+      var idx = p[1] === "gloss" ? st.glossIdx : st.headIdx;
+      var key = dictKey(p[1] === "gloss" ? s.gloss : s.head, q);
+      if (!key || key.length < 2) return;
+      var hits = idxLook(idx, key, 16);
+      if (!hits.length && key.length >= 3) hits = idxContains(idx, key, 10);
+      var tag = isAr ? "ar" : "en";
+      hits.forEach(function (wi) { if (rows.length < CAP) rows.push(dictMkRow(s, wi, tag)); });
+    });
+
+    return rows;
+  }
+
   function dictRender() {
     if (!dictEl.list) return;
     dictEl.list.textContent = "";
-    if (dict.state === "loading") { dictSay(T("Loading the dictionary… first time only.", "بنجهّز القاموس… أول مرة بس.")); return; }
-    if (dict.state === "error") return;
-    if (dict.state !== "ready") { dictSay(T("Open the dictionary to load it.", "افتح القاموس عشان يتحمّل.")); return; }
-    var q = String(dict.query || "").trim().toLowerCase();
-    if (q.length < DICT_MIN_Q) {
-      dictSay(T("Type an English word — the meaning appears as you type.", "اكتب كلمة إنجليزي — المعنى يظهر وانت بتكتب."));
+    var any = dictOnSources();
+    if (!any.length) {
+      dictSay(T("No dictionary is switched on. Open the dictionary list and switch one on.",
+                "\u0645\u0641\u064a\u0634 \u0642\u0627\u0645\u0648\u0633 \u0634\u063a\u0651\u0627\u0644. \u0627\u0641\u062a\u062d \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0642\u0648\u0627\u0645\u064a\u0633 \u0648\u0634\u063a\u0651\u0644 \u0648\u0627\u062d\u062f."));
       return;
     }
-    var hits = dictLook(q);
-    if (hits.length) {
-      dictSay(hits.length === 1 ? T("1 result", "نتيجة واحدة") : ioNum(hits.length) + T(" results", " نتيجة"));
-      hits.forEach(function (it) { dictEl.list.appendChild(dictRow(it)); });
+    var ready = false, loading = false;
+    any.forEach(function (s) { var st = srcState(s); if (st.state === "ready") ready = true; if (st.state === "loading") loading = true; });
+    if (!ready) {
+      if (loading) dictSay(T("Loading the dictionaries\u2026 first time only.", "\u0628\u0646\u062c\u0647\u0651\u0632 \u0627\u0644\u0642\u0648\u0627\u0645\u064a\u0633\u2026 \u0623\u0648\u0644 \u0645\u0631\u0629 \u0628\u0633."));
       return;
     }
-    var near = q.length >= 3 ? dictNear(q) : [];
-    if (near.length) {
-      dictSay(T("No exact word. Did you mean:", "مفيش كلمة بالاسم ده. هل تقصد:"));
-      var chips = document.createElement("div");
-      chips.className = "dict-near";
-      near.forEach(function (it) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "dict-chip";
-        b.textContent = it[0];
-        b.addEventListener("click", function () {
-          dictEl.q.value = it[0];
-          dict.query = it[0];
-          dictRender();
-        });
-        chips.appendChild(b);
-      });
-      dictEl.list.appendChild(chips);
+    var raw = String(dict.query || "").trim();
+    var isAr = dictIsArabic(raw);
+    if (raw.replace(/\s+/g, "").length < DICT_MIN_Q) {
+      dictSay(T("Type an English or Arabic word \u2014 the meaning appears as you type.",
+                "\u0627\u0643\u062a\u0628 \u0643\u0644\u0645\u0629 \u0625\u0646\u062c\u0644\u064a\u0632\u064a \u0623\u0648 \u0639\u0631\u0628\u064a \u2014 \u0627\u0644\u0645\u0639\u0646\u0649 \u064a\u0638\u0647\u0631 \u0648\u0627\u0646\u062a \u0628\u062a\u0643\u062a\u0628."));
       return;
     }
-    dictSay(T("That word is not in the dictionary.", "الكلمة دي مش موجودة في القاموس."));
+    var rows = dictSearch(raw, isAr);
+    if (rows === null) return;
+    if (rows.length) {
+      dictSay(rows.length === 1 ? T("1 result", "\u0646\u062a\u064a\u062c\u0629 \u0648\u0627\u062d\u062f\u0629") : ioNum(rows.length) + T(" results", " \u0646\u062a\u064a\u062c\u0629"));
+      rows.forEach(function (r) { dictEl.list.appendChild(dictRow(r)); });
+      return;
+    }
+    dictSay(isAr
+      ? T("Nothing found. Try one word only, without the leading \u201cal\u201d.",
+          "\u0645\u0641\u064a\u0634 \u0646\u062a\u064a\u062c\u0629. \u062c\u0631\u0651\u0628 \u0643\u0644\u0645\u0629 \u0648\u0627\u062d\u062f\u0629 \u0628\u0633\u060c \u0645\u0646 \u063a\u064a\u0631 \u00ab\u0627\u0644\u00bb.")
+      : T("That word is not in the dictionaries.", "\u0627\u0644\u0643\u0644\u0645\u0629 \u062f\u064a \u0645\u0634 \u0645\u0648\u062c\u0648\u062f\u0629 \u0641\u064a \u0627\u0644\u0642\u0648\u0627\u0645\u064a\u0633."));
   }
 
+  /* ---------------- which dictionaries are on ---------------- */
+  var dictSrcEl = {
+    open: document.getElementById("dict-src-open"),
+    sheet: document.getElementById("dict-src-sheet"),
+    list: document.getElementById("dict-src-list"),
+    close: document.getElementById("dict-src-close"),
+    note: document.getElementById("dict-src-note"),
+    hint: document.getElementById("dict-src-hint"),
+    count: document.getElementById("dict-src-count"),
+    label: document.getElementById("dict-src-label")
+  };
+
+  function dictSrcRender() {
+    if (!dictSrcEl.list) return;
+    dictSrcEl.list.textContent = "";
+    DICT_SOURCES.forEach(function (s) {
+      var st = srcState(s);
+      var on = dict.on[s.id] !== false;
+      var row = document.createElement("button");
+      row.type = "button";
+      row.className = "dict-src-row" + (on ? " is-on" : "");
+      row.setAttribute("aria-pressed", on ? "true" : "false");
+      var nm = document.createElement("span");
+      nm.className = "sr-name";
+      nm.textContent = T(s.en, s.ar);
+      var meta = document.createElement("span");
+      meta.className = "sr-meta";
+      meta.textContent = st.state === "ready" && st.meta && st.meta.count
+        ? ioNum(st.meta.count) + T(" words", " \u0643\u0644\u0645\u0629")
+        : (st.state === "error" ? T("not on the site", "\u0645\u0634 \u0645\u0648\u062c\u0648\u062f") : T("not loaded yet", "\u0644\u0633\u0647 \u0645\u0634 \u0645\u062d\u0645\u0651\u0644"));
+      var sw = document.createElement("span");
+      sw.className = "sr-sw";
+      row.appendChild(nm);
+      row.appendChild(meta);
+      row.appendChild(sw);
+      row.addEventListener("click", function () {
+        dict.on[s.id] = dict.on[s.id] === false;
+        dictOnWrite();
+        dictSrcRender();
+        dictMeta();
+        if (dict.on[s.id]) dictLoad().then(function () { dictRender(); }).catch(function () { dictRender(); });
+        else dictRender();
+      });
+      dictSrcEl.list.appendChild(row);
+    });
+    if (dictSrcEl.note) {
+      dictSrcEl.note.textContent = T(
+        "Every dictionary you switch on is searched at the same time, and each result shows which one it came from. Switching one off frees its memory and it is not downloaded again.",
+        "\u0643\u0644 \u0642\u0627\u0645\u0648\u0633 \u062a\u0634\u063a\u0651\u0644\u0647 \u0628\u064a\u062a\u0628\u062d\u062b \u0641\u064a\u0647 \u0645\u0639 \u0627\u0644\u0628\u0627\u0642\u064a \u0641\u064a \u0646\u0641\u0633 \u0627\u0644\u0648\u0642\u062a\u060c \u0648\u0643\u0644 \u0646\u062a\u064a\u062c\u0629 \u0645\u0643\u062a\u0648\u0628 \u062c\u0646\u0628\u0647\u0627 \u062c\u0627\u064a\u0629 \u0645\u0646 \u0623\u064a \u0642\u0627\u0645\u0648\u0633. \u0648\u0644\u0645\u0627 \u062a\u0642\u0641\u0644 \u0648\u0627\u062d\u062f \u0628\u064a\u062a\u0634\u0627\u0644 \u0645\u0646 \u0627\u0644\u0630\u0627\u0643\u0631\u0629 \u0648\u0645\u0634 \u0628\u064a\u062a\u0646\u0632\u0651\u0644 \u062a\u0627\u0646\u064a.");
+    }
+    if (dictSrcEl.hint) {
+      dictSrcEl.hint.textContent = T(
+        "Both dictionaries are searched at once: type an English word and its Arabic meaning comes back, type an Arabic word and its English word comes back.",
+        "\u0627\u0644\u0642\u0627\u0645\u0648\u0633\u064a\u0646 \u0628\u064a\u062a\u0628\u062d\u062b\u0648\u0627 \u0645\u0639 \u0628\u0639\u0636 \u0641\u064a \u0646\u0641\u0633 \u0627\u0644\u0648\u0642\u062a: \u0627\u0643\u062a\u0628 \u0643\u0644\u0645\u0629 \u0625\u0646\u062c\u0644\u064a\u0632\u064a \u064a\u062c\u064a\u0644\u0643 \u0645\u0639\u0646\u0627\u0647\u0627 \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u060c \u0648\u0627\u0643\u062a\u0628 \u0643\u0644\u0645\u0629 \u0639\u0631\u0628\u064a \u064a\u062c\u064a\u0644\u0643 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a.");
+    }
+    if (dictSrcEl.count) dictSrcEl.count.textContent = ioNum(dictOnSources().length);
+  }
+
+  function dictSrcOpen() {
+    if (!dictSrcEl.sheet) return;
+    dictSrcRender();
+    dictSrcEl.sheet.hidden = false;
+  }
+  function dictSrcClose() { if (dictSrcEl.sheet) dictSrcEl.sheet.hidden = true; }
+
+  if (dictSrcEl.open) dictSrcEl.open.addEventListener("click", dictSrcOpen);
+  if (dictSrcEl.close) dictSrcEl.close.addEventListener("click", dictSrcClose);
+  if (dictSrcEl.sheet) dictSrcEl.sheet.addEventListener("click", function (ev) { if (ev.target === dictSrcEl.sheet) dictSrcClose(); });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && dictSrcEl.sheet && !dictSrcEl.sheet.hidden) dictSrcClose();
+  });
+  dictSrcRender();
+  dictMeta();
   var dictReturnSection = null;
 
   function closeDict() {
@@ -11493,7 +12368,6 @@
     try { dictEl.panel.scrollTop = 0; } catch (e) {}
     if (dictEl.q) { try { dictEl.q.focus({ preventScroll: true }); } catch (e) {} }
     stopSpeaking();
-    if (dict.state === "ready") { dictRender(); return Promise.resolve(); }
     dictRender();
     return dictLoad().then(function () { dictRender(); }).catch(function () { dictRender(); });
   }
