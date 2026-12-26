@@ -2095,6 +2095,59 @@
   html[data-theme="boy"] .g-acc, html[data-theme="girl"] .g-acc{border-color:#4a2918;background:#150b06}
   html[data-theme="boy"] .g-acc .g-ic, html[data-theme="girl"] .g-acc .g-ic{background:rgba(255,140,40,.16);color:#ffb46a}
 
+  /* v35: the sign-in screen shown once, before the app, at first open */
+  html.gate-lock, body.gate-lock{overflow:hidden}
+  .gate{
+    position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;
+    padding:22px 16px;overflow:auto;
+    background:
+      radial-gradient(900px 460px at 82% -8%, rgba(var(--accent-rgb),.14), transparent 60%),
+      radial-gradient(700px 380px at 4% 4%, rgba(255,194,71,.09), transparent 55%),
+      var(--bg);
+  }
+  .gate[hidden]{display:none !important}
+  .gate-card{
+    width:100%;max-width:470px;text-align:center;
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line-2);border-radius:20px;padding:26px 20px 20px;
+    box-shadow:0 26px 60px -30px #000, inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .gate-mark{width:70px;height:70px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;
+    background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);color:var(--teal)}
+  .gate-mark svg{width:36px;height:36px;display:block}
+  .gate-name{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--ink-mute);margin:0 0 6px}
+  .gate-title{font-size:25px;line-height:1.3;margin:0 0 12px;color:var(--ink)}
+  .gate-lead{font-size:15px;line-height:1.85;color:var(--ink-dim);margin:0 0 22px}
+  .gate-g{
+    width:100%;display:flex;align-items:center;justify-content:center;gap:11px;
+    background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:12px;
+    padding:18px 18px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;
+    box-shadow:0 10px 26px -16px rgba(0,0,0,.9);
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .gate-g:hover:not([disabled]){transform:translateY(-1px);box-shadow:0 12px 26px -14px rgba(0,0,0,.9)}
+  .gate-g[disabled]{opacity:.6;cursor:default}
+  .gate-g svg{width:24px;height:24px;flex:0 0 auto;display:block}
+  .gate-skip{
+    margin:12px auto 0;display:inline-block;background:none;border:0;cursor:pointer;
+    font-family:inherit;font-size:13px;color:var(--ink-mute);
+    text-decoration:underline;text-underline-offset:3px;padding:8px 10px;
+  }
+  .gate-skip:hover{color:var(--ink-dim)}
+  .gate-note{margin:16px 0 0;font-size:12px;line-height:1.8;color:var(--ink-mute)}
+  .gate-status{margin:12px 0 0;font-size:13px;line-height:1.65;color:var(--teal);min-height:1.1em}
+  .gate-status.err{color:#ff9a9a}
+  .gate-found{margin:0 0 16px;font-size:12px;line-height:1.7;color:var(--ink-mute);font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+  .gate-pull{
+    width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
+    background:linear-gradient(180deg,var(--teal),var(--teal-deep));color:#04211f;
+    border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;
+  }
+  .gate-pull[disabled]{opacity:.6;cursor:default}
+  html[data-theme="boy"] .gate-card{border-color:#4a2918;border-radius:6px}
+  html[data-theme="boy"] .gate-g{border-radius:4px}
+  html[data-theme="boy"] .gate-pull{border-radius:4px}
+
   /* v33: which side of the dictionary matched */
   .dict-wline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .dict-tag{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;line-height:1.4;
@@ -2581,6 +2634,32 @@
     window.setTimeout(unlock, 12000);
   })();
 </script>
+
+<div id="g-gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+  <div class="gate-card">
+    <div class="gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.4c2.6-1 5.3-.8 8 1 2.7-1.8 5.4-2 8-1v12.8c-2.6-1-5.3-.8-8 1-2.7-1.8-5.4-2-8-1z"/><path d="M12 6.4v12.8"/></svg></div>
+    <p class="gate-name">ELRASHEDY DICTIONARY</p>
+    <h2 class="gate-title" id="gate-title">أهلاً بيك</h2>
+
+    <div id="gate-step-1">
+      <p class="gate-lead">سجّل دخولك بجوجل عشان تبدأ. كلماتك بتفضل ملكك: بتتحفظ على جهازك، وفي درايف حسابك انت كنسخة احتياطية، ومحدش يشوفها غيرك.</p>
+      <button type="button" class="gate-g" id="gate-signin">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span id="gate-signin-tx">ادخل بجوجل</span>
+      </button>
+      <p class="gate-status" id="gate-status" role="status" aria-live="polite"></p>
+      <p class="gate-note">بعد أول دخول، التطبيق شغال أوفلاين عادي ومش هيسألك تاني.<br>مفيش إعلانات ومفيش تتبّع.</p>
+    </div>
+
+    <div id="gate-step-2" hidden>
+      <p class="gate-lead">دخلت تمام. لقينا نسخة من دفترك في درايفك، والجهاز ده لسه فاضي.</p>
+      <p class="gate-found" id="gate-found"></p>
+      <button type="button" class="gate-pull" id="gate-pull">نزّلها على الجهاز</button>
+      <button type="button" class="gate-skip" id="gate-later">لا، ابدأ فاضي</button>
+      <p class="gate-status" id="gate-status2" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
 
 <header class="top">
   <div class="top-inner">
@@ -6293,7 +6372,7 @@
         { icon: "download", name: ["استيراد النسخة", "Import a backup"], text: ["على موبايل جديد: استيراد النسخة ← اختار الملف ← كل حاجة بترجع زي ما كانت.", "On a new phone: Import → choose the file → everything comes back."] },
         { icon: "whatsapp", name: ["نسخة على واتساب", "Backup to WhatsApp"], text: ["تبعت نسخة على واتساب، وأكد إنها وصلت من الزرار اللي بيظهر جنبها.", "Sends a copy to WhatsApp; confirm it arrived with the button that appears beside it."] },
         { icon: "list", name: ["إعدادات النسخ الاحتياطي", "Backup settings"], text: ["آخر نسخة، والمساحة المستخدمة، وميعاد النسخة اليومية اللي بيذكرك بيها.", "The last backup, the space used, and the daily reminder time."] },
-        { icon: "globe", name: ["الدخول بجوجل", "Signing in with Google"], text: ["دوس «ادخل بجوجل» واختار حسابك. بعدها كلماتك بتتحفظ في درايف حسابك انت، في فولدر مخفي مخصص للتطبيق، ومحدش يشوفه غير التطبيق ده.", "Tap Sign in with Google and pick your account. Your words are then saved in your own Google Drive, in a hidden folder made for this app, and nobody else can see it."] },
+        { icon: "globe", name: ["الدخول بجوجل", "Signing in with Google"], text: ["أول مرة تفتح التطبيق، بتقابلك شاشة فيها زرار «ادخل بجوجل» وبتدخل بحسابك عشان تبدأ. بعد كده الشاشة دي مش بترجع تاني، والتطبيق بيفتح عادي أوفلاين من غير نت. كلماتك بتتحفظ في درايف حسابك انت في فولدر مخفي مخصص للتطبيق، ومحدش يشوفه غير التطبيق ده. ولو الجهاز لسه فاضي، بيسألك تنزّل نسختك من درايف ولا لأ. ولو الجلسة خلصت، التطبيق بيفضل شغال عادي، وجوجل بتتسأل تاني بس لما تدوس ارفع أو نزّل.", "The first time you open the app a screen asks you to sign in with Google before you start. After that it never comes back, and the app opens normally offline. Your words are saved in your own Google Drive in a hidden folder made for this app, and nobody else can see it. If this device is still empty it offers to bring your copy down from Drive. When the session expires the app keeps working, and Google is asked again only when you tap upload or download."] },
         { icon: "download", name: ["ارفع نسختي · نزّل نسختي", "Upload my notebook · Download my notebook"], text: ["«ارفع نسختي» بتحفظ كل حاجة في حسابك، و«نزّل نسختي» بترجّعها على أي تليفون تدخل منه بنفس الحساب. النسخة اللي بترجع بتتدمج مع اللي عندك، مش بتمسحه.", "Upload my notebook saves everything to your account, and Download my notebook brings it back on any phone you sign in from. What comes back is merged with what you already have, not written over it."] },
         { icon: "lock", name: ["خد بالك", "Be careful"], text: ["لو مسحت التطبيق أو مسحت بيانات المتصفح، البيانات ممكن تضيع. اعمل نسخة كاملة كل فترة، أو سجّل دخول بجوجل وارفع نسختك.", "If you delete the app or clear the browser data, the words can be lost. Make a full backup now and then, or sign in with Google and upload your notebook."] }
       ]
@@ -11847,18 +11926,19 @@
       .then(function (j) { return (j.files && j.files[0]) || null; });
   }
 
-  function gErr(e) {
+  function gErrText(e) {
     var code = e && e.message ? e.message : "";
-    var msg;
-    if (code === "no-net") msg = T("No internet, so Google cannot be reached. The app still works offline; try again when you are online.", "مفيش نت، فمش قادر أوصل لجوجل. التطبيق شغال عادي أوفلاين، جرّب تاني لما النت يرجع.");
-    else if (code === "popup" || code === "popup_failed_to_open" || code === "popup_closed") msg = T("Chrome blocked the Google window. Open the app in Chrome itself once and try again.", "كروم منع نافذة جوجل. افتح التطبيق من كروم نفسه مرة وجرّب تاني.");
-    else if (code === "expired") msg = T("The sign-in expired. Tap again.", "الجلسة خلصت. دوس تاني.");
-    else if (code === "nofile") msg = T("There is no copy in your Drive yet. Tap Upload my notebook first.", "مفيش نسخة في درايفك لسه. دوس «ارفع نسختي» الأول.");
-    else if (code === "empty") msg = T("There is nothing saved yet, so there is nothing to upload.", "مفيش حاجة محفوظة لسه عشان تترفع.");
-    else if (code === "timeout") msg = T("Google did not answer. Try again.", "جوجل ماردّش. جرّب تاني.");
-    else msg = T("Something went wrong: ", "حصلت مشكلة: ") + (code || "error");
-    gSay(msg, true);
+    if (code === "no-net") return T("No internet, so Google cannot be reached. The app still works offline; try again when you are online.", "مفيش نت، فمش قادر أوصل لجوجل. التطبيق شغال عادي أوفلاين، جرّب لما يكون فيه نت.");
+    if (code === "popup" || code === "popup_failed_to_open" || code === "popup_closed") return T("Chrome blocked the Google window. Open the app in Chrome itself once and try again.", "كروم منع نافذة جوجل. افتح التطبيق في كروم نفسه مرة وجرّب تاني.");
+    if (code === "expired") return T("The sign-in expired. Tap again.", "الجلسة خلصت. دوس تاني.");
+    if (code === "nofile") return T("There is no copy in your Drive yet. Tap Upload my notebook first.", "مفيش نسخة في درايفك لسه. دوس «ارفع نسختي» الأول.");
+    if (code === "empty") return T("There is nothing saved yet, so there is nothing to upload.", "مفيش حاجة محفوظة لسه عشان تترفع.");
+    if (code === "timeout") return T("Google did not answer. Try again.", "جوجل ماردّش. جرّب تاني.");
+    if (code === "no-token") return T("Google did not complete the sign-in. Try again.", "جوجل مكمّلش الدخول. جرّب تاني.");
+    return T("Something went wrong: ", "حصلت مشكلة: ") + (code || "error");
   }
+
+  function gErr(e) { gSay(gErrText(e), true); }
 
   function gBusy(on) {
     gAcc.busy = !!on;
@@ -11913,11 +11993,8 @@
     }).catch(gErr).then(function () { gBusy(false); });
   }
 
-  function gDownloadRun() {
-    if (gAcc.busy) return;
-    gBusy(true);
-    gSay(T("Looking for your copy in Drive…", "بدوّر على نسختك في درايف…"));
-    gToken().then(function () {
+  function gDownloadCore() {
+    return gToken().then(function () {
       return gFind().then(function (f) {
         if (!f) throw new Error("nofile");
         return gApi("https://www.googleapis.com/drive/v3/files/" + f.id + "?alt=media")
@@ -11930,11 +12007,19 @@
           .then(function () {
             gAcc.last = new Date().toLocaleString(uiLocale());
             gWrite();
-            gSay(T("Your notebook is back on this phone. Last sync: " + gAcc.last, "دفترك رجع على التليفون ده. آخر مزامنة: " + gAcc.last));
-            toast(T("Notebook restored", "دفترك رجع"));
-            return Store.all().then(function (all) { renderCounts(all); });
+            return Store.all().then(function (all) { renderCounts(all); try { render(); } catch (e) {} });
           });
       });
+    });
+  }
+
+  function gDownloadRun() {
+    if (gAcc.busy) return;
+    gBusy(true);
+    gSay(T("Looking for your copy in Drive…", "بدوّر على نسختك في درايف…"));
+    gDownloadCore().then(function () {
+      gSay(T("Your notebook is back on this phone. Last sync: " + gAcc.last, "دفترك رجع على التليفون ده. آخر مزامنة: " + gAcc.last));
+      toast(T("Notebook restored", "دفترك رجع"));
     }).catch(gErr).then(function () { gBusy(false); });
   }
 
@@ -11967,6 +12052,135 @@
       ? T("Last sync: " + gAcc.last, "آخر مزامنة: " + gAcc.last)
       : T("Your words are saved in your own Google Drive.", "كلماتك بتتحفظ في درايف حسابك انت."));
   }
+
+  /* ---------------- v35: the sign-in screen at first open ----------------
+     Shown once, after the opening, before the app. Sign in, or step past it with
+     the quiet link; either way the app works offline. It never returns once a
+     Google account has signed in on this device. */
+  var gateEl = {
+    root: document.getElementById("g-gate"),
+    step1: document.getElementById("gate-step-1"),
+    step2: document.getElementById("gate-step-2"),
+    signin: document.getElementById("gate-signin"),
+    signinTx: document.getElementById("gate-signin-tx"),
+    later: document.getElementById("gate-later"),
+    pull: document.getElementById("gate-pull"),
+    status: document.getElementById("gate-status"),
+    status2: document.getElementById("gate-status2"),
+    found: document.getElementById("gate-found")
+  };
+
+  function gateSay(msg, isErr, second) {
+    var el = second ? gateEl.status2 : gateEl.status;
+    if (!el) return;
+    el.className = "gate-status" + (isErr ? " err" : "");
+    el.textContent = msg || "";
+  }
+
+  function gatePaint() {
+    var t = document.getElementById("gate-title");
+    if (t) t.textContent = T("Welcome", "أهلاً بيك");
+    if (gateEl.signinTx) gateEl.signinTx.textContent = T("Sign in with Google", "ادخل بجوجل");
+    if (gateEl.pull) gateEl.pull.textContent = T("Bring it onto this device", "نزّلها على الجهاز");
+    if (gateEl.later) gateEl.later.textContent = T("No, start empty", "لا، ابدأ فاضي");
+  }
+
+  function gateLock(on) {
+    try {
+      document.documentElement.classList[on ? "add" : "remove"]("gate-lock");
+      document.body.classList[on ? "add" : "remove"]("gate-lock");
+    } catch (e) {}
+  }
+
+  function gateClose() {
+    if (gateEl.root) gateEl.root.hidden = true;
+    gateLock(false);
+  }
+
+  /* the screen is done for this device: the stored account keeps it away */
+  function gateDone() { gateClose(); }
+
+  function gateShowStep(n) {
+    if (gateEl.step1) gateEl.step1.hidden = n !== 1;
+    if (gateEl.step2) gateEl.step2.hidden = n !== 2;
+  }
+
+  /* signed in: only offer the Drive copy when this device has nothing yet */
+  function gateAfterSignIn() {
+    Store.all().then(function (all) {
+      if (all && all.length) { gateDone(); return; }
+      return gFind().then(function (f) {
+        var bytes = f ? parseInt(f.size || "0", 10) || 0 : 0;
+        if (!f || !bytes) { gateDone(); return; }
+        gateShowStep(2);
+        if (gateEl.found) {
+          var when = "";
+          try { when = f.modifiedTime ? new Date(f.modifiedTime).toLocaleDateString(uiLocale()) : ""; } catch (e) { when = ""; }
+          gateEl.found.textContent = ioSize(bytes) + (when ? " · " + when : "");
+        }
+      });
+    }).catch(function () { gateDone(); });
+  }
+
+  if (gateEl.signin) gateEl.signin.addEventListener("click", function () {
+    if (gAcc.busy) return;
+    gBusy(true);
+    if (gateEl.signin) gateEl.signin.disabled = true;
+    gateSay(T("Opening Google…", "بفتح جوجل…"));
+    gToken().then(function () { return gWho(); }).then(function (email) {
+      if (!email) throw new Error("no-token");
+      gPaint();
+      gateSay("");
+      gateAfterSignIn();
+    }).catch(function (e) {
+      var code = e && e.message;
+      gateSay(code === "no-net"
+        ? T("Signing in needs internet once. Connect, then tap the button again.", "الدخول محتاج نت مرة واحدة. وصّل النت ودوس الزرار تاني.")
+        : gErrText(e), true);
+    }).then(function () {
+      gBusy(false);
+      if (gateEl.signin) gateEl.signin.disabled = false;
+    });
+  });
+
+  if (gateEl.pull) gateEl.pull.addEventListener("click", function () {
+    gateEl.pull.disabled = true;
+    gateSay(T("Bringing your notebook back…", "بنجيب دفترك…"), false, true);
+    gDownloadCore().then(function () {
+      gateDone();
+      toast(T("Your notebook is back on this phone", "دفترك رجع على التليفون ده"));
+    }).catch(function (e) {
+      gateEl.pull.disabled = false;
+      gateSay(gErrText(e), true, true);
+    });
+  });
+
+  if (gateEl.later) gateEl.later.addEventListener("click", gateDone);
+
+  (function gateMaybeShow() {
+    if (!gateEl.root) return;
+    var forced = false;
+    try { forced = /[?&]gate=1(&|$)/.test(location.search || ""); } catch (e) { forced = false; }
+    if (!forced && gAcc.email) return;   /* an account is remembered: never show it again */
+    gatePaint();
+    /* wait for the opening to finish, then take the screen */
+    var op = document.getElementById("opening");
+    function show() {
+      gateEl.root.hidden = false;
+      gateLock(true);
+      try { if (gateEl.signin) gateEl.signin.focus({ preventScroll: true }); } catch (e) {}
+    }
+    if (!op || op.hidden || op.classList.contains("op-hide")) { show(); return; }
+    var fired = false;
+    function once() { if (fired) return; fired = true; show(); }
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(function () {
+        if (op.hidden || op.classList.contains("op-hide")) { mo.disconnect(); setTimeout(once, 400); }
+      });
+      mo.observe(op, { attributes: true, attributeFilter: ["hidden", "class"] });
+    }
+    setTimeout(once, 20000);
+  })();
 
   /* ---------------- v22: English–Arabic dictionary (قاموس) ---------------- */
 
