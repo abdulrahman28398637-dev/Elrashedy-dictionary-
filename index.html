@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-26 23:55" />
+<meta name="app-build" content="2026-12-27 00:30" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2102,6 +2102,14 @@
   html[data-theme="boy"] .g-acc .g-ic, html[data-theme="girl"] .g-acc .g-ic{background:rgba(255,140,40,.16);color:#ffb46a}
 
   /* v35: the sign-in screen shown once, before the app, at first open */
+  /* the on-screen keyboard shrinks the visible area. Every full-screen screen follows
+     the visible viewport and keeps its own inner scroll, so the last item stays
+     reachable while a field is focused. The page behind stays locked. */
+  :root{--vvh:100vh;--vvt:0px}
+  .gate, .panel.dict-screen, .guide-view, .sheet-back, .photo-view, .trial-lock{
+    top:var(--vvt) !important; bottom:auto !important; height:var(--vvh) !important;
+  }
+  .sheet{max-height:calc(var(--vvh) - 12px)}
   html.gate-lock, body.gate-lock{overflow:hidden}
   .gate{
     position:fixed;inset:0;z-index:800;display:flex;align-items:flex-start;justify-content:center;
@@ -2664,7 +2672,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-26 23:55";
+    var BUILD = "2026-12-27 00:30";
     var KEY = "vocab-build-reload-v1";
     if (window.__buildStamp) return;
     window.__buildStamp = BUILD;
@@ -2716,6 +2724,32 @@
       }).catch(function () { if (tries < 3) window.setTimeout(check, 4000); });
     }
     window.setTimeout(check, 1600);
+  })();
+</script>
+
+<script>
+  /* ---- the visible viewport ----
+     The on-screen keyboard does not resize the page, it shrinks what you can see.
+     These two values tell the full-screen screens how tall the visible area is right
+     now, so they can size themselves to it and scroll their own content instead of
+     hiding the last rows under the keyboard. */
+  (function () {
+    var vv = window.visualViewport, root = document.documentElement;
+    if (!vv || !root || !root.style || !root.style.setProperty) return;
+    var lastH = 0, lastT = 0;
+    function apply() {
+      var h = Math.round(vv.height || window.innerHeight || 0);
+      var t = Math.round(vv.offsetTop || 0);
+      if (!h) return;
+      if (h === lastH && t === lastT) return;
+      lastH = h; lastT = t;
+      root.style.setProperty("--vvh", h + "px");
+      root.style.setProperty("--vvt", t + "px");
+    }
+    vv.addEventListener("resize", apply);
+    vv.addEventListener("scroll", apply);
+    window.addEventListener("orientationchange", function () { setTimeout(apply, 250); });
+    apply();
   })();
 </script>
 
@@ -2809,7 +2843,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-26 23:55</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 00:30</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
