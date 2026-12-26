@@ -2447,7 +2447,7 @@
     .free-notice::before,.free-notice .fn-flame{animation:none}
   }
 
-  /* app update: same bar shape as the notice above it, quieter colour, shown only when the APK changed */
+  /* app update: same bar shape as the notice above it, quieter colour, shown only when this page is older than the site */
   .app-update-bar{
     position:relative;z-index:59;
     display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:nowrap;
@@ -2461,7 +2461,7 @@
   .app-update-bar .aub-glyph{flex:0 0 auto;width:16px;height:16px;color:#4fe0cf;filter:drop-shadow(0 0 6px rgba(46,196,182,.6))}
   .app-update-bar .aub-text{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(11.5px,3.3vw,13.5px);font-weight:700;line-height:1.4;text-shadow:0 1px 0 rgba(0,24,22,.6)}
   .app-update-bar .aub-go{
-    flex:0 0 auto;text-decoration:none;white-space:nowrap;
+    flex:0 0 auto;text-decoration:none;white-space:nowrap;cursor:pointer;font-family:inherit;line-height:1.2;
     padding:5px 13px;border-radius:8px;border:1px solid rgba(79,224,207,.5);
     background:rgba(46,196,182,.18);color:#dcfffa;font-weight:800;font-size:12.5px;
   }
@@ -2482,11 +2482,11 @@
 
 <p class="trial-left" id="trial-left" dir="rtl" lang="ar" hidden></p>
 
-<!-- app update: appears only when the APK on the site differs from the one this page last saw -->
+<!-- app update: appears only when the page on the site is not the page you are looking at -->
 <div class="app-update-bar" id="app-update-bar" role="status" aria-live="polite" hidden>
-  <svg class="aub-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5v10.5m0 0 4-4m-4 4-4-4M4.5 19h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg class="aub-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.35-5.65M20 4.2v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <p class="aub-text" id="app-update-text" dir="auto">فيه نسخة أحدث من التطبيق على موقعك.</p>
-  <a class="aub-go" id="app-update-go" href="https://abdulrahman28398637-dev.github.io/Elrashedy-dictionary-/Elrashedy%20dictionary.apk" rel="noopener">تحديث</a>
+  <button type="button" class="aub-go" id="app-update-go">تحديث</button>
   <button type="button" class="aub-x" id="app-update-x" aria-label="إغلاق">&#10005;</button>
 </div>
 
@@ -6018,17 +6018,61 @@
      against the value kept on this phone means a newer build is there to install.
      Anything that goes wrong stays silent: no bar, no error, no waiting. */
 
-  var APK_URL = "https://abdulrahman28398637-dev.github.io/Elrashedy-dictionary-/Elrashedy%20dictionary.apk";
-  var APK_SEEN_KEY = "vocab-apk-stamp";
-  var APK_DISMISS_KEY = "vocab-apk-dismissed";
-  var apkStampPending = "";
+  /* v34: the installed APK is a Trusted Web Activity (package
+     io.github.abdulrahman28398637_dev.twa) that opens this page from the site every
+     time it starts, and the offline shell revalidates the page against the network
+     first. So a new index.html reaches the phone on the next online open with no
+     download at all, and the old bar was wrong twice over: it offered an APK that
+     never needed installing, and it decided "new" from a header GitHub Pages rewrites
+     on every upload, so it came back forever.
+     What can still be stale is the copy the offline shell hands back. The bar now
+     compares the page on screen with the page on the site: the etag's trailing hex is
+     the file size, which only moves when the file itself moves, and the page knows
+     its own size from its navigation entry. Same size, same build, no bar. */
+  var PAGE_URL = "https://abdulrahman28398637-dev.github.io/Elrashedy-dictionary-/";
+  var PAGE_DISMISS_KEY = "vocab-page-dismissed";
+
+  function pageSizeOnScreen() {
+    try {
+      var nav = performance.getEntriesByType && performance.getEntriesByType("navigation");
+      if (nav && nav.length && nav[0].decodedBodySize) return nav[0].decodedBodySize;
+    } catch (e) {}
+    return 0;
+  }
+
+  function pageSizeOnSite() {
+    /* a query string makes the request miss every cache, and HEAD is not a GET so the
+       offline shell leaves it alone */
+    var url = PAGE_URL + "?v=" + Date.now();
+    var opts = { method: "HEAD", cache: "no-store" };
+    var ctrl = null, timer = 0;
+    if (typeof AbortController === "function") {
+      ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 7000);
+    }
+    return fetch(url, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res || !res.ok) return 0;
+      var et = "";
+      try { et = res.headers.get("etag") || ""; } catch (e) { et = ""; }
+      var m = /-([0-9a-f]+)"?\s*$/i.exec(et);
+      if (m) return parseInt(m[1], 16) || 0;
+      /* no etag: only a plain, uncompressed length can be compared with the size of
+         the page on screen, otherwise the gzip length would look like a new build */
+      var enc = "", len = 0;
+      try { enc = res.headers.get("content-encoding") || ""; } catch (e) { enc = ""; }
+      try { len = parseInt(res.headers.get("content-length") || "0", 10) || 0; } catch (e) { len = 0; }
+      return enc ? 0 : len;
+    }).catch(function () { if (timer) clearTimeout(timer); return 0; });
+  }
 
   function appUpdatePaint() {
     var t = document.getElementById("app-update-text");
     var go = document.getElementById("app-update-go");
     var x = document.getElementById("app-update-x");
-    if (t) t.textContent = T("A newer version is on your site.", "فيه نسخة أحدث من التطبيق على موقعك.");
-    if (go) go.textContent = T("Update", "تحديث");
+    if (t) t.textContent = T("A newer build is on your site. Tap to refresh.", "فيه نسخة أحدث من التطبيق على موقعك. دوس تحديث.");
+    if (go) go.textContent = T("Refresh", "تحديث");
     if (x) x.setAttribute("aria-label", T("Hide this for now", "إخفاء دلوقتي"));
   }
 
@@ -6047,39 +6091,26 @@
   function appUpdateCheck() {
     var bar = document.getElementById("app-update-bar");
     if (!bar || !window.fetch) return;
-    try { if (sessionStorage.getItem(APK_DISMISS_KEY) === "1") return; } catch (e) {}
-    var opts = { method: "HEAD", cache: "no-store" };
-    var ctrl = null;
-    var timer = 0;
-    if (typeof AbortController === "function") {
-      ctrl = new AbortController();
-      opts.signal = ctrl.signal;
-      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 7000);
-    }
-    fetch(APK_URL, opts).then(function (res) {
-      if (timer) clearTimeout(timer);
-      if (!res || !res.ok) return "";
-      return res.headers.get("etag") || res.headers.get("last-modified") || "";
-    }).then(function (stamp) {
-      if (!stamp) return;
-      var seen = "";
-      try { seen = localStorage.getItem(APK_SEEN_KEY) || ""; } catch (e) { seen = ""; }
-      if (!seen) { try { localStorage.setItem(APK_SEEN_KEY, stamp); } catch (e) {} return; }
-      if (seen === stamp) return;
-      apkStampPending = stamp;
+    try { if (sessionStorage.getItem(PAGE_DISMISS_KEY) === "1") return; } catch (e) {}
+    var here = pageSizeOnScreen();
+    if (!here) return;
+    pageSizeOnSite().then(function (there) {
+      if (!there || there === here) return;   /* same file, same build: nothing to say */
       appUpdateShow();
-    }).catch(function () { if (timer) clearTimeout(timer); });
+    }).catch(function () {});
   }
 
   (function appUpdateWire() {
     var go = document.getElementById("app-update-go");
     var x = document.getElementById("app-update-x");
     if (go) go.addEventListener("click", function () {
-      try { if (apkStampPending) localStorage.setItem(APK_SEEN_KEY, apkStampPending); } catch (e) {}
       appUpdateHide();
+      /* one reload pulls the newest page; when it lands, the sizes match and the bar
+         stays away for good */
+      setTimeout(function () { try { location.reload(); } catch (e) {} }, 120);
     });
     if (x) x.addEventListener("click", function () {
-      try { sessionStorage.setItem(APK_DISMISS_KEY, "1"); } catch (e) {}
+      try { sessionStorage.setItem(PAGE_DISMISS_KEY, "1"); } catch (e) {}
       appUpdateHide();
     });
     document.addEventListener("click", function (ev) {
@@ -6286,8 +6317,8 @@
         "When a newer version of the app lands on your site, a small bar appears on its own at the top."],
       items: [
         { icon: "download", name: ["شريط التحديث", "The update bar"], text: ["بيظهر تحت شريط الفترة المجانية، وبيقولك فيه نسخة أحدث.", "It shows under the free-period bar and tells you a newer version exists."] },
-        { icon: "phone", name: ["زرار تحديث", "The Update button"], text: ["دوس تحديث ← نزّل الملف ← ثبّته فوق القديم. بياناتك بتفضل زي ما هي.", "Tap Update, download the file, install it over the old one. Your words stay as they are."] },
-        { icon: "check", name: ["بعد التحديث", "After updating"], text: ["الشريط بيختفي لوحده. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني.", "The bar hides by itself. If you are not ready, tap ✕ and it stays away until you reopen the app."] }
+        { icon: "phone", name: ["زرار تحديث", "The Update button"], text: ["التطبيق اللي على شاشتك بيفتح صفحة الموقع نفسها كل مرة، فأي تعديل بنعمله بيوصلك أول ما تفتح التطبيق وانت متصل — من غير ما تنزّل أي ملف. الشريط مش بيظهر غير لو النسخة اللي عندك قديمة، وساعتها دوس تحديث وهيرجع لآخر نسخة لوحده.", "The app on your home screen opens the live page every time, so any change reaches you the next time you open it online, with no file to download. The bar only appears if the copy you are looking at is old, and tapping Update brings back the newest one."] },
+        { icon: "check", name: ["بعد التحديث", "After updating"], text: ["الشريط بيختفي لوحده أول ما تكون على آخر نسخة، ومش بيرجع تاني. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني. مفيش ملفات APK بتتحمّل خلاص، فمش هتلاقي نسخ مكررة في التحميلات.", "The bar disappears by itself once you are on the newest build and does not come back. If you are not ready, tap ✕ and it stays away until you reopen the app. No APK files are downloaded any more, so no duplicate copies pile up in your Downloads."] }
       ]
     },
     {
