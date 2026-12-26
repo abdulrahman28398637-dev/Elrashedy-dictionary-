@@ -2102,7 +2102,7 @@
   /* v35: the sign-in screen shown once, before the app, at first open */
   html.gate-lock, body.gate-lock{overflow:hidden}
   .gate{
-    position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;
+    position:fixed;inset:0;z-index:800;display:flex;align-items:flex-start;justify-content:center;
     padding:clamp(16px,4.5vw,26px) clamp(14px,4vw,22px);overflow:auto;
     background:
       radial-gradient(900px 460px at 82% -8%, rgba(var(--accent-rgb),.14), transparent 60%),
@@ -2111,7 +2111,7 @@
   }
   .gate[hidden]{display:none !important}
   .gate-card{
-    width:100%;max-width:470px;text-align:center;
+    width:100%;max-width:470px;text-align:center;margin:auto;
     background:linear-gradient(180deg,var(--panel-2),var(--panel));
     border:1px solid var(--line-2);border-radius:22px;padding:clamp(28px,7.6vw,38px) clamp(20px,5.4vw,28px) clamp(24px,6.4vw,32px);
     box-shadow:0 26px 60px -30px #000, inset 0 1px 0 rgba(255,255,255,.05);
@@ -2148,6 +2148,21 @@
     border:0;border-radius:14px;padding:clamp(16px,4.4vw,20px) 16px;font-size:clamp(16px,4.3vw,18px);font-weight:800;font-family:inherit;cursor:pointer;
   }
   .gate-pull[disabled]{opacity:.6;cursor:default}
+  @media (max-height:600px){
+    .gate{padding:10px 12px}
+    .gate-card{padding:20px 18px 18px}
+    .gate-mark{width:clamp(60px,17vw,76px);height:clamp(60px,17vw,76px);margin:0 auto 10px;border-radius:18px}
+    .gate-mark svg{width:clamp(32px,9vw,40px);height:clamp(32px,9vw,40px)}
+    .gate-name{font-size:11.5px;margin:0 0 6px}
+    .gate-title{font-size:clamp(24px,7vw,29px);margin:0 0 10px}
+    .gate-lead{font-size:clamp(14px,3.9vw,16px);line-height:1.7;margin:0 0 16px}
+    .gate-g{padding:15px 14px;font-size:clamp(16px,4.4vw,18px);border-radius:12px}
+    .gate-g svg{width:22px;height:22px}
+    .gate-note{font-size:12px;margin:12px 0 0;line-height:1.7}
+    .gate-status{font-size:12.5px;margin:10px 0 0}
+    .gate-found{margin:0 0 12px;font-size:12px}
+    .gate-pull{padding:14px 14px;font-size:15px}
+  }
   html[data-theme="boy"] .gate-card{border-color:#4a2918;border-radius:6px}
   html[data-theme="boy"] .gate-g{border-radius:4px}
   html[data-theme="boy"] .gate-pull{border-radius:4px}
@@ -4178,8 +4193,12 @@
   function setSection(section) {
     if (section === "dict") { showDict(); return; }
     if (section === "interview") { showInterview(); return; }
-    if (typeof dictEl !== "undefined" && dictEl && dictEl.panel) dictEl.panel.hidden = true;
-    if (typeof ivEl !== "undefined" && ivEl && ivEl.panel) ivEl.panel.hidden = true;
+    /* leaving the dictionary or the interview for a normal section must also drop the
+       full-screen lock they put on the page, or the section opens unscrollable */
+    if (typeof dictEl !== "undefined" && dictEl && dictEl.panel) { dictEl.panel.hidden = true; dictEl.panel.classList.remove("dict-screen"); }
+    if (typeof ivEl !== "undefined" && ivEl && ivEl.panel) { ivEl.panel.hidden = true; ivEl.panel.classList.remove("dict-screen"); }
+    document.documentElement.classList.remove("dict-open");
+    document.body.classList.remove("dict-open");
     if (section === GRAMMAR) { showGrammar(); return; }
     if (section === SYN) { showSynonyms(); return; }
     if (section === MIS) { showMistakes(); return; }
@@ -11703,6 +11722,50 @@
   });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) dailyBackupMaybePrepare(); });
   window.addEventListener("focus", dailyBackupMaybePrepare);
+
+  /* ---------------- one guard for the page lock ----------------
+     Several full-screen screens lock the page by putting a class on html/body
+     (the sign-in gate, the dictionary, the interview, the export/import sheet, the
+     photo viewer, the camera). If any flow closes one of them without dropping its
+     class, the app is left unable to scroll until a reload. This runs after every
+     tap and checks the real state of the screens instead of trusting the classes:
+     a lock whose screen is gone is removed, and if nothing is open at all the page
+     is put back to scrolling. It never touches the free-week lock. */
+  var lockSyncTimer = null;
+  function lockScreenOpen(id) {
+    var el = document.getElementById(id);
+    if (!el) return false;
+    if (el.hidden) return false;
+    if (getComputedStyle(el).display === "none") return false;
+    return true;
+  }
+  function pageLockSync() {
+    var html = document.documentElement, body = document.body;
+    if (!html || !body) return;
+    var opening = lockScreenOpen("opening");
+    var gate = lockScreenOpen("g-gate");
+    var dict = lockScreenOpen("dict-panel") || lockScreenOpen("interview-panel");
+    var io = lockScreenOpen("io-back") || lockScreenOpen("g-viewer") || lockScreenOpen("g-cam-view") || lockScreenOpen("guide-view");
+    var ai = lockScreenOpen("ai-wrap");
+    var any = opening || gate || dict || io || ai || lockScreenOpen("trial-lock");
+    if (!gate) { html.classList.remove("gate-lock"); body.classList.remove("gate-lock"); }
+    if (!dict) { html.classList.remove("dict-open"); body.classList.remove("dict-open"); }
+    if (!io) html.classList.remove("io-lock");
+    if (!ai) { html.classList.remove("ai-lock"); body.classList.remove("ai-lock"); }
+    if (!opening) { html.classList.remove("op-lock"); body.classList.remove("op-lock"); }
+    if (!any) {
+      /* nothing is open: the page must scroll, whatever it says */
+      if (getComputedStyle(html).overflow === "hidden") { html.style.overflow = ""; html.classList.remove("io-lock", "dict-open", "ai-lock", "gate-lock", "op-lock"); }
+      if (getComputedStyle(body).overflow === "hidden") { body.style.overflow = ""; body.classList.remove("io-lock", "dict-open", "ai-lock", "gate-lock", "op-lock"); }
+    }
+  }
+  function pageLockSyncSoon() {
+    if (lockSyncTimer) return;
+    lockSyncTimer = setTimeout(function () { lockSyncTimer = null; pageLockSync(); }, 90);
+  }
+  document.addEventListener("click", pageLockSyncSoon, true);
+  document.addEventListener("keydown", function (ev) { if (ev && ev.key === "Escape") pageLockSyncSoon(); }, true);
+  window.addEventListener("pageshow", pageLockSyncSoon);
 
   /* ---------------- boot ---------------- */
 
