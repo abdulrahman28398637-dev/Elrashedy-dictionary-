@@ -2064,6 +2064,19 @@
   .dict-w{font-family:var(--mono);font-size:16.5px;font-weight:700;color:var(--ink);direction:ltr;unicode-bidi:isolate;word-break:break-word}
   .dict-ar{font-size:15.5px;color:var(--teal);direction:rtl;unicode-bidi:isolate;line-height:1.65;margin-top:3px}
   .dict-en{font-size:13px;color:var(--ink-dim);direction:ltr;unicode-bidi:isolate;line-height:1.5;margin-top:3px}
+  /* ---------------- v36: sign in with Google, the notebook in his own Drive ---------------- */
+  .g-acc{margin-top:12px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--panel);padding:11px 12px}
+  .g-acc .g-acc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .g-acc .g-ic{flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.12);color:var(--teal)}
+  .g-acc .g-ic svg{width:16px;height:16px;display:block}
+  .g-acc .g-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.45;color:var(--ink)}
+  .g-acc .g-t b{display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink-mute);margin-top:2px;word-break:break-all}
+  .g-acc .g-acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .g-acc .g-acts[hidden]{display:none !important}
+  .g-acc .io-note{margin:8px 0 0}
+  html[data-theme="boy"] .g-acc, html[data-theme="girl"] .g-acc{border-color:#4a2918;background:#150b06}
+  html[data-theme="boy"] .g-acc .g-ic, html[data-theme="girl"] .g-acc .g-ic{background:rgba(255,140,40,.16);color:#ffb46a}
+
   /* v33: which side of the dictionary matched */
   .dict-wline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .dict-tag{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;line-height:1.4;
@@ -2614,6 +2627,19 @@
       </button>
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
+    <div class="g-acc" id="g-acc">
+      <div class="g-acc-row">
+        <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
+        <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
+        <button type="button" class="btn small" id="g-signin">ادخل بجوجل</button>
+      </div>
+      <div class="g-acts" id="g-acc-acts" hidden>
+        <button type="button" class="btn small primary" id="g-upload">ارفع نسختي</button>
+        <button type="button" class="btn small" id="g-download">نزّل نسختي</button>
+        <button type="button" class="btn small ghost" id="g-signout">خروج</button>
+      </div>
+      <p class="io-note" id="g-acc-note">كلماتك بتتحفظ في درايف حسابك انت، ومحدش يشوفها غير التطبيق ده.</p>
+    </div>
     <div class="io-bar io-bar-import" role="group" aria-label="استيراد النسخة">
       <button type="button" class="btn io-open" id="io-open-import" data-io="import" title="استيراد ملف النسخة الكاملة على موبايل جديد">
         <span class="io-ic" aria-hidden="true">⭱</span>
@@ -6117,6 +6143,20 @@
       ]
     },
     {
+      id: "dict", icon: "search", tone: "gold", chip: ["القاموس", "Dictionary"],
+      title: ["Fire Dictionary — القاموس", "Fire Dictionary"],
+      lead: ["قاموس كبير جوه التطبيق بيدوّر في الاتجاهين: تكتب إنجليزي يجيلك العربي، وتكتب عربي يجيلك الكلمة الإنجليزي. وأول مرة بس بينزّل بياناته مرة واحدة، وبعدها بيشتغل من غير نت.",
+        "A big dictionary inside the app that works both ways: type English and its Arabic meaning comes back, type Arabic and the English word comes back. It downloads its data once, then works with no internet."],
+      items: [
+        { icon: "search", name: ["تكتب إنجليزي", "Type in English"], text: ["اكتب أول حروف الكلمة الإنجليزي، والنتايج تظهر وانت بتكتب. تحت كل كلمة معناها بالعربي، ولو القاموس عنده تعريف إنجليزي بيبان كمان.", "Type the first letters of an English word and results appear as you type. Each word carries its Arabic meaning, and an English definition when the dictionary has one."] },
+        { icon: "globe", name: ["تكتب عربي", "Type in Arabic"], text: ["اكتب الكلمة بالعربي وهيوريك الكلمة الإنجليزي اللي معناها كده. لو مفيش نتيجة، جرّب كلمة واحدة بس ومن غير «ال».", "Type an Arabic word and it shows the English word with that meaning. If nothing comes back, try one word only and drop the leading al."] },
+        { icon: "check", name: ["علامة AR و EN", "The AR and EN marks"], text: ["جنب كل نتيجة علامة صغيرة: AR معناها إن الكلمة جات من ناحية المعنى العربي، و EN معناها إنها جات من ناحية الكلمة الإنجليزي. وكل نتيجة مكتوب جنبها اسم القاموس اللي جابت الكلمة.", "Every result carries a small mark: AR means it was found through the Arabic meaning, EN means it was found through the English word. The name of the dictionary it came from is written beside it too."] },
+        { icon: "list", name: ["زرار القواميس", "The dictionaries button"], text: ["تحت خانة البحث فيه زرار «القواميس». منه تشوف القاموسين الشغالين وكام كلمة في كل واحد، وتقفل أي واحد وتشغّله وقت ما تحب، واختيارك بيفضل محفوظ.", "Under the search box there is a Dictionaries button. It shows the two dictionaries that are switched on and how many words each holds. You can switch either one off and back on whenever you like, and your choice stays saved."] },
+        { icon: "plus", name: ["تضيف الكلمة لدفترك", "Add a word to your notebook"], text: ["زرار + جنب أي نتيجة بيوديك تختار القسم، والكلمة ومعناها بيبقوا مكتوبين جاهزين. تكتب الجملة وتدوس حفظ.", "The + button beside any result lets you pick a section; the word and its meaning are already filled in. You write the sentence and tap save."] },
+        { icon: "paste", name: ["نسخ الكلمة", "Copy a word"], text: ["زرار النسخ بياخد الكلمة على طول لو عايز تستخدمها في مكان تاني.", "The copy button takes the word straight away, ready to use somewhere else."] }
+      ]
+    },
+    {
       id: "add", icon: "plus", tone: "teal", chip: ["إضافة كلمة", "Add a word"],
       title: ["إزاي تضيف كلمة", "Adding a word"],
       lead: ["خمس خطوات بس، وبتاخد أقل من دقيقة.", "Five steps, less than a minute."],
@@ -6154,7 +6194,7 @@
       items: [
         { icon: "check", name: ["تأكيد", "Confirm"], text: ["لو فاكرها: دوس تأكيد، هتشوف معناها وجملتها، وبعدين التالي.", "If you remember it: tap Confirm, see its meaning and sentence, then Next."] },
         { icon: "target", name: ["✗ مش عارفها", "✗ I don't know it"], text: ["لو مش فاكرها: بتتسجل في سجل الأخطاء وبترجعلك تاني بسرعة.", "If you do not: it goes to the mistake log and comes back to you soon."] },
-        { icon: "list", name: ["الأرقام اللي فوق", "The numbers on top"], text: ["due = مستحقة النهاردة · new = جديدة · learning = بتتعلمها · known = بقت معروفة عندك.", "due = ready today · new = never seen · learning = still settling · known = you own it."] }
+        { icon: "list", name: ["الأرقام اللي فوق", "The numbers on top"], text: ["due = مستحقة النهاردة · new = جديدة · learning = بتتعلمها · known = بقت معروفة عندك.", "due = ready today · new = never seen · learning = still settling · known = you own it."] },
       ]
     },
     {
@@ -6200,7 +6240,9 @@
         { icon: "download", name: ["استيراد النسخة", "Import a backup"], text: ["على موبايل جديد: استيراد النسخة ← اختار الملف ← كل حاجة بترجع زي ما كانت.", "On a new phone: Import → choose the file → everything comes back."] },
         { icon: "whatsapp", name: ["نسخة على واتساب", "Backup to WhatsApp"], text: ["تبعت نسخة على واتساب، وأكد إنها وصلت من الزرار اللي بيظهر جنبها.", "Sends a copy to WhatsApp; confirm it arrived with the button that appears beside it."] },
         { icon: "list", name: ["إعدادات النسخ الاحتياطي", "Backup settings"], text: ["آخر نسخة، والمساحة المستخدمة، وميعاد النسخة اليومية اللي بيذكرك بيها.", "The last backup, the space used, and the daily reminder time."] },
-        { icon: "lock", name: ["خد بالك", "Be careful"], text: ["لو مسحت التطبيق أو مسحت بيانات المتصفح، البيانات ممكن تضيع. اعمل نسخة كاملة كل فترة.", "If you delete the app or clear the browser data, the words can be lost. Make a full backup now and then."] }
+        { icon: "globe", name: ["الدخول بجوجل", "Signing in with Google"], text: ["دوس «ادخل بجوجل» واختار حسابك. بعدها كلماتك بتتحفظ في درايف حسابك انت، في فولدر مخفي مخصص للتطبيق، ومحدش يشوفه غير التطبيق ده.", "Tap Sign in with Google and pick your account. Your words are then saved in your own Google Drive, in a hidden folder made for this app, and nobody else can see it."] },
+        { icon: "download", name: ["ارفع نسختي · نزّل نسختي", "Upload my notebook · Download my notebook"], text: ["«ارفع نسختي» بتحفظ كل حاجة في حسابك، و«نزّل نسختي» بترجّعها على أي تليفون تدخل منه بنفس الحساب. النسخة اللي بترجع بتتدمج مع اللي عندك، مش بتمسحه.", "Upload my notebook saves everything to your account, and Download my notebook brings it back on any phone you sign in from. What comes back is merged with what you already have, not written over it."] },
+        { icon: "lock", name: ["خد بالك", "Be careful"], text: ["لو مسحت التطبيق أو مسحت بيانات المتصفح، البيانات ممكن تضيع. اعمل نسخة كاملة كل فترة، أو سجّل دخول بجوجل وارفع نسختك.", "If you delete the app or clear the browser data, the words can be lost. Make a full backup now and then, or sign in with Google and upload your notebook."] }
       ]
     },
     {
@@ -11618,6 +11660,257 @@
     },
     langFor: function (id) { return Store.all().then(function (all) { var r = all.filter(function (x) { return x.id === id; })[0]; return r ? { word: r.word, section: r.section, lang: r.lang || null, tag: LANG_TAGS[recordLang(r)] } : null; }); }
   };
+
+  /* ---------------- v36: sign in with Google, the notebook in his own Drive ---------------- */
+  var G_CLIENT_ID = "131077794668-v48p837u4plojb77g0pdtsegf0qthqa5.apps.googleusercontent.com";
+  var G_SCOPE = "openid email profile https://www.googleapis.com/auth/drive.appdata";
+  var G_FILE = "elrashedy-notebook.json";
+  var G_KEY = "vocab-google-v1";
+
+  var gEl = {
+    box: document.getElementById("g-acc"),
+    state: document.getElementById("g-acc-state"),
+    sub: document.getElementById("g-acc-sub"),
+    note: document.getElementById("g-acc-note"),
+    signin: document.getElementById("g-signin"),
+    acts: document.getElementById("g-acc-acts"),
+    upload: document.getElementById("g-upload"),
+    download: document.getElementById("g-download"),
+    out: document.getElementById("g-signout")
+  };
+
+  var gAcc = { token: "", exp: 0, email: "", last: "", busy: false };
+
+  (function gRead() {
+    try {
+      var v = JSON.parse(localStorage.getItem(G_KEY) || "{}");
+      gAcc.email = v.email || "";
+      gAcc.token = v.token || "";
+      gAcc.exp = v.exp || 0;
+      gAcc.last = v.last || "";
+    } catch (e) {}
+  })();
+
+  function gWrite() {
+    try {
+      localStorage.setItem(G_KEY, JSON.stringify({ email: gAcc.email, token: gAcc.token, exp: gAcc.exp, last: gAcc.last }));
+    } catch (e) {}
+  }
+
+  function gSay(msg, isErr) {
+    if (!gEl.note) return;
+    gEl.note.className = "io-note" + (isErr ? " err" : "");
+    gEl.note.textContent = msg || "";
+  }
+
+  function gPaint() {
+    var on = !!gAcc.email;
+    if (gEl.state) gEl.state.textContent = on ? T("Signed in", "داخل بحسابك") : T("Not signed in with Google", "مش داخل بحساب جوجل");
+    if (gEl.sub) gEl.sub.textContent = on ? gAcc.email : "";
+    if (gEl.signin) gEl.signin.hidden = on;
+    if (gEl.acts) gEl.acts.hidden = !on;
+    if (gEl.out) gEl.out.textContent = T("Sign out", "خروج");
+    if (gEl.upload) gEl.upload.textContent = T("Upload my notebook", "ارفع نسختي");
+    if (gEl.download) gEl.download.textContent = T("Download my notebook", "نزّل نسختي");
+    if (gEl.signin) gEl.signin.textContent = T("Sign in with Google", "ادخل بجوجل");
+  }
+
+  function gLoadScript() {
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+    if (gLoadScript.p) return gLoadScript.p;
+    gLoadScript.p = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { gLoadScript.p = null; reject(new Error("no-net")); };
+      document.head.appendChild(s);
+    });
+    return gLoadScript.p;
+  }
+
+  /* a fresh token; must be started from a tap */
+  function gToken() {
+    if (gAcc.token && gAcc.exp > Date.now() + 30000) return Promise.resolve(gAcc.token);
+    return gLoadScript().then(function () {
+      return new Promise(function (resolve, reject) {
+        var settled = false;
+        var client = window.google.accounts.oauth2.initTokenClient({
+          client_id: G_CLIENT_ID,
+          scope: G_SCOPE,
+          ux_mode: "popup",
+          callback: function (resp) {
+            settled = true;
+            if (resp && resp.access_token) {
+              gAcc.token = resp.access_token;
+              gAcc.exp = Date.now() + ((parseInt(resp.expires_in, 10) || 3600) - 90) * 1000;
+              gWrite();
+              gWho();
+              resolve(gAcc.token);
+            } else {
+              reject(new Error(resp && resp.error ? resp.error : "no-token"));
+            }
+          },
+          error_callback: function (err) {
+            settled = true;
+            reject(new Error((err && err.type) || "popup"));
+          }
+        });
+        try {
+          client.requestAccessToken(gAcc.email ? { prompt: "" } : {});
+        } catch (e) { reject(e); }
+        setTimeout(function () { if (!settled) reject(new Error("timeout")); }, 120000);
+      });
+    });
+  }
+
+  function gWho() {
+    if (!gAcc.token) return Promise.resolve("");
+    return fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + gAcc.token } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (j && j.email) { gAcc.email = j.email; gWrite(); gPaint(); }
+        return gAcc.email;
+      }).catch(function () { return gAcc.email; });
+  }
+
+  function gApi(url, opts) {
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    opts.headers.Authorization = "Bearer " + gAcc.token;
+    return fetch(url, opts).then(function (r) {
+      if (r.status === 401) { gAcc.token = ""; gAcc.exp = 0; gWrite(); throw new Error("expired"); }
+      return r;
+    });
+  }
+
+  function gFind() {
+    var q = encodeURIComponent("name='" + G_FILE + "' and trashed=false");
+    return gApi("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,modifiedTime,size)&q=" + q)
+      .then(function (r) { return r.ok ? r.json() : { files: [] }; })
+      .then(function (j) { return (j.files && j.files[0]) || null; });
+  }
+
+  function gErr(e) {
+    var code = e && e.message ? e.message : "";
+    var msg;
+    if (code === "no-net") msg = T("No internet, so Google cannot be reached. The app still works offline; try again when you are online.", "مفيش نت، فمش قادر أوصل لجوجل. التطبيق شغال عادي أوفلاين، جرّب تاني لما النت يرجع.");
+    else if (code === "popup" || code === "popup_failed_to_open" || code === "popup_closed") msg = T("Chrome blocked the Google window. Open the app in Chrome itself once and try again.", "كروم منع نافذة جوجل. افتح التطبيق من كروم نفسه مرة وجرّب تاني.");
+    else if (code === "expired") msg = T("The sign-in expired. Tap again.", "الجلسة خلصت. دوس تاني.");
+    else if (code === "nofile") msg = T("There is no copy in your Drive yet. Tap Upload my notebook first.", "مفيش نسخة في درايفك لسه. دوس «ارفع نسختي» الأول.");
+    else if (code === "empty") msg = T("There is nothing saved yet, so there is nothing to upload.", "مفيش حاجة محفوظة لسه عشان تترفع.");
+    else if (code === "timeout") msg = T("Google did not answer. Try again.", "جوجل ماردّش. جرّب تاني.");
+    else msg = T("Something went wrong: ", "حصلت مشكلة: ") + (code || "error");
+    gSay(msg, true);
+  }
+
+  function gBusy(on) {
+    gAcc.busy = !!on;
+    [gEl.signin, gEl.upload, gEl.download, gEl.out].forEach(function (b) { if (b) b.disabled = !!on; });
+  }
+
+  function gUploadRun() {
+    if (gAcc.busy) return;
+    gBusy(true);
+    gSay(T("Building the notebook…", "بنجهّز دفترك…"));
+    gToken().then(function () {
+      return Store.all().then(function (all) {
+        if (!all.length) throw new Error("empty");
+        return ioPhotoBundle(all).then(function (photos) {
+          var payload = ioBuildPayload(all);
+          if (photos.length) {
+            payload.photos = photos;
+            payload.photoCount = photos.length;
+          }
+          var json = JSON.stringify(payload);
+          return gFind().then(function (f) {
+            var ensure = f && f.id ? Promise.resolve(f.id) : gApi("https://www.googleapis.com/drive/v3/files", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: G_FILE, parents: ["appDataFolder"] })
+            }).then(function (r) {
+              if (!r.ok) throw new Error("create-" + r.status);
+              return r.json();
+            }).then(function (j) {
+              if (!j || !j.id) throw new Error("create");
+              return j.id;
+            });
+            return ensure.then(function (fid) {
+              return gApi("https://www.googleapis.com/upload/drive/v3/files/" + fid + "?uploadType=media", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: json
+              }).then(function (r) {
+                if (!r.ok) throw new Error("upload-" + r.status);
+                return { words: payload.wordCount || 0, chars: json.length, photos: photos.length };
+              });
+            });
+          });
+        });
+      });
+    }).then(function (res) {
+      gAcc.last = new Date().toLocaleString(uiLocale());
+      gWrite();
+      gSay(T("Uploaded " + ioNum(res.words) + " words" + (res.photos ? " and " + res.photos + " photos" : "") + " (" + ioSize(res.chars) + "). Last sync: " + gAcc.last,
+             "اترفعت " + ioNum(res.words) + " كلمة" + (res.photos ? " و" + res.photos + " صورة" : "") + " (" + ioSize(res.chars) + "). آخر مزامنة: " + gAcc.last));
+      toast(T("Saved in your Google Drive", "اتحفظت في درايف حسابك"));
+    }).catch(gErr).then(function () { gBusy(false); });
+  }
+
+  function gDownloadRun() {
+    if (gAcc.busy) return;
+    gBusy(true);
+    gSay(T("Looking for your copy in Drive…", "بدوّر على نسختك في درايف…"));
+    gToken().then(function () {
+      return gFind().then(function (f) {
+        if (!f) throw new Error("nofile");
+        return gApi("https://www.googleapis.com/drive/v3/files/" + f.id + "?alt=media")
+          .then(function (r) {
+            if (!r.ok) throw new Error("download-" + r.status);
+            return r.text();
+          })
+          .then(function (txt) { return ioFromJson(JSON.parse(txt)); })
+          .then(function (parsed) { return ioApply(parsed, "merge"); })
+          .then(function () {
+            gAcc.last = new Date().toLocaleString(uiLocale());
+            gWrite();
+            gSay(T("Your notebook is back on this phone. Last sync: " + gAcc.last, "دفترك رجع على التليفون ده. آخر مزامنة: " + gAcc.last));
+            toast(T("Notebook restored", "دفترك رجع"));
+            return Store.all().then(function (all) { renderCounts(all); });
+          });
+      });
+    }).catch(gErr).then(function () { gBusy(false); });
+  }
+
+  function gSignOut() {
+    if (gAcc.token && window.google && window.google.accounts && window.google.accounts.oauth2) {
+      try { window.google.accounts.oauth2.revoke(gAcc.token, function () {}); } catch (e) {}
+    }
+    gAcc.token = ""; gAcc.exp = 0; gAcc.email = ""; gAcc.last = "";
+    gWrite();
+    gPaint();
+    gSay(T("Signed out. Your copy stays in your Drive.", "خرجت. نسختك فضلت في درايفك."));
+  }
+
+  if (gEl.signin) gEl.signin.addEventListener("click", function () {
+    gBusy(true);
+    gSay(T("Opening Google…", "بفتح جوجل…"));
+    gToken().then(function () { return gWho(); }).then(function (email) {
+      gPaint();
+      gSay(email
+        ? T("You are in. Tap Upload my notebook to save it to your Drive.", "دخلت. دوس «ارفع نسختي» عشان تتحفظ في درايفك.")
+        : T("You are in.", "دخلت."));
+    }).catch(gErr).then(function () { gBusy(false); });
+  });
+  if (gEl.upload) gEl.upload.addEventListener("click", gUploadRun);
+  if (gEl.download) gEl.download.addEventListener("click", gDownloadRun);
+  if (gEl.out) gEl.out.addEventListener("click", gSignOut);
+  gPaint();
+  if (gAcc.email) {
+    gSay(gAcc.last
+      ? T("Last sync: " + gAcc.last, "آخر مزامنة: " + gAcc.last)
+      : T("Your words are saved in your own Google Drive.", "كلماتك بتتحفظ في درايف حسابك انت."));
+  }
 
   /* ---------------- v22: English–Arabic dictionary (قاموس) ---------------- */
 
