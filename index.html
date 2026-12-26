@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-27 00:30" />
+<meta name="app-build" content="2026-12-27 00:44" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2672,7 +2672,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-27 00:30";
+    var BUILD = "2026-12-27 00:44";
     var KEY = "vocab-build-reload-v1";
     if (window.__buildStamp) return;
     window.__buildStamp = BUILD;
@@ -2843,7 +2843,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 00:30</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 00:44</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -5275,7 +5275,7 @@
       ioRunExport();
     } else {
       ioReadInput();
-      setTimeout(function () { try { ioEl.input.focus(); } catch (e) {} }, 60);
+      /* no auto-focus: he taps the box when he wants to paste */
     }
   }
 
@@ -13107,7 +13107,7 @@
     document.documentElement.classList.add("dict-open");
     document.body.classList.add("dict-open");
     try { dictEl.panel.scrollTop = 0; } catch (e) {}
-    if (dictEl.q) { try { dictEl.q.focus({ preventScroll: true }); } catch (e) {} }
+    /* no auto-focus: the keyboard opens only when he taps the search field himself */
     stopSpeaking();
     dictRender();
     return dictLoad().then(function () { dictRender(); }).catch(function () { dictRender(); });
@@ -14624,7 +14624,7 @@
     if (sub) sub.hidden = true;
     chat.hidden = false;
     greeting();
-    try { input.focus({ preventScroll: true }); } catch (e) {}
+    /* no auto-focus: the keyboard opens when he taps the box */
   }
 
   /* ---- free week: countdown line + the full-screen lock ---- */
@@ -14781,7 +14781,7 @@
       return;
     }
     showChat();
-    try { input.focus({ preventScroll: true }); } catch (e) {}
+    /* no auto-focus on open */
   }
 
   function close() {
