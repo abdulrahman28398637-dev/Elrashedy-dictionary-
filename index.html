@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="app-build" content="2026-12-26 23:55" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2092,7 +2093,8 @@
   .g-acc .g-acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
   .g-acc .g-acts[hidden]{display:none !important}
   .g-acc .io-note{margin:8px 0 0}
-  .g-acc .g-head{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid var(--line-2)}
+  .g-acc .g-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid var(--line-2)}
+  .g-acc .g-build{font-family:var(--mono);font-size:10.5px;line-height:1.4;color:var(--ink-mute);direction:ltr;white-space:nowrap}
   .g-acc .g-head-t{font-size:13px;font-weight:800;color:var(--ink-dim);letter-spacing:.01em}
   .g-acc .g-out{display:flex;justify-content:flex-start;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
   .g-acc .g-out[hidden]{display:none !important}
@@ -2654,6 +2656,69 @@
   })();
 </script>
 
+<script>
+  /* ---- build stamp and self update ----
+     The page carries its own build stamp (the meta tag above). On load it asks the
+     server for the current file with cache disabled, reads that stamp, and if the
+     deployed build is newer it reloads itself once with a cache-busting query. One
+     reload per session, and never while a screen with typing is open, so it cannot
+     loop or interrupt writing. It does not touch the backup/download code. */
+  (function () {
+    var BUILD = "2026-12-26 23:55";
+    var KEY = "vocab-build-reload-v1";
+    if (window.__buildStamp) return;
+    window.__buildStamp = BUILD;
+    function stampIn(text) {
+      var m = /<meta\s+name=["']app-build["']\s+content=["']([^"']+)["']/i.exec(String(text || ""));
+      return m ? m[1] : "";
+    }
+    function typing() {
+      try {
+        var a = document.activeElement;
+        if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && String(a.value || "").trim()) return true;
+        var g = document.getElementById("g-gate"); if (g && !g.hidden) return true;
+        var t = document.getElementById("trial-lock"); if (t && !t.hidden) return true;
+        var o = document.getElementById("opening"); if (o && !o.hidden && !o.classList.contains("op-hide")) return true;
+      } catch (e) {}
+      return false;
+    }
+    function reloadTo(stamp) {
+      try { if (sessionStorage.getItem(KEY) === "1") return; sessionStorage.setItem(KEY, "1"); } catch (e) { return; }
+      var u = String(location.href).replace(/([?&])v=[^&]*/g, "$1").replace(/[?&]$/, "");
+      u += (u.indexOf("?") < 0 ? "?" : "&") + "v=" + encodeURIComponent(stamp || String(Date.now()));
+      try { location.replace(u); } catch (e) { try { location.reload(); } catch (e2) {} }
+    }
+    if (!window.fetch) return;
+    if (location.protocol !== "http:" && location.protocol !== "https:") return;
+    var tries = 0;
+    function check() {
+      tries++;
+      var url = String(location.href).split("#")[0];
+      fetch(url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
+        if (!res.ok) return "";
+        if (!res.body || !res.body.getReader) return res.text();
+        var reader = res.body.getReader(), dec = new TextDecoder(), parts = [], size = 0;
+        function step() {
+          return reader.read().then(function (r) {
+            if (r.done) { try { reader.cancel(); } catch (e) {} return parts.join(""); }
+            parts.push(dec.decode(r.value, { stream: true })); size += r.value.length;
+            if (size > 60000) { try { reader.cancel(); } catch (e) {} return parts.join(""); }
+            return step();
+          });
+        }
+        return step();
+      }).then(function (text) {
+        var site = stampIn(text);
+        if (!site || site === BUILD) return;
+        /* never yank the screen while he is reading the opening or typing */
+        if (typing()) { if (tries < 6) window.setTimeout(check, 3000); return; }
+        reloadTo(site);
+      }).catch(function () { if (tries < 3) window.setTimeout(check, 4000); });
+    }
+    window.setTimeout(check, 1600);
+  })();
+</script>
+
 <div id="g-gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
   <div class="gate-card">
     <div class="gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.4c2.6-1 5.3-.8 8 1 2.7-1.8 5.4-2 8-1v12.8c-2.6-1-5.3-.8-8 1-2.7-1.8-5.4-2-8-1z"/><path d="M12 6.4v12.8"/></svg></div>
@@ -2744,7 +2809,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-26 23:55</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -11885,6 +11950,7 @@
     download: document.getElementById("g-download"),
     out: document.getElementById("g-signout"),
     title: document.getElementById("g-acc-title"),
+    build: document.getElementById("g-acc-build"),
     outRow: document.getElementById("g-acc-out")
   };
 
@@ -11920,6 +11986,7 @@
     if (gAccEl.acts) gAccEl.acts.hidden = !on;
     if (gAccEl.outRow) gAccEl.outRow.hidden = !on;
     if (gAccEl.title) gAccEl.title.textContent = T("Profile", "الملف الشخصي");
+    if (gAccEl.build) gAccEl.build.textContent = "build " + (window.__buildStamp || "");
     if (gAccEl.note) gAccEl.note.textContent = T("Your words are saved in your own Google Drive, and nobody sees them but this app.", "كلماتك بتتحفظ في درايف حسابك انت، ومحدش يشوفها غير التطبيق ده.");
     if (gAccEl.out) gAccEl.out.textContent = T("Sign out", "خروج");
     if (gAccEl.upload) gAccEl.upload.textContent = T("Upload my notebook", "ارفع نسختي");
