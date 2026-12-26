@@ -2092,6 +2092,10 @@
   .g-acc .g-acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
   .g-acc .g-acts[hidden]{display:none !important}
   .g-acc .io-note{margin:8px 0 0}
+  .g-acc .g-head{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid var(--line-2)}
+  .g-acc .g-head-t{font-size:13px;font-weight:800;color:var(--ink-dim);letter-spacing:.01em}
+  .g-acc .g-out{display:flex;justify-content:flex-start;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line-2)}
+  .g-acc .g-out[hidden]{display:none !important}
   html[data-theme="boy"] .g-acc, html[data-theme="girl"] .g-acc{border-color:#4a2918;background:#150b06}
   html[data-theme="boy"] .g-acc .g-ic, html[data-theme="girl"] .g-acc .g-ic{background:rgba(255,140,40,.16);color:#ffb46a}
 
@@ -2099,7 +2103,7 @@
   html.gate-lock, body.gate-lock{overflow:hidden}
   .gate{
     position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;
-    padding:22px 16px;overflow:auto;
+    padding:clamp(16px,4.5vw,26px) clamp(14px,4vw,22px);overflow:auto;
     background:
       radial-gradient(900px 460px at 82% -8%, rgba(var(--accent-rgb),.14), transparent 60%),
       radial-gradient(700px 380px at 4% 4%, rgba(255,194,71,.09), transparent 55%),
@@ -2109,39 +2113,39 @@
   .gate-card{
     width:100%;max-width:470px;text-align:center;
     background:linear-gradient(180deg,var(--panel-2),var(--panel));
-    border:1px solid var(--line-2);border-radius:20px;padding:26px 20px 20px;
+    border:1px solid var(--line-2);border-radius:22px;padding:clamp(28px,7.6vw,38px) clamp(20px,5.4vw,28px) clamp(24px,6.4vw,32px);
     box-shadow:0 26px 60px -30px #000, inset 0 1px 0 rgba(255,255,255,.05);
   }
-  .gate-mark{width:70px;height:70px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;
+  .gate-mark{width:clamp(84px,23vw,108px);height:clamp(84px,23vw,108px);margin:0 auto clamp(16px,4.4vw,22px);border-radius:clamp(22px,6vw,28px);display:grid;place-items:center;
     background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);color:var(--teal)}
-  .gate-mark svg{width:36px;height:36px;display:block}
-  .gate-name{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--ink-mute);margin:0 0 6px}
-  .gate-title{font-size:25px;line-height:1.3;margin:0 0 12px;color:var(--ink)}
-  .gate-lead{font-size:15px;line-height:1.85;color:var(--ink-dim);margin:0 0 22px}
+  .gate-mark svg{width:clamp(42px,11.6vw,54px);height:clamp(42px,11.6vw,54px);display:block}
+  .gate-name{font-family:var(--mono);font-size:clamp(11.5px,3.1vw,13px);letter-spacing:.18em;color:var(--ink-mute);margin:0 0 8px}
+  .gate-title{font-size:clamp(30px,8.2vw,38px);line-height:1.25;margin:0 0 clamp(12px,3.4vw,16px);color:var(--ink)}
+  .gate-lead{font-size:clamp(16px,4.4vw,19px);line-height:1.85;color:var(--ink-dim);margin:0 0 clamp(22px,5.6vw,30px)}
   .gate-g{
-    width:100%;display:flex;align-items:center;justify-content:center;gap:11px;
-    background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:12px;
-    padding:18px 18px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;
+    width:100%;display:flex;align-items:center;justify-content:center;gap:12px;
+    background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:14px;
+    padding:clamp(20px,5.4vw,26px) clamp(16px,4.4vw,22px);font-size:clamp(18px,4.9vw,21px);font-weight:800;font-family:inherit;cursor:pointer;
     box-shadow:0 10px 26px -16px rgba(0,0,0,.9);
     transition:transform .15s ease,box-shadow .15s ease;
   }
   .gate-g:hover:not([disabled]){transform:translateY(-1px);box-shadow:0 12px 26px -14px rgba(0,0,0,.9)}
   .gate-g[disabled]{opacity:.6;cursor:default}
-  .gate-g svg{width:24px;height:24px;flex:0 0 auto;display:block}
+  .gate-g svg{width:clamp(26px,7vw,30px);height:clamp(26px,7vw,30px);flex:0 0 auto;display:block}
   .gate-skip{
     margin:12px auto 0;display:inline-block;background:none;border:0;cursor:pointer;
     font-family:inherit;font-size:13px;color:var(--ink-mute);
     text-decoration:underline;text-underline-offset:3px;padding:8px 10px;
   }
   .gate-skip:hover{color:var(--ink-dim)}
-  .gate-note{margin:16px 0 0;font-size:12px;line-height:1.8;color:var(--ink-mute)}
-  .gate-status{margin:12px 0 0;font-size:13px;line-height:1.65;color:var(--teal);min-height:1.1em}
+  .gate-note{margin:clamp(16px,4.2vw,22px) 0 0;font-size:clamp(12.5px,3.4vw,14px);line-height:1.85;color:var(--ink-mute)}
+  .gate-status{margin:14px 0 0;font-size:clamp(13px,3.6vw,15px);line-height:1.65;color:var(--teal);min-height:1.1em}
   .gate-status.err{color:#ff9a9a}
-  .gate-found{margin:0 0 16px;font-size:12px;line-height:1.7;color:var(--ink-mute);font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+  .gate-found{margin:0 0 18px;font-size:clamp(12.5px,3.4vw,14px);line-height:1.7;color:var(--ink-mute);font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
   .gate-pull{
     width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
     background:linear-gradient(180deg,var(--teal),var(--teal-deep));color:#04211f;
-    border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;
+    border:0;border-radius:14px;padding:clamp(16px,4.4vw,20px) 16px;font-size:clamp(16px,4.3vw,18px);font-weight:800;font-family:inherit;cursor:pointer;
   }
   .gate-pull[disabled]{opacity:.6;cursor:default}
   html[data-theme="boy"] .gate-card{border-color:#4a2918;border-radius:6px}
@@ -2725,6 +2729,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -2733,9 +2738,11 @@
       <div class="g-acts" id="g-acc-acts" hidden>
         <button type="button" class="btn small primary" id="g-upload">ارفع نسختي</button>
         <button type="button" class="btn small" id="g-download">نزّل نسختي</button>
-        <button type="button" class="btn small ghost" id="g-signout">خروج</button>
       </div>
       <p class="io-note" id="g-acc-note">كلماتك بتتحفظ في درايف حسابك انت، ومحدش يشوفها غير التطبيق ده.</p>
+      <div class="g-out" id="g-acc-out" hidden>
+        <button type="button" class="btn small ghost" id="g-signout">خروج</button>
+      </div>
     </div>
     <div class="io-bar io-bar-import" role="group" aria-label="استيراد النسخة">
       <button type="button" class="btn io-open" id="io-open-import" data-io="import" title="استيراد ملف النسخة الكاملة على موبايل جديد">
@@ -6372,7 +6379,7 @@
         { icon: "download", name: ["استيراد النسخة", "Import a backup"], text: ["على موبايل جديد: استيراد النسخة ← اختار الملف ← كل حاجة بترجع زي ما كانت.", "On a new phone: Import → choose the file → everything comes back."] },
         { icon: "whatsapp", name: ["نسخة على واتساب", "Backup to WhatsApp"], text: ["تبعت نسخة على واتساب، وأكد إنها وصلت من الزرار اللي بيظهر جنبها.", "Sends a copy to WhatsApp; confirm it arrived with the button that appears beside it."] },
         { icon: "list", name: ["إعدادات النسخ الاحتياطي", "Backup settings"], text: ["آخر نسخة، والمساحة المستخدمة، وميعاد النسخة اليومية اللي بيذكرك بيها.", "The last backup, the space used, and the daily reminder time."] },
-        { icon: "globe", name: ["الدخول بجوجل", "Signing in with Google"], text: ["أول مرة تفتح التطبيق، بتقابلك شاشة فيها زرار «ادخل بجوجل» وبتدخل بحسابك عشان تبدأ. بعد كده الشاشة دي مش بترجع تاني، والتطبيق بيفتح عادي أوفلاين من غير نت. كلماتك بتتحفظ في درايف حسابك انت في فولدر مخفي مخصص للتطبيق، ومحدش يشوفه غير التطبيق ده. ولو الجهاز لسه فاضي، بيسألك تنزّل نسختك من درايف ولا لأ. ولو الجلسة خلصت، التطبيق بيفضل شغال عادي، وجوجل بتتسأل تاني بس لما تدوس ارفع أو نزّل.", "The first time you open the app a screen asks you to sign in with Google before you start. After that it never comes back, and the app opens normally offline. Your words are saved in your own Google Drive in a hidden folder made for this app, and nobody else can see it. If this device is still empty it offers to bring your copy down from Drive. When the session expires the app keeps working, and Google is asked again only when you tap upload or download."] },
+        { icon: "globe", name: ["الملف الشخصي والدخول بجوجل", "Profile and signing in with Google"], text: ["قسم «الملف الشخصي» جوه إعدادات النسخة الاحتياطية: بيعرض حساب جوجل اللي انت داخل بيه، وفيه «ارفع نسختي» و«نزّل نسختي»، وزرار «خروج» في آخر القسم تحت خالص بعد كل حاجة. أول مرة تفتح التطبيق بتقابلك شاشة «ادخل بجوجل» وبتدخل بحسابك عشان تبدأ، وبعد كده الشاشة دي مش بترجع تاني والتطبيق بيفتح عادي أوفلاين. كلماتك بتتحفظ في درايف حسابك انت في فولدر مخفي مخصص للتطبيق، ومحدش يشوفه غير التطبيق ده. ولو الجهاز لسه فاضي، بيسألك تنزّل نسختك من درايف ولا لأ. ولو الجلسة خلصت، التطبيق بيفضل شغال عادي، وجوجل بتتسأل تاني بس لما تدوس ارفع أو نزّل.", "The «Profile» block sits inside the backup settings: it shows the Google account you are signed in with, holds «Upload my notebook» and «Download my notebook», and the «Sign out» button is the last thing at the bottom of that block. The first time you open the app a screen asks you to sign in with Google before you start; after that it never comes back and the app opens normally offline. Your words are saved in your own Google Drive in a hidden folder made for this app, and nobody else can see it. If this device is still empty it offers to bring your copy down from Drive. When the session expires the app keeps working, and Google is asked again only when you tap upload or download."] },
         { icon: "download", name: ["ارفع نسختي · نزّل نسختي", "Upload my notebook · Download my notebook"], text: ["«ارفع نسختي» بتحفظ كل حاجة في حسابك، و«نزّل نسختي» بترجّعها على أي تليفون تدخل منه بنفس الحساب. النسخة اللي بترجع بتتدمج مع اللي عندك، مش بتمسحه.", "Upload my notebook saves everything to your account, and Download my notebook brings it back on any phone you sign in from. What comes back is merged with what you already have, not written over it."] },
         { icon: "lock", name: ["خد بالك", "Be careful"], text: ["لو مسحت التطبيق أو مسحت بيانات المتصفح، البيانات ممكن تضيع. اعمل نسخة كاملة كل فترة، أو سجّل دخول بجوجل وارفع نسختك.", "If you delete the app or clear the browser data, the words can be lost. Make a full backup now and then, or sign in with Google and upload your notebook."] }
       ]
@@ -11222,6 +11229,8 @@
     var t4 = document.getElementById("syn-title"); if (t4) t4.textContent = T("Synonyms", "\u0627\u0644\u0645\u062a\u0631\u0627\u062f\u0641\u0627\u062a");
     var t5 = document.getElementById("mis-title"); if (t5) t5.textContent = T("Mistake log", "\u0633\u062c\u0644 \u0627\u0644\u0623\u062e\u0637\u0627\u0621");
     var t6 = document.getElementById("col-title"); if (t6) t6.textContent = T("Collocations", "\u0627\u0644\u0645\u062a\u0644\u0627\u0632\u0645\u0627\u062a");
+    var t7 = document.getElementById("g-acc-title"); if (t7) t7.textContent = T("Profile", "الملف الشخصي");
+    if (typeof gAccEl !== "undefined" && gAccEl) gPaint();
     if (typeof dictEl !== "undefined" && dictEl && dictEl.panel && !dictEl.panel.hidden) {
       dictMeta();
       dictRender();
@@ -11802,7 +11811,7 @@
   var G_FILE = "elrashedy-notebook.json";
   var G_KEY = "vocab-google-v1";
 
-  var gEl = {
+  var gAccEl = {
     box: document.getElementById("g-acc"),
     state: document.getElementById("g-acc-state"),
     sub: document.getElementById("g-acc-sub"),
@@ -11811,7 +11820,9 @@
     acts: document.getElementById("g-acc-acts"),
     upload: document.getElementById("g-upload"),
     download: document.getElementById("g-download"),
-    out: document.getElementById("g-signout")
+    out: document.getElementById("g-signout"),
+    title: document.getElementById("g-acc-title"),
+    outRow: document.getElementById("g-acc-out")
   };
 
   var gAcc = { token: "", exp: 0, email: "", last: "", busy: false };
@@ -11833,21 +11844,24 @@
   }
 
   function gSay(msg, isErr) {
-    if (!gEl.note) return;
-    gEl.note.className = "io-note" + (isErr ? " err" : "");
-    gEl.note.textContent = msg || "";
+    if (!gAccEl.note) return;
+    gAccEl.note.className = "io-note" + (isErr ? " err" : "");
+    gAccEl.note.textContent = msg || "";
   }
 
   function gPaint() {
     var on = !!gAcc.email;
-    if (gEl.state) gEl.state.textContent = on ? T("Signed in", "داخل بحسابك") : T("Not signed in with Google", "مش داخل بحساب جوجل");
-    if (gEl.sub) gEl.sub.textContent = on ? gAcc.email : "";
-    if (gEl.signin) gEl.signin.hidden = on;
-    if (gEl.acts) gEl.acts.hidden = !on;
-    if (gEl.out) gEl.out.textContent = T("Sign out", "خروج");
-    if (gEl.upload) gEl.upload.textContent = T("Upload my notebook", "ارفع نسختي");
-    if (gEl.download) gEl.download.textContent = T("Download my notebook", "نزّل نسختي");
-    if (gEl.signin) gEl.signin.textContent = T("Sign in with Google", "ادخل بجوجل");
+    if (gAccEl.state) gAccEl.state.textContent = on ? T("Signed in", "داخل بحسابك") : T("Not signed in with Google", "مش داخل بحساب جوجل");
+    if (gAccEl.sub) gAccEl.sub.textContent = on ? gAcc.email : "";
+    if (gAccEl.signin) gAccEl.signin.hidden = on;
+    if (gAccEl.acts) gAccEl.acts.hidden = !on;
+    if (gAccEl.outRow) gAccEl.outRow.hidden = !on;
+    if (gAccEl.title) gAccEl.title.textContent = T("Profile", "الملف الشخصي");
+    if (gAccEl.note) gAccEl.note.textContent = T("Your words are saved in your own Google Drive, and nobody sees them but this app.", "كلماتك بتتحفظ في درايف حسابك انت، ومحدش يشوفها غير التطبيق ده.");
+    if (gAccEl.out) gAccEl.out.textContent = T("Sign out", "خروج");
+    if (gAccEl.upload) gAccEl.upload.textContent = T("Upload my notebook", "ارفع نسختي");
+    if (gAccEl.download) gAccEl.download.textContent = T("Download my notebook", "نزّل نسختي");
+    if (gAccEl.signin) gAccEl.signin.textContent = T("Sign in with Google", "ادخل بجوجل");
   }
 
   function gLoadScript() {
@@ -11942,7 +11956,7 @@
 
   function gBusy(on) {
     gAcc.busy = !!on;
-    [gEl.signin, gEl.upload, gEl.download, gEl.out].forEach(function (b) { if (b) b.disabled = !!on; });
+    [gAccEl.signin, gAccEl.upload, gAccEl.download, gAccEl.out].forEach(function (b) { if (b) b.disabled = !!on; });
   }
 
   function gUploadRun() {
@@ -12033,7 +12047,7 @@
     gSay(T("Signed out. Your copy stays in your Drive.", "خرجت. نسختك فضلت في درايفك."));
   }
 
-  if (gEl.signin) gEl.signin.addEventListener("click", function () {
+  if (gAccEl.signin) gAccEl.signin.addEventListener("click", function () {
     gBusy(true);
     gSay(T("Opening Google…", "بفتح جوجل…"));
     gToken().then(function () { return gWho(); }).then(function (email) {
@@ -12043,9 +12057,9 @@
         : T("You are in.", "دخلت."));
     }).catch(gErr).then(function () { gBusy(false); });
   });
-  if (gEl.upload) gEl.upload.addEventListener("click", gUploadRun);
-  if (gEl.download) gEl.download.addEventListener("click", gDownloadRun);
-  if (gEl.out) gEl.out.addEventListener("click", gSignOut);
+  if (gAccEl.upload) gAccEl.upload.addEventListener("click", gUploadRun);
+  if (gAccEl.download) gAccEl.download.addEventListener("click", gDownloadRun);
+  if (gAccEl.out) gAccEl.out.addEventListener("click", gSignOut);
   gPaint();
   if (gAcc.email) {
     gSay(gAcc.last
