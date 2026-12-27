@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-27 14:56" />
+<meta name="app-build" content="2026-12-27 15:09" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2471,6 +2471,28 @@
 </style>
 </head>
 <body class="is-loading">
+<script>
+  /* boot hygiene — a reload that lands mid-flow must never come back frozen.
+     Runs before any app script: drops the scroll-lock classes and any inline
+     overflow/height/position a previous state left on <html>/<body>. The page-lock
+     guard further down re-adds a lock only for a screen that is really open. */
+  (function () {
+    var LOCKS = ["op-lock", "gate-lock", "dict-open", "io-lock", "ai-lock"];
+    function clean() {
+      var h = document.documentElement, b = document.body, i;
+      if (h) {
+        for (i = 0; i < LOCKS.length; i++) h.classList.remove(LOCKS[i]);
+        h.style.overflow = ""; h.style.height = ""; h.style.position = "";
+      }
+      if (b) {
+        for (i = 0; i < LOCKS.length; i++) b.classList.remove(LOCKS[i]);
+        b.style.overflow = ""; b.style.height = ""; b.style.position = ""; b.style.touchAction = "";
+      }
+    }
+    clean();
+    window.addEventListener("pageshow", clean);
+  })();
+</script>
 
 <style id="free-notice-css">
   /* ---------- v28: fixed fiery free-period notice — identical in الحالي / رجالي / بناتي ---------- */
@@ -2684,7 +2706,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-27 14:56";
+    var BUILD = "2026-12-27 15:09";
     var KEY = "vocab-build-reload-v1";
     if (window.__buildStamp) return;
     window.__buildStamp = BUILD;
@@ -2701,12 +2723,6 @@
         var o = document.getElementById("opening"); if (o && !o.hidden && !o.classList.contains("op-hide")) return true;
       } catch (e) {}
       return false;
-    }
-    function reloadTo(stamp) {
-      try { if (sessionStorage.getItem(KEY) === "1") return; sessionStorage.setItem(KEY, "1"); } catch (e) { return; }
-      var u = String(location.href).replace(/([?&])v=[^&]*/g, "$1").replace(/[?&]$/, "");
-      u += (u.indexOf("?") < 0 ? "?" : "&") + "v=" + encodeURIComponent(stamp || String(Date.now()));
-      try { location.replace(u); } catch (e) { try { location.reload(); } catch (e2) {} }
     }
     if (!window.fetch) return;
     if (location.protocol !== "http:" && location.protocol !== "https:") return;
@@ -2856,7 +2872,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 14:56</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 15:09</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -3846,14 +3862,26 @@
     open: function () {
       var self = this;
       return new Promise(function (resolve) {
-        var settled = false;
+        var settled = false, tries = 0, watchdog = 0;
         function fallback(reason) {
           if (settled) return;
           settled = true;
+          if (watchdog) { clearTimeout(watchdog); watchdog = 0; }
           self.mode = "local";
           self.ready = true;
           resolve({ mode: "local", reason: reason });
         }
+        /* v35: an upgrade can sit "blocked" behind a connection the previous page left
+           open (a reload during an update does exactly that), and a blocked open never
+           settles, which left the app on the loading screen until it was closed and
+           reopened. Retry a couple of times, then fall back instead of hanging. */
+        function retryOrFallback(reason) {
+          if (settled) return;
+          if (tries < 3) { window.setTimeout(attempt, 900); return; }
+          fallback(reason);
+        }
+        function attempt() {
+        tries++;
         var req;
         try {
           if (!window.indexedDB) return fallback("IndexedDB unavailable");
@@ -3861,6 +3889,11 @@
         } catch (e) {
           return fallback(e && e.message ? e.message : "IndexedDB blocked");
         }
+        /* one global guard: however the open behaves, the boot gets an answer */
+        if (!watchdog) {
+          watchdog = window.setTimeout(function () { watchdog = 0; fallback("database busy"); }, 8000);
+        }
+        req.onblocked = function () { retryOrFallback("database busy"); };
         req.onupgradeneeded = function (ev) {
           var db = ev.target.result;
           if (!db.objectStoreNames.contains(STORE)) {
@@ -3877,6 +3910,7 @@
         req.onsuccess = function () {
           if (settled) { try { req.result.close(); } catch (e) {} return; }
           settled = true;
+          if (watchdog) { clearTimeout(watchdog); watchdog = 0; }
           self.db = req.result;
           self.mode = "idb";
           self.ready = true;
@@ -3884,8 +3918,10 @@
           resolve({ mode: "idb" });
         };
         req.onerror = function () {
-          fallback(req.error && req.error.message ? req.error.message : "IndexedDB error");
+          retryOrFallback(req.error && req.error.message ? req.error.message : "IndexedDB error");
         };
+        }
+        attempt();
       });
     },
 
@@ -11945,6 +11981,11 @@
     if (lockSyncTimer) return;
     lockSyncTimer = setTimeout(function () { lockSyncTimer = null; pageLockSync(); }, 90);
   }
+  /* boot: clear anything stale immediately, then once more after the screens settle */
+  pageLockSync();
+  window.setTimeout(pageLockSync, 350);
+  window.setTimeout(pageLockSync, 1600);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) pageLockSyncSoon(); });
   document.addEventListener("click", pageLockSyncSoon, true);
   document.addEventListener("keydown", function (ev) { if (ev && ev.key === "Escape") pageLockSyncSoon(); }, true);
   window.addEventListener("pageshow", pageLockSyncSoon);
@@ -11976,6 +12017,17 @@
     el.dbStatus.className = "warn";
     toast("Database error: " + (err.message || err), true);
   });
+
+  /* if the boot chain somehow never finishes, the loading screen must not become the
+     app: after 9s the interface is shown and the status bar says what happened */
+  window.setTimeout(function () {
+    if (!document.body.classList.contains("is-loading")) return;
+    document.body.classList.remove("is-loading");
+    try {
+      el.dbStatus.textContent = "boot timeout · retrying";
+      el.dbStatus.className = "warn";
+    } catch (e) {}
+  }, 9000);
 
   // small hook so the page can be checked from outside in a browser test
   window.__vocab = {
