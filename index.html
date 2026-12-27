@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-27 20:05" />
+<meta name="app-build" content="2026-12-27 22:20" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2723,7 +2723,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-27 20:05";
+    var BUILD = "2026-12-27 22:20";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -2795,8 +2795,16 @@
       return;
     }
 
-    var tries = 0;
-    function check() {
+    var tries = 0, busy = false;
+    var NEXT_MS = [60000, 180000, 300000];   /* 1, then 3, then 5 minutes */
+    /* The deployed file is always read from the network: the URL carries nocache=, which
+       the offline worker never answers from its cache, and the request itself is no-store.
+       The check runs on load and again every time the app comes back to the foreground,
+       so a build deployed while the app was in the background is still offered. */
+    function check(fresh) {
+      if (busy) return;
+      if (fresh) tries = 0;
+      busy = true;
       tries++;
       var url = location.pathname + "?nocache=" + Date.now();
       fetch(url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
@@ -2813,19 +2821,33 @@
         }
         return step();
       }).then(function (text) {
+        busy = false;
         var site = stampIn(text);
         /* only a strictly newer build on the site is worth a bar: the same stamp, an
            older copy served by a cache, or a fetch that gave nothing back are all
            "no update" and must stay silent */
-        if (!site || site <= BUILD) return;
-        /* never yank the screen while he is reading the opening or typing */
-        if (typing()) { if (tries < 6) window.setTimeout(check, 3000); return; }
+        if (!site || site <= BUILD) {
+          /* the site's own cache can still be serving the older file for a few minutes
+             after an upload, so look again a few times instead of staying quiet: the bar
+             then appears on its own as soon as the site shows the newer build */
+          if (tries <= NEXT_MS.length) window.setTimeout(check, NEXT_MS[tries - 1]);
+          return;
+        }
         /* the bar is only the offer: the download starts when he taps تحديث, and nothing
-           on this page ever reloads itself */
+           on this page ever reloads itself. It appears whether or not a field has focus. */
         if (window.__appUpdate && window.__appUpdate.show) window.__appUpdate.show();
-      }).catch(function () { if (tries < 3) window.setTimeout(check, 4000); });
+      }).catch(function () {
+        busy = false;
+        if (tries < 3) window.setTimeout(check, 4000);
+      });
     }
-    window.setTimeout(check, 1600);
+    window.setTimeout(check, 1200);
+    /* coming back to the app is a fresh look at the site */
+    window.addEventListener("pageshow", function () { window.setTimeout(function () { check(true); }, 300); });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) window.setTimeout(function () { check(true); }, 300);
+    });
+    window.addEventListener("focus", function () { window.setTimeout(function () { check(true); }, 600); });
   })();
 </script>
 
@@ -2945,7 +2967,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 20:05</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 22:20</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -6716,9 +6738,10 @@
       lead: ["الزرار بتاعه جنب Fire AI فوق بنفس الشكل، وبيفتح شاشة لوحده فيها شقين: المهام على اليمين، وجدول الدراسة على الشمال.",
         "Its button sits next to Fire AI with the same fiery look, and opens its own screen with two halves: your tasks on the right and the study week on the left."],
       items: [
-        { icon: "plus", name: ["إضافة مهمة", "Add a task"], text: ["اكتب المهمة في الخانة اللي فوق ودوس «إضافة مهمة»، وتنزل في آخر القايمة.", "Write the task in the box at the top and tap Add a task; it drops to the bottom of the list."] },
+        { icon: "plus", name: ["إضافة مهمة", "Add a task"], text: ["اكتب المهمة في الخانة اللي فوق ودوس «إضافة مهمة»، وتنزل في آخر القايمة والخانة بتفضى لوحدها.", "Write the task in the box at the top and tap Add a task; it drops to the bottom of the list and the box clears itself."] },
+        { icon: "pencil", name: ["تعديل بالقملمة ✎", "Edit with the pencil ✎"], text: ["جنب كل مهمة وكل مادة قملمة ✎: دوس عليها، عدّل النص في مكانه، ودوس Enter أو اطلع بره الخانة عشان يتحفظ. Esc بيلغي. المهمة المعلّمة بتفضل معلّمة.", "Every task and every subject carries a pencil ✎: tap it, fix the text right there, then press Enter or leave the box to save. Escape cancels. A ticked task stays ticked."] },
         { icon: "check", name: ["تعليم مهمة", "Ticking a task"], text: ["دوس على المربع جنب المهمة لما تخلصها: لونها يبهت وتنزل لآخر الصف، والباقي يترتب لوحده. لو دوسة تانية بترجع مكانها.", "Tap the box beside a task when it is done: it fades and drops to the bottom of the list and the rest close up. Tap it again and it goes back to its place."] },
-        { icon: "repeat", name: ["جدول الدراسة", "The study week"], text: ["الأيام من الجمعة للخميس، وكل يوم تحط مواده (٣ أو أكتر زي ما تحب). الجدول بيفضل ثابت من الجمعة للخميس من غير ما حاجة تبهت لحد ما تكمّل كل أيام الأسبوع. أول ما تكمّلهم، اليوم اللي بيخلص بينزل لآخر الصف ولونه يبهت، واليوم الجديد يطلع فوق لوحده من غير ما تعمل حاجة.", "The days run Friday to Thursday and each day takes its subjects, as many as you like. The week stays fixed from Friday to Thursday with nothing faded until every day is filled. Once they all are, a day that has passed drops to the bottom and fades while the new day comes up on its own, with nothing for you to do."] },
+        { icon: "repeat", name: ["جدول الدراسة", "The study week"], text: ["الأيام من الجمعة للخميس، وكل يوم تحط مواده (٣ أو أكتر زي ما تحب). الجدول بيفضل ثابت من غير ما حاجة تبهت لحد ما تخلّص ترتيب الأسبوع وتدوس «أنهيت وضع جدول الدراسة». بعد الزرار ده، اليوم اللي بيخلص بينزل لآخر الصف ولونه يبهت واليوم الجديد يطلع فوق لوحده، ولو حبيت ترجع تعدّل تدوس «تعديل الجدول».", "The days run Friday to Thursday and each day takes its subjects, as many as you like. The week stays fixed with nothing faded until you finish setting it and tap «أنهيت وضع جدول الدراسة». After that, a day that has passed drops to the bottom and fades while the new day comes up on its own; tap «تعديل الجدول» to change it again."] },
         { icon: "phone", name: ["بيتحفظ على جهازك", "Kept on your phone"], text: ["المهام والجدول بيتحفظوا على تليفونك زي باقي التطبيق، وبيرجعوا زي ما هما لما تقفل التطبيق وتفتحه تاني.", "The tasks and the week are kept on your phone like the rest of the app, and come back exactly as they were when you close and reopen it."] }
       ]
     },
@@ -14647,10 +14670,22 @@
   .pl-task{display:flex;align-items:flex-start;gap:6px;border:1px solid var(--line-2);border-radius:10px;padding:6px 7px;background:var(--bg);transition:opacity .18s ease,background .18s ease}
   .pl-task .pl-tick{flex:0 0 auto;width:19px;height:19px;border-radius:5px;border:1.5px solid var(--line-2);background:transparent;color:transparent;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:var(--sans)}
   .pl-task .pl-txt{flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.45;color:var(--ink);word-break:break-word;overflow-wrap:anywhere}
+  .pl-task .pl-edit,.pl-sub .pl-edit{flex:0 0 auto;border:0;background:none;color:var(--gold);font-size:11.5px;line-height:1;cursor:pointer;padding:2px 1px;font-family:var(--sans);opacity:.85}
+  .pl-task .pl-edit:active,.pl-sub .pl-edit:active{transform:translateY(1px)}
+  .pl-edit-in{flex:1 1 auto;min-width:0;width:100%;background:var(--bg);border:1px solid var(--gold);border-radius:6px;color:var(--ink);font-family:var(--sans);font-size:11.5px;padding:3px 5px;appearance:none}
   .pl-task .pl-del,.pl-sub .pl-sub-del{flex:0 0 auto;border:0;background:none;color:var(--ink-mute);font-size:12px;line-height:1;cursor:pointer;padding:2px 1px;font-family:var(--sans)}
   .pl-task.done{opacity:.4;background:transparent}
   .pl-task.done .pl-txt{text-decoration:line-through}
   .pl-task.done .pl-tick{background:var(--gold);border-color:var(--gold);color:#1a1206}
+  .pl-confirm{
+    width:100%;margin:0 0 6px;min-height:34px;padding:6px 8px;
+    border:1px solid var(--gold);border-radius:10px;
+    background:linear-gradient(180deg,rgba(217,178,106,.22),rgba(217,178,106,.08));
+    color:var(--gold);font-family:var(--sans);font-size:11px;font-weight:800;line-height:1.35;cursor:pointer;
+  }
+  .pl-confirm:active{transform:translateY(1px)}
+  .pl-confirm.on{border-color:var(--line-2);background:transparent;color:var(--ink-mute)}
+  .pl-confirm-note{margin:0 0 7px;font-size:10px;line-height:1.45;color:var(--ink-mute)}
   .pl-day{border:1px solid var(--line-2);border-radius:11px;padding:7px;margin:0 0 6px;background:var(--bg);transition:opacity .18s ease}
   .pl-day.now{border-color:var(--gold);box-shadow:inset 0 0 0 1px rgba(217,178,106,.32)}
   .pl-day.past{opacity:.4}
@@ -14688,6 +14723,8 @@
 
     <div class="pl-col" id="pl-sched-col">
       <div class="pl-col-head"><span>جدول الدراسة <em>week</em></span><b id="pl-day-now"></b></div>
+      <button type="button" class="pl-confirm" id="pl-week-done">أنهيت وضع جدول الدراسة</button>
+      <p class="pl-confirm-note" id="pl-week-note"></p>
       <div class="pl-days" id="pl-days"></div>
     </div>
   </div>
@@ -15570,6 +15607,18 @@
         txt.className = "pl-txt";
         txt.textContent = t.text;
 
+        var edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "pl-edit";
+        edit.setAttribute("aria-label", "تعديل المهمة");
+        edit.textContent = "✎";
+        edit.addEventListener("click", function () {
+          inlineEdit(li, ".pl-txt", t.text, function (v) {
+            t.text = v;
+            saveTasks();
+          }, renderTasks);
+        });
+
         var del = document.createElement("button");
         del.type = "button";
         del.className = "pl-del";
@@ -15579,6 +15628,7 @@
 
         li.appendChild(tick);
         li.appendChild(txt);
+        li.appendChild(edit);
         li.appendChild(del);
         taskList.appendChild(li);
       });
@@ -15617,12 +15667,56 @@
 
     function subjectsFor(i) { return Array.isArray(sched[i]) ? sched[i] : []; }
 
-    /* the week stays in its Friday-to-Thursday order, with nothing faded, until every
-       day has something in it. Only a full week rotates: today first, the days that
-       went by at the bottom and faded. */
-    function weekFilled() {
-      for (var i = 0; i < 7; i++) { if (!subjectsFor(i).length) return false; }
-      return true;
+    /* tapping the pencil turns the row's text into a box right there. Enter or leaving
+       the box saves it, Escape cancels, and nothing else about the row changes. */
+    function inlineEdit(row, sel, current, onSave, rerender) {
+      if (!row || row.querySelector(".pl-edit-in")) return;
+      var span = row.querySelector(sel);
+      if (!span) return;
+      var input = document.createElement("input");
+      input.type = "text";
+      input.dir = "auto";
+      input.className = "pl-edit-in";
+      input.value = current;
+      input.setAttribute("aria-label", "تعديل النص");
+      var done = false;
+      function finish(save) {
+        if (done) return;
+        done = true;
+        var v = String(input.value || "").trim();
+        if (save && v && v !== current) onSave(v);
+        rerender();
+      }
+      input.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { ev.preventDefault(); finish(true); }
+        else if (ev.key === "Escape") { ev.preventDefault(); finish(false); }
+      });
+      input.addEventListener("blur", function () { finish(true); });
+      span.parentNode.replaceChild(input, span);
+      try { input.focus(); input.select(); } catch (e) {}
+    }
+
+    /* The week stays in its Friday-to-Thursday order with nothing faded until he taps
+       «أنهيت وضع جدول الدراسة». Only then does it rotate: today first, the days that went
+       by at the bottom and faded. Tapping «تعديل الجدول» puts it back to the plain week. */
+    var DONE_KEY = "vocab-sched-done-v1";
+    var weekBtn = document.getElementById("pl-week-done");
+    var weekNote = document.getElementById("pl-week-note");
+    function weekDone() { try { return localStorage.getItem(DONE_KEY) === "1"; } catch (e) { return false; } }
+    function setWeekDone(on) {
+      try { if (on) localStorage.setItem(DONE_KEY, "1"); else localStorage.removeItem(DONE_KEY); } catch (e) {}
+    }
+    function paintWeekUi() {
+      var on = weekDone();
+      if (weekBtn) {
+        weekBtn.textContent = on ? "تعديل الجدول" : "أنهيت وضع جدول الدراسة";
+        weekBtn.className = "pl-confirm" + (on ? " on" : "");
+      }
+      if (weekNote) {
+        weekNote.textContent = on
+          ? "الجدول شغال: النهاردة فوق، والأيام اللي عدت نزلت تحت وبهت لونها."
+          : "رتّب الأسبوع كله الأول. لما تدوس الزرار ده، النهاردة بيطلع فوق والأيام اللي عدت بتنزل تحت وبيبهت لونها.";
+      }
     }
 
     function removeSubject(i, sid) {
@@ -15663,7 +15757,19 @@
         var row = document.createElement("div");
         row.className = "pl-sub";
         var sp = document.createElement("span");
+        sp.className = "pl-sub-txt";
         sp.textContent = sub.text;
+        var pen = document.createElement("button");
+        pen.type = "button";
+        pen.className = "pl-edit";
+        pen.setAttribute("aria-label", "تعديل المادة");
+        pen.textContent = "✎";
+        pen.addEventListener("click", function () {
+          inlineEdit(row, ".pl-sub-txt", sub.text, function (v) {
+            sub.text = v;
+            saveSched();
+          }, renderDays);
+        });
         var x = document.createElement("button");
         x.type = "button";
         x.className = "pl-sub-del";
@@ -15671,6 +15777,7 @@
         x.textContent = "✕";
         x.addEventListener("click", function () { removeSubject(i, sub.id); });
         row.appendChild(sp);
+        row.appendChild(pen);
         row.appendChild(x);
         list.appendChild(row);
       });
@@ -15704,7 +15811,7 @@
       shownDay = now;
       if (dayNow) dayNow.textContent = DAYS[now][1];
       daysBox.textContent = "";
-      var rotate = weekFilled();
+      var rotate = weekDone();
       for (var k = 0; k < 7; k++) {
         var i = rotate ? (now + k) % 7 : k;
         daysBox.appendChild(dayBox(i, now, rotate));
@@ -15794,8 +15901,15 @@
     function refresh() {
       loadPlanner();
       renderTasks();
+      paintWeekUi();
       renderDays();
     }
+    if (weekBtn) weekBtn.addEventListener("click", function () {
+      setWeekDone(!weekDone());
+      paintWeekUi();
+      renderDays();
+    });
+    paintWeekUi();
     renderTasks();
     renderDays();
     window.__planner = {
