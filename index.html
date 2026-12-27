@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-27 23:05" />
+<meta name="app-build" content="2026-12-27 23:40" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2723,7 +2723,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-27 23:05";
+    var BUILD = "2026-12-27 23:40";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -2987,7 +2987,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 23:05</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 23:40</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -6544,6 +6544,28 @@
     if (onScreen && t.length < onScreen * 0.5) return false;
     return true;
   }
+
+  /* the way back in: when the app is opened on ?nocache=… with a worker controlling the
+     page, the copy on screen is the one worth keeping. Store that same build in the
+     worker's cache, so the next plain open is served a whole page instead of half of one.
+     Nothing is updated here: the copy is fetched from the network, it must carry the build
+     this page is already running, and it is refused unless it is a whole page. */
+  (function repairCacheOnWayIn() {
+    try {
+      if (!/[?&](nocache|raw)=/.test(location.search)) return;
+      if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+      if (!window.MessageChannel) return;
+      var here = window.__buildStamp || "";
+      fetch(location.origin + location.pathname + "?nocache=" + Date.now(), { cache: "no-store", credentials: "same-origin" })
+        .then(function (res) { return res && res.ok ? res.text() : ""; })
+        .then(function (text) {
+          if (!text || !updComplete(text)) return;
+          if (!here || updStamp(text) !== here) return;
+          var ch = new MessageChannel();
+          navigator.serviceWorker.controller.postMessage({ type: "PUT", url: location.pathname, body: text }, [ch.port2]);
+        }).catch(function () {});
+    } catch (e) {}
+  })();
 
   function updPull(url, onPct, onHead) {
     return fetch(url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
