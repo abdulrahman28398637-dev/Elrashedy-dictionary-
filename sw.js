@@ -1,99 +1,74 @@
-/* Elrashedy dictionary - offline shell.
-   v2: the dictionary data file is cached here too, so the whole app works
-   offline after one online visit (the page's own cache never filled because it
-   clones the response too late). The page itself is revalidated against the
-   network first, so a new index.html you upload shows up on the next online
-   open instead of being stuck in the cache. */
-var CACHE = "vocab-shell-v2";
-var CORE = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-512.png",
-  "./dictionary.json.gz"
-];
-var DICT = "dictionary.json.gz";
+/* Elrashedy dictionary — offline shell.
+   The app opens with no network, and a new build never swaps itself in:
+   the cached page is what is served, and it only changes when the page hands the
+   freshly downloaded copy over (his tap on تحديث) and then reloads once. */
+var CACHE = "elrashedy-shell-v1";
+var INDEX = new URL("./index.html", self.location.href).href;
 
 self.addEventListener("install", function (e) {
+  /* no skipWaiting: a new worker waits until every tab is closed */
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return Promise.all(CORE.map(function (u) {
-        return c.add(new Request(u, { cache: "reload" })).catch(function () {});
-      }));
-    }).then(function () { return self.skipWaiting(); })
+      return c.addAll([INDEX, "./manifest.json"]).catch(function () {});
+    }).catch(function () {})
   );
 });
 
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (k) {
-        if (k !== CACHE && k.indexOf("vocab-shell-") === 0) return caches.delete(k);
-        return null;
-      }));
-    }).then(function () { return self.clients.claim(); })
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); }).catch(function () {})
+  );
+});
+
+/* the page sends the newest copy here after his tap, then reloads once */
+self.addEventListener("message", function (e) {
+  var d = e.data || {};
+  if (d.type !== "PUT" || typeof d.body !== "string" || !d.body) return;
+  var url = INDEX;
+  try { if (d.url) url = new URL(d.url, self.location.href).href; } catch (err) { url = INDEX; }
+  var body = new Response(d.body, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return Promise.all([c.put(url, body.clone()), c.put(INDEX, body.clone())]);
+    }).then(function () {
+      if (e.ports && e.ports[0]) e.ports[0].postMessage({ ok: true });
+    }).catch(function () {
+      if (e.ports && e.ports[0]) e.ports[0].postMessage({ ok: false });
+    })
   );
 });
 
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
-  var url;
-  try { url = new URL(req.url); } catch (err) { return; }
-  if (url.origin !== self.location.origin) return;          /* AI proxy, dictionary mirror: untouched */
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  /* the version check and the download always go to the network, never to the cache */
+  if (url.search.indexOf("nocache=") > -1 || url.search.indexOf("raw=") > -1) return;
 
-  var isDict = url.pathname.slice(-DICT.length) === "/" + DICT;
-  if (isDict) {
-    /* serve the cached copy at once and refresh it in the background */
+  var isShell = req.mode === "navigate" || /\/$/.test(url.pathname) || /\/index\.html$/.test(url.pathname);
+  if (isShell) {
     e.respondWith(
-      caches.open(CACHE).then(function (c) {
-        return c.match(url.href).then(function (hit) {
-          var net = fetch(req).then(function (res) {
-            if (res && res.ok) {
-              var copy = res.clone();
-              c.put(url.href, copy).catch(function () {});
-            }
-            return res;
-          }).catch(function () { return hit; });
-          return hit || net;
-        });
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        return hit || caches.match(INDEX, { ignoreSearch: true });
+      }).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
+          return res;
+        }).catch(function () { return caches.match(INDEX, { ignoreSearch: true }); });
       })
     );
     return;
   }
 
-  var isManifest = url.pathname.slice(-14) === "/manifest.json";
-  if (req.mode === "navigate" || isManifest) {
-    var key = isManifest ? "./manifest.json" : "./index.html";
-    e.respondWith(
-      fetch(req, { cache: "no-cache" }).then(function (res) {
-        if (res && res.ok) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { return c.put(key, copy); }).catch(function () {});
-        }
-        return res;
-      }).catch(function () {
-        return caches.match(key).then(function (hit) {
-          if (hit) return hit;
-          return isManifest ? undefined : caches.match("./");
-        });
-      })
-    );
-    return;
-  }
-
+  /* everything else: try the network, keep a copy, fall back to the cache offline */
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      var net = fetch(req).then(function (res) {
-        if (res && res.ok) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () {});
-        }
-        return res;
-      }).catch(function () { return hit; });
-      return hit || net;
-    })
+    fetch(req).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
+      return res;
+    }).catch(function () { return caches.match(req, { ignoreSearch: true }); })
   );
 });

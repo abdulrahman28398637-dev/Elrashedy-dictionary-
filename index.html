@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-27 18:40" />
+<meta name="app-build" content="2026-12-27 20:05" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2723,7 +2723,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-27 18:40";
+    var BUILD = "2026-12-27 20:05";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -2945,7 +2945,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 18:40</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 20:05</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -6559,11 +6559,27 @@
         if (site) sessionStorage.setItem("vocab-upd-target", JSON.stringify({ want: site, at: Date.now() }));
       } catch (e) {}
       var navUrl = location.origin + location.pathname + "?v=" + Date.now();
-      window.setTimeout(function () {
+      function goToNew() {
         try { location.replace(navUrl); } catch (e) {
           try { location.reload(); } catch (e2) {}
         }
-      }, ok ? 340 : 60);
+      }
+      /* hand the copy that just came down to the offline cache first, so the single
+         reload is served the new build even with no network. If the worker does not
+         answer, the reload happens anyway and the boot check finishes the job. */
+      if (pulled) {
+        try {
+          var ctrl = navigator.serviceWorker && navigator.serviceWorker.controller;
+          if (ctrl && window.MessageChannel) {
+            var ch = new MessageChannel(), moved = false;
+            ch.port1.onmessage = function () { if (moved) return; moved = true; goToNew(); };
+            ctrl.postMessage({ type: "PUT", url: location.pathname, body: pulled }, [ch.port2]);
+            window.setTimeout(function () { if (!moved) { moved = true; goToNew(); } }, 2500);
+            return;
+          }
+        } catch (e) {}
+      }
+      window.setTimeout(goToNew, ok ? 340 : 60);
     });
   }
 
@@ -6702,7 +6718,7 @@
       items: [
         { icon: "plus", name: ["إضافة مهمة", "Add a task"], text: ["اكتب المهمة في الخانة اللي فوق ودوس «إضافة مهمة»، وتنزل في آخر القايمة.", "Write the task in the box at the top and tap Add a task; it drops to the bottom of the list."] },
         { icon: "check", name: ["تعليم مهمة", "Ticking a task"], text: ["دوس على المربع جنب المهمة لما تخلصها: لونها يبهت وتنزل لآخر الصف، والباقي يترتب لوحده. لو دوسة تانية بترجع مكانها.", "Tap the box beside a task when it is done: it fades and drops to the bottom of the list and the rest close up. Tap it again and it goes back to its place."] },
-        { icon: "repeat", name: ["جدول الدراسة", "The study week"], text: ["الأيام من الجمعة للخميس. تحت كل يوم تحط مواده (٣ أو أكتر زي ما تحب)، واليوم اللي بيخلص بينزل لآخر الصف ولونه يبهت، واليوم الجديد يطلع فوق لوحده من غير ما تعمل حاجة.", "The days run Friday to Thursday. Under each day you add its subjects, as many as you like, and a day that has passed drops to the bottom and fades while the new day comes up on its own, with nothing for you to do."] },
+        { icon: "repeat", name: ["جدول الدراسة", "The study week"], text: ["الأيام من الجمعة للخميس، وكل يوم تحط مواده (٣ أو أكتر زي ما تحب). الجدول بيفضل ثابت من الجمعة للخميس من غير ما حاجة تبهت لحد ما تكمّل كل أيام الأسبوع. أول ما تكمّلهم، اليوم اللي بيخلص بينزل لآخر الصف ولونه يبهت، واليوم الجديد يطلع فوق لوحده من غير ما تعمل حاجة.", "The days run Friday to Thursday and each day takes its subjects, as many as you like. The week stays fixed from Friday to Thursday with nothing faded until every day is filled. Once they all are, a day that has passed drops to the bottom and fades while the new day comes up on its own, with nothing for you to do."] },
         { icon: "phone", name: ["بيتحفظ على جهازك", "Kept on your phone"], text: ["المهام والجدول بيتحفظوا على تليفونك زي باقي التطبيق، وبيرجعوا زي ما هما لما تقفل التطبيق وتفتحه تاني.", "The tasks and the week are kept on your phone like the rest of the app, and come back exactly as they were when you close and reopen it."] }
       ]
     },
@@ -14293,28 +14309,20 @@
   })();
 </script>
 <script>
-  /* No service worker. A worker keeps its own copy of the shell and swaps the page in the
-     background, which is what made builds appear on their own (and what could hand back an
-     older shell after an upload). It is removed here, along with anything it cached, so the
-     page always comes straight from the site and only his tap on تحديث moves the app. */
+  /* Offline shell. The worker serves the cached page when there is no network, and it
+     never swaps a new build in by itself: it has no skipWaiting and no background
+     refresh. The cached copy changes only when his tap on تحديث hands the newly
+     downloaded page over (see updRun) and the app reloads once. */
   (function () {
+    if (!("serviceWorker" in navigator)) return;
+    if (location.protocol !== "http:" && location.protocol !== "https:") return;
     /* ask the browser to keep this site's storage, so years of words are not evicted */
     try {
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     } catch (e) {}
-    if (!("serviceWorker" in navigator)) return;
-    try {
-      navigator.serviceWorker.getRegistrations().then(function (list) {
-        (list || []).forEach(function (r) { try { r.unregister(); } catch (e) {} });
-      }).catch(function () {});
-    } catch (e) {}
-    try {
-      if (window.caches && caches.keys) {
-        caches.keys().then(function (keys) {
-          (keys || []).forEach(function (k) { try { caches.delete(k); } catch (e) {} });
-        }).catch(function () {});
-      }
-    } catch (e) {}
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
+    });
   })();
 </script>
 
@@ -15600,13 +15608,22 @@
     }
     function addTask(text) {
       var v = String(text || "").trim();
-      if (!v) return;
+      if (!v) return false;
       tasks.push({ id: uid(), text: v, done: false, doneAt: 0, createdAt: Date.now() });
       saveTasks();
       renderTasks();
+      return true;
     }
 
     function subjectsFor(i) { return Array.isArray(sched[i]) ? sched[i] : []; }
+
+    /* the week stays in its Friday-to-Thursday order, with nothing faded, until every
+       day has something in it. Only a full week rotates: today first, the days that
+       went by at the bottom and faded. */
+    function weekFilled() {
+      for (var i = 0; i < 7; i++) { if (!subjectsFor(i).length) return false; }
+      return true;
+    }
 
     function removeSubject(i, sid) {
       if (!Array.isArray(sched[i])) return;
@@ -15624,8 +15641,8 @@
       return true;
     }
 
-    function dayBox(i, now) {
-      var past = i < now;
+    function dayBox(i, now, rotate) {
+      var past = !!rotate && i < now;
       var box = document.createElement("div");
       box.className = "pl-day" + (i === now ? " now" : "") + (past ? " past" : "");
       box.setAttribute("data-day", String(i));
@@ -15687,9 +15704,10 @@
       shownDay = now;
       if (dayNow) dayNow.textContent = DAYS[now][1];
       daysBox.textContent = "";
+      var rotate = weekFilled();
       for (var k = 0; k < 7; k++) {
-        var i = (now + k) % 7;
-        daysBox.appendChild(dayBox(i, now));
+        var i = rotate ? (now + k) % 7 : k;
+        daysBox.appendChild(dayBox(i, now, rotate));
       }
     }
 
