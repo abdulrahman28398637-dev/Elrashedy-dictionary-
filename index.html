@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-27 23:40" />
+<meta name="app-build" content="2026-12-28 06:00" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -1652,12 +1652,23 @@
     margin:0;padding:9px 11px;border-radius:8px;border:1px solid #6d2a37;background:#170e12;
     color:#ffd9df;font-size:13px;line-height:1.45;
   }
+  /* the type he wrote after the double slash sits right under the meaning */
+  .bulk-row .bpos{
+    grid-column:2;grid-row:3;justify-self:start;font-family:var(--mono);font-size:10.5px;
+    letter-spacing:.06em;padding:2px 8px;border-radius:999px;
+    border:1px solid var(--teal-deep);color:var(--ink-mute);
+  }
   .bulk-row .bs{
-    grid-column:2;grid-row:3;min-width:0;font-size:13.5px;padding:8px 9px;
+    grid-column:2;grid-row:4;min-width:0;font-size:13.5px;padding:8px 9px;
     font-family:var(--serif);font-style:italic;line-height:1.45;white-space:pre-wrap;
   }
+  .bulk-row .bsar{
+    grid-column:2;grid-row:5;font-style:normal;font-family:var(--sans);
+  }
   @media (min-width:560px){
-    .bulk-row .bs{grid-column:2/4;grid-row:2}
+    .bulk-row .bpos{grid-column:2/4;grid-row:3}
+    .bulk-row .bs{grid-column:2/4;grid-row:4}
+    .bulk-row .bsar{grid-column:2/4;grid-row:5}
   }
 
   /* ---------- synonyms ---------- */
@@ -2723,7 +2734,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-27 23:40";
+    var BUILD = "2026-12-28 06:00";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -2987,7 +2998,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 23:40</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 06:00</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -3208,6 +3219,7 @@
             <option value="verb">Verb</option>
             <option value="adjective">Adjective</option>
             <option value="adverb">Adverb</option>
+            <option value="particle">Particle</option>
           </select>
         </label>
         <label class="field wide">
@@ -3244,12 +3256,12 @@
         <span class="g-note" id="bulk-count">0 rows ready</span>
       </div>
       <label class="field">
-        <span class="lbl">One word per line · word - meaning (a tab or a comma works too)</span>
-        <textarea id="bulk-input" dir="auto" rows="5" placeholder="phishing - التصيد الإلكتروني&#10;firewall - جدار الحماية&#10;book - كتاب"></textarea>
+        <span class="lbl">One word per line · word / meaning // type</span>
+        <textarea id="bulk-input" dir="auto" rows="5" placeholder="phishing / التصيد الإلكتروني // اسم&#10;firewall / جدار الحماية // اسم&#10;book / كتاب // اسم"></textarea>
       </label>
       <label class="field">
-        <span class="lbl">Sentences (optional) · one per line, line 1 for word 1</span>
-        <textarea id="bulk-sentences" dir="auto" rows="5" placeholder="The attacker used lateral movement.&#10;جدار الحماية بيمنع الاتصالات الغريبة.&#10;She reviews her words every evening."></textarea>
+        <span class="lbl">Sentences (optional) · sentence / its Arabic, one per line, line 1 for word 1</span>
+        <textarea id="bulk-sentences" dir="auto" rows="5" placeholder="The attacker used lateral movement. / استخدم المهاجم الحركة الجانبية.&#10;The firewall blocks strange connections. / جدار الحماية بيمنع الاتصالات الغريبة."></textarea>
       </label>
       <p class="bulk-warn" id="bulk-warn" hidden></p>
 
@@ -6831,7 +6843,7 @@
         { icon: "pencil", name: ["تعديل كلمة", "Edit a word"], text: ["دوس على القلم ✎ جنب الكلمة، عدّل، وبعدين Save changes.", "Tap the pencil ✎ beside the word, change what you want, then Save changes."] },
         { icon: "trash", name: ["مسح كلمة", "Delete a word"], text: ["دوس على السلة 🗑، وبيسألك تأكيد قبل ما يمسح.", "Tap the bin 🗑, and it asks you to confirm before deleting."] },
         { icon: "speaker", name: ["النطق", "Pronunciation"], text: ["خانة Arabic pronunciation للنطق بالعربي، وزرار 🔊 بينطق الكلمة بصوت واضح.", "The Arabic pronunciation box holds the sound in Arabic letters, and the 🔊 button says the word out loud."] },
-        { icon: "list", name: ["نوع الكلمة", "Part of speech"], text: ["اسم أو فعل أو صفة أو ظرف. بيتحفظ مع الكلمة وبيظهر في المراجعة.", "Noun, verb, adjective or adverb. It is saved with the word and shown in Review."] }
+        { icon: "list", name: ["نوع الكلمة", "Part of speech"], text: ["اسم أو فعل أو صفة أو ظرف أو حرف. بيتحفظ مع الكلمة وبيظهر في المراجعة.", "Noun, verb, adjective, adverb or particle. It is saved with the word and shown in Review."] }
       ]
     },
     {
@@ -6841,8 +6853,8 @@
         "If you have a page of words, you do not have to type them one by one."],
       steps: [
         ["دوس زرار Paste list اللي جنب خانة البحث.", "Tap the Paste list button beside the search box."],
-        ["اكتب كل كلمة في سطر لوحدها، وبعدها شرطة والمعنى: كلمة - معنى.", "Put one word per line, then a dash and the meaning: word - meaning."],
-        ["تحت خالص تقدر تحط جمل: سطر لكل كلمة بنفس الترتيب.", "Below that you can add sentences: one line per word, in the same order."],
+        ["اكتب كل كلمة في سطر لوحدها بالشكل ده: كلمة / معنى // النوع. اللي بعد الشرطة الواحدة بيبقى المعنى، واللي بعد الشرطتين بيبقى النوع (اسم، فعل، صفة، ظرف، حرف). مثال: phishing / التصيد // اسم. الشرطة العادية والفاصلة لسه شغالين زي الأول.", "Put one word per line like this: word / meaning // type. What comes after the single slash is the meaning, and what comes after the double slash is the type (noun, verb, adjective, adverb, particle). Example: phishing / التصيد // noun. The plain dash and the comma still work as before."],
+        ["تحت خالص تقدر تحط جمل: سطر لكل كلمة بنفس الترتيب، والجملة وترجمتها بينهم شرطة: الجملة / الترجمة. ولو كتبت الترجمة في السطر اللي بعد الجملة من غير شرطة، التطبيق بيعرف إنها ترجمتها مش جملة جديدة. ولو الجملة طويلة وكملت في سطر تاني فيه أقل من ٤ كلمات، بتفضل جملة واحدة. أما لو السطر فيه ٤ كلمات أو أكتر، بيبقى جملة جديدة.", "Below that you can add sentences: one line per word, in the same order, with the sentence and its Arabic translation separated by a slash: the sentence / the translation. If you write the Arabic on the line right under its sentence without a slash, the app knows it is that sentence's translation and not a new sentence. A line of fewer than four words continues the sentence above it; a line of four words or more starts a new sentence."],
         ["دوس Add rows. مفيش حاجة بتتحفظ قبل ما تدوس.", "Tap Add rows. Nothing is saved before you do."]
       ]
     },
@@ -9144,8 +9156,8 @@
     if (space.code !== "en") return space.code;
     return sec === "turkish" ? targetInfo().code : (SECTION_LANG[sec] || "en");
   }
-  var POS_LABEL = { noun: "Noun", verb: "Verb", adjective: "Adjective", adverb: "Adverb" };
-  var POS_AR = { noun: "اسم", verb: "فعل", adjective: "صفة", adverb: "ظرف" };
+  var POS_LABEL = { noun: "Noun", verb: "Verb", adjective: "Adjective", adverb: "Adverb", particle: "Particle" };
+  var POS_AR = { noun: "اسم", verb: "فعل", adjective: "صفة", adverb: "ظرف", particle: "حرف" };
 
   function recordLang(rec) {
     if (rec && rec.lang && LANG_TAGS[rec.lang]) return rec.lang;
@@ -9597,18 +9609,44 @@
     clear: document.getElementById("bulk-clear")
   };
 
+  /* the type he writes after the double slash, in Arabic or English */
+  var BULK_POS = {
+    "\u0627\u0633\u0645": "noun", "noun": "noun",
+    "\u0641\u0639\u0644": "verb", "verb": "verb",
+    "\u0635\u0641\u0629": "adjective", "adjective": "adjective",
+    "\u0638\u0631\u0641": "adverb", "adverb": "adverb",
+    "\u062d\u0631\u0641": "particle", "particle": "particle"
+  };
+  function bulkPos(v) {
+    var k = String(v || "").replace(/[.\u060c,\u061b;]+/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "").toLowerCase();
+    if (!k) return "";
+    if (BULK_POS[k]) return BULK_POS[k];
+    return BULK_POS[k.split(" ")[0]] || "";
+  }
+
+  /* One word per line, written as: word / meaning // type
+     Everything after the first single slash is the meaning, everything after the double
+     slash is the type. A tab, a spaced dash or a comma still work as before. */
   function parseBulkWords(text) {
     var out = [];
     String(text || "").split(/\r?\n/).forEach(function (line) {
       var s = line.replace(/^\s+|\s+$/g, "");
       if (!s) return;
+      var pos = "";
+      var dbl = s.indexOf("//");
+      if (dbl > -1) { pos = bulkPos(s.slice(dbl + 2)); s = s.slice(0, dbl).replace(/\s+$/, ""); }
+      var sl = s.indexOf("/");
+      if (sl > 0) {
+        out.push({ word: s.slice(0, sl).replace(/\s+$/, ""), meaning: s.slice(sl + 1).replace(/^\s+/, ""), pos: pos });
+        return;
+      }
       var idx = s.indexOf("\t");
-      if (idx > 0) { out.push({ word: s.slice(0, idx).trim(), meaning: s.slice(idx + 1).trim() }); return; }
+      if (idx > 0) { out.push({ word: s.slice(0, idx).trim(), meaning: s.slice(idx + 1).trim(), pos: pos }); return; }
       var m = s.match(/\s+[-\u2013\u2014]\s+/);
-      if (m && m.index > 0) { out.push({ word: s.slice(0, m.index).trim(), meaning: s.slice(m.index + m[0].length).trim() }); return; }
+      if (m && m.index > 0) { out.push({ word: s.slice(0, m.index).trim(), meaning: s.slice(m.index + m[0].length).trim(), pos: pos }); return; }
       var c = s.indexOf(",");
-      if (c > 0) { out.push({ word: s.slice(0, c).trim(), meaning: s.slice(c + 1).trim() }); return; }
-      out.push({ word: s, meaning: "" });
+      if (c > 0) { out.push({ word: s.slice(0, c).trim(), meaning: s.slice(c + 1).trim(), pos: pos }); return; }
+      out.push({ word: s, meaning: "", pos: pos });
     });
     return out.slice(0, BULK_MAX);
   }
@@ -9616,22 +9654,70 @@
   // One sentence per line, matched to the words by line order.
   // A blank line means "no sentence for that word" and keeps the pairing aligned.
   // Blank lines at the very end are ignored.
+  /* One sentence per line, written as: the sentence / its Arabic translation.
+     A line with no slash is just the sentence, and a blank line keeps the pairing. */
+  function bulkHasArabic(v) { return /[\u0600-\u06FF]/.test(String(v || "")); }
+
+  /* One sentence per line, or as many lines as it needs:
+       - a line of fewer than four words continues the sentence above it,
+       - a line of four words or more starts a new sentence, which pairs with the next word,
+       - an Arabic line under a sentence that is not Arabic is that sentence's translation,
+       - a slash is the explicit pair: the sentence / its Arabic translation. */
   function parseBulkSentences(text) {
     var raw = String(text == null ? "" : text).replace(/\r/g, "");
     if (!raw.replace(/\s/g, "")) return [];
     var lines = raw.split("\n");
-    while (lines.length && !lines[lines.length - 1].replace(/\s/g, "")) lines.pop();
-    return lines.map(function (l) { return l.replace(/^\s+|\s+$/g, ""); });
+    var out = [], block = null;
+
+    function words(s) { return String(s || "").split(/\s+/).filter(function (w) { return w.length > 0; }).length; }
+    function join(arr) { return arr.join(" ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""); }
+    function flush() {
+      if (!block) return;
+      var en = join(block.en), ar = join(block.ar);
+      if (en || ar) out.push({ en: en, ar: ar });
+      block = null;
+    }
+    function start(isAr) { block = { en: [], ar: [], startAr: !!isAr, mode: "en" }; }
+
+    lines.forEach(function (l) {
+      var s = l.replace(/^\s+|\s+$/g, "");
+      if (!s) return;
+      var sp = s.indexOf(" / ");
+      var one = sp > 0 ? sp : s.indexOf("/");
+      if (one > 0) {
+        flush();
+        var cut = sp > 0 ? sp + 3 : one + 1;
+        out.push({ en: s.slice(0, one).replace(/\s+$/, ""), ar: s.slice(cut).replace(/^\s+/, "") });
+        return;
+      }
+      var isAr = bulkHasArabic(s), many = words(s) >= 4;
+      if (!block) { start(isAr); block.en.push(s); return; }
+      if (block.mode === "en") {
+        if (isAr && !block.startAr) { block.mode = "ar"; block.ar.push(s); return; }
+        if (many) { flush(); start(isAr); block.en.push(s); return; }
+        block.en.push(s); return;
+      }
+      if (isAr) {
+        if (many) { flush(); start(isAr); block.en.push(s); return; }
+        block.ar.push(s); return;
+      }
+      flush(); start(isAr); block.en.push(s);
+    });
+    flush();
+    return out;
   }
 
   function rebuildBulk() {
     var words = parseBulkWords(bulkEl.input.value);
     bulkSentences = parseBulkSentences(bulkEl.sentences.value);
     bulkRows = words.map(function (w, i) {
+      var sn = bulkSentences.length ? (bulkSentences[i] || null) : null;
       return {
         word: w.word,
         meaning: w.meaning,
-        sentence: bulkSentences.length ? (bulkSentences[i] || "") : ""
+        pos: w.pos || "",
+        sentence: sn ? sn.en : "",
+        sentenceAr: sn ? sn.ar : ""
       };
     });
     bulkMismatch = (bulkSentences.length && bulkSentences.length !== words.length)
@@ -9699,6 +9785,13 @@
       li.appendChild(n);
       li.appendChild(w);
       li.appendChild(m);
+      if (row.pos) {
+        var pc = document.createElement("span");
+        pc.className = "bpos";
+        pc.textContent = T(POS_LABEL[row.pos] || row.pos, POS_AR[row.pos] || row.pos);
+        pc.title = T("Part of speech", "\u062c\u0632\u0621 \u0627\u0644\u0643\u0644\u0627\u0645");
+        li.appendChild(pc);
+      }
       if (showSentences) {
         var s = document.createElement("textarea");
         s.className = "bs"; s.rows = 2; s.value = row.sentence || ""; s.maxLength = 600;
@@ -9707,6 +9800,15 @@
         s.setAttribute("aria-label", "Sentence for " + (row.word || "line " + (i + 1)));
         s.addEventListener("input", function () { row.sentence = s.value; });
         li.appendChild(s);
+        if (row.sentenceAr) {
+          var sa = document.createElement("textarea");
+          sa.className = "bs bsar"; sa.rows = 2; sa.value = row.sentenceAr; sa.maxLength = 600;
+          sa.setAttribute("dir", "auto");
+          sa.setAttribute("enterkeyhint", "enter");
+          sa.setAttribute("aria-label", "Arabic translation for " + (row.word || "line " + (i + 1)));
+          sa.addEventListener("input", function () { row.sentenceAr = sa.value; });
+          li.appendChild(sa);
+        }
       }
       li.appendChild(rm);
       bulkEl.rows.appendChild(li);
@@ -9752,6 +9854,8 @@
         word: String(row.word).trim(),
         meaning: String(row.meaning || "").trim(),
         sentence: String(row.sentence || "").replace(/^\s+|\s+$/g, ""),
+        sentenceAr: String(row.sentenceAr || "").replace(/^\s+|\s+$/g, ""),
+        pos: POS_LABEL[row.pos] ? row.pos : "",
         lang: lang,
         createdAt: base + (rows.length - i),
         updatedAt: base + (rows.length - i)
@@ -10056,6 +10160,7 @@
     "Verb": "\u0641\u0639\u0644",
     "Adjective": "\u0635\u0641\u0629",
     "Adverb": "\u0638\u0631\u0641",
+    "Particle": "\u062d\u0631\u0641",
     "Arabic pronunciation (optional)": "\u0627\u0644\u0646\u0637\u0642 \u0628\u0627\u0644\u0639\u0631\u0628\u064a (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)",
     "Statement / Sentence": "\u0627\u0644\u062c\u0645\u0644\u0629 / \u0627\u0644\u0645\u062b\u0627\u0644",
     "Arabic translation of the sentence (optional)": "\u0627\u0644\u062a\u0631\u062c\u0645\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0644\u0644\u062c\u0645\u0644\u0629 (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)",
