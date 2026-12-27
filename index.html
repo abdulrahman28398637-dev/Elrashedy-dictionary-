@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-27 16:45" />
+<meta name="app-build" content="2026-12-27 18:05" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2723,7 +2723,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-27 16:45";
+    var BUILD = "2026-12-27 18:05";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -2944,7 +2944,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 16:45</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 18:05</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -3110,6 +3110,9 @@
     </button>
     <button class="tab" role="tab" id="tab-collocations" aria-selected="false" aria-controls="collocations-panel" data-section="collocations">
       <span class="sig" aria-hidden="true">▮</span> Collocations <span class="n" data-count="collocations">0</span>
+    </button>
+    <button class="tab planner-tab" role="tab" id="tab-planner" aria-selected="false" aria-controls="planner-panel" data-section="planner">
+      <span class="sig" aria-hidden="true">▮</span> <span class="tl">مهامي وجدول الدراسة</span> <span class="n" id="pl-tab-n">0</span>
     </button>
   </nav>
 
@@ -4654,7 +4657,11 @@
   // v21: the one primary button — everything, photos included, in one JSON file.
   function fullBackupExport() {
     return Store.all().then(function (all) {
-      if (!all.length) { toast("مفيش حاجة تتحفظ لسه — ضيف كلمة الأول.", true); return; }
+      /* the planner is worth a backup even before the first word is added */
+      var plTasks = ioLocal("vocab-tasks-v1"), plSched = ioLocal("vocab-sched-v1");
+      var hasPlanner = (Array.isArray(plTasks) && plTasks.length > 0) ||
+        (plSched && typeof plSched === "object" && Object.keys(plSched).length > 0);
+      if (!all.length && !hasPlanner) { toast("مفيش حاجة تتحفظ لسه — ضيف كلمة الأول.", true); return; }
       return ioPhotoBundle(all).then(function (photos) {
         var payload = backupPayload(all);
         if (photos.length) {
@@ -4944,6 +4951,10 @@
     try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
 
+  function ioRaw(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
   function ioPrefLang() {
     return L.lang === "ar" ? "ar" : "en";
   }
@@ -4970,10 +4981,19 @@
         lang: ioPrefLang(),
         uiLang: { en: uiLangPrefs.en, learn: uiLangPrefs.learn },
         targetLang: targetLang.code,
-        space: space.code
+        space: space.code,
+        /* the two settings that live on the phone: the skin and which dictionaries are on */
+        theme: ioRaw("vocab-theme-v1"),
+        dictOn: ioLocal("vocab-dict-on-v1")
       },
       streak: loadStreak(),
-      reviewSession: ioLocal(REVIEW_KEY)
+      reviewSession: ioLocal(REVIEW_KEY),
+      /* v40: the planner lives on the phone only, so the full backup carries it too:
+         the tasks list and the study week travel with the words */
+      planner: {
+        tasks: ioLocal("vocab-tasks-v1") || [],
+        sched: ioLocal("vocab-sched-v1") || {}
+      }
     };
   }
 
@@ -4996,7 +5016,7 @@
 
   function ioFromJson(j) {
     if (Array.isArray(j)) {
-      return { entries: j, photos: [], prefs: null, streak: null, reviewSession: null, exportedAt: null, truncated: false };
+      return { entries: j, photos: [], prefs: null, streak: null, reviewSession: null, planner: null, exportedAt: null, truncated: false };
     }
     if (!j || typeof j !== "object" || !Array.isArray(j.entries)) {
       return Promise.reject(new Error("no-entries"));
@@ -5007,6 +5027,7 @@
       prefs: j.prefs && typeof j.prefs === "object" ? j.prefs : null,
       streak: j.streak && typeof j.streak === "object" ? j.streak : null,
       reviewSession: j.reviewSession && typeof j.reviewSession === "object" ? j.reviewSession : null,
+      planner: j.planner && typeof j.planner === "object" ? j.planner : null,
       exportedAt: typeof j.exportedAt === "string" ? j.exportedAt : null,
       truncated: false
     };
@@ -5184,6 +5205,52 @@
     });
   }
 
+  /* v40: the planner lives on the phone only, so a backup carries it too. Restoring
+     puts the tasks and the study week back before anything else, and a backup that
+     carries only the planner still counts as a restore. */
+  function applyPlannerFromBackup(parsed, mode) {
+    var pl = parsed && parsed.planner;
+    if (!pl || typeof pl !== "object") return false;
+    try {
+      var incTasks = Array.isArray(pl.tasks) ? pl.tasks : [];
+      var incSched = (pl.sched && typeof pl.sched === "object" && !Array.isArray(pl.sched)) ? pl.sched : {};
+      if (!incTasks.length && !Object.keys(incSched).length) return false;
+
+      var curTasks = ioLocal("vocab-tasks-v1");
+      if (!Array.isArray(curTasks)) curTasks = [];
+      var outTasks = [];
+      if (mode === "replace") {
+        outTasks = incTasks.slice();
+      } else {
+        var seenTask = Object.create(null);
+        curTasks.forEach(function (t) { if (t && t.id) { seenTask[t.id] = 1; outTasks.push(t); } });
+        incTasks.forEach(function (t) {
+          if (t && t.id && !seenTask[t.id]) { seenTask[t.id] = 1; outTasks.push(t); }
+        });
+      }
+      try { localStorage.setItem("vocab-tasks-v1", JSON.stringify(outTasks)); } catch (e) {}
+
+      var curSched = ioLocal("vocab-sched-v1");
+      if (!curSched || typeof curSched !== "object" || Array.isArray(curSched)) curSched = {};
+      var outSched = {};
+      if (mode === "replace") {
+        Object.keys(incSched).forEach(function (k) { if (Array.isArray(incSched[k])) outSched[k] = incSched[k]; });
+      } else {
+        Object.keys(curSched).forEach(function (k) { if (Array.isArray(curSched[k])) outSched[k] = curSched[k].slice(); });
+        Object.keys(incSched).forEach(function (k) {
+          if (!Array.isArray(incSched[k])) return;
+          if (!Array.isArray(outSched[k])) outSched[k] = [];
+          var seenSub = Object.create(null);
+          outSched[k].forEach(function (x) { if (x && x.id) seenSub[x.id] = 1; });
+          incSched[k].forEach(function (x) { if (x && x.id && !seenSub[x.id]) { seenSub[x.id] = 1; outSched[k].push(x); } });
+        });
+      }
+      try { localStorage.setItem("vocab-sched-v1", JSON.stringify(outSched)); } catch (e) {}
+      if (window.__planner && window.__planner.refresh) window.__planner.refresh();
+      return true;
+    } catch (e) { return false; }
+  }
+
   function ioApplyRaw(parsed, mode, restore) {
     var incoming = [], seen = Object.create(null);
     (parsed.entries || []).forEach(function (r) {
@@ -5192,7 +5259,8 @@
       seen[rec.id] = 1;
       incoming.push(rec);
     });
-    if (!incoming.length) return Promise.reject(new Error("no-entries"));
+    var plApplied = applyPlannerFromBackup(parsed, mode);
+    if (!incoming.length && !plApplied) return Promise.reject(new Error("no-entries"));
 
     var stats = { added: 0, updated: 0, kept: 0, total: incoming.length };
     var wasEmpty = false;
@@ -5264,6 +5332,16 @@
           }
         }
         try { localStorage.setItem(UI_LANG_KEY, JSON.stringify(uiLangPrefs)); } catch (e) {}
+
+        /* the skin and the dictionary switches come back with the notebook */
+        var incTheme = parsed.prefs.theme;
+        if (incTheme === "current" || incTheme === "boy" || incTheme === "girl") {
+          if (window.__setTheme) window.__setTheme(incTheme);
+          else { try { localStorage.setItem("vocab-theme-v1", incTheme); } catch (e) {} }
+        }
+        if (parsed.prefs.dictOn && typeof parsed.prefs.dictOn === "object") {
+          try { localStorage.setItem("vocab-dict-on-v1", JSON.stringify(parsed.prefs.dictOn)); } catch (e) {}
+        }
       }
 
       // which notebook was open travels with the backup too
@@ -6608,6 +6686,18 @@
       ]
     },
     {
+      id: "planner", icon: "list", tone: "gold", chip: ["مهامي", "My tasks"],
+      title: ["مهامي وجدول الدراسة", "My tasks and the study week"],
+      lead: ["زرار واحد في الصفحة الأولى بيفتح شاشة لوحده فيها شقين: المهام على اليمين، وجدول الدراسة على الشمال.",
+        "One button on the home page opens its own screen with two halves: your tasks on the right and the study week on the left."],
+      items: [
+        { icon: "plus", name: ["إضافة مهمة", "Add a task"], text: ["اكتب المهمة في الخانة اللي فوق ودوس «إضافة مهمة»، وتنزل في آخر القايمة.", "Write the task in the box at the top and tap Add a task; it drops to the bottom of the list."] },
+        { icon: "check", name: ["تعليم مهمة", "Ticking a task"], text: ["دوس على المربع جنب المهمة لما تخلصها: لونها يبهت وتنزل لآخر الصف، والباقي يترتب لوحده. لو دوسة تانية بترجع مكانها.", "Tap the box beside a task when it is done: it fades and drops to the bottom of the list and the rest close up. Tap it again and it goes back to its place."] },
+        { icon: "repeat", name: ["جدول الدراسة", "The study week"], text: ["الأيام من الجمعة للخميس. تحت كل يوم تحط مواده (٣ أو أكتر زي ما تحب)، واليوم اللي بيخلص بينزل لآخر الصف ولونه يبهت، واليوم الجديد يطلع فوق لوحده من غير ما تعمل حاجة.", "The days run Friday to Thursday. Under each day you add its subjects, as many as you like, and a day that has passed drops to the bottom and fades while the new day comes up on its own, with nothing for you to do."] },
+        { icon: "phone", name: ["بيتحفظ على جهازك", "Kept on your phone"], text: ["المهام والجدول بيتحفظوا على تليفونك زي باقي التطبيق، وبيرجعوا زي ما هما لما تقفل التطبيق وتفتحه تاني.", "The tasks and the week are kept on your phone like the rest of the app, and come back exactly as they were when you close and reopen it."] }
+      ]
+    },
+    {
       id: "add", icon: "plus", tone: "teal", chip: ["إضافة كلمة", "Add a word"],
       title: ["إزاي تضيف كلمة", "Adding a word"],
       lead: ["خمس خطوات بس، وبتاخد أقل من دقيقة.", "Five steps, less than a minute."],
@@ -6687,7 +6777,7 @@
       lead: ["كل بياناتك على الجهاز ده بس. النسخة هي اللي بتنقذها لو مسحت التطبيق أو غيّرت الموبايل.",
         "All your data lives on this device only. A backup is what saves it if you delete the app or change phones."],
       items: [
-        { icon: "download", name: ["نسخة كاملة (كل حاجة)", "Full backup (everything)"], text: ["ملف واحد فيه الكلمات والجمل والقواعد وصورها. نزّله واحفظه في مكان آمن.", "One file with the words, sentences, rules and their photos. Download it and keep it somewhere safe."] },
+        { icon: "download", name: ["نسخة كاملة (كل حاجة)", "Full backup (everything)"], text: ["ملف واحد فيه الكلمات والجمل والقواعد وصورها، وكمان مهامك وجدول الدراسة. نزّله واحفظه في مكان آمن، وعلى أي موبايل جديد استيراد النسخة بيرجّع كل حاجة زي ما كانت.", "One file with the words, sentences, rules and their photos, plus your tasks and the study week. Download it and keep it somewhere safe; on a new phone Import brings all of it back exactly as it was."] },
         { icon: "download", name: ["استيراد النسخة", "Import a backup"], text: ["على موبايل جديد: استيراد النسخة ← اختار الملف ← كل حاجة بترجع زي ما كانت.", "On a new phone: Import → choose the file → everything comes back."] },
         { icon: "whatsapp", name: ["نسخة على واتساب", "Backup to WhatsApp"], text: ["تبعت نسخة على واتساب، وأكد إنها وصلت من الزرار اللي بيظهر جنبها.", "Sends a copy to WhatsApp; confirm it arrived with the button that appears beside it."] },
         { icon: "list", name: ["إعدادات النسخ الاحتياطي", "Backup settings"], text: ["آخر نسخة، والمساحة المستخدمة، وميعاد النسخة اليومية اللي بيذكرك بيها.", "The last backup, the space used, and the daily reminder time."] },
@@ -12339,7 +12429,12 @@
     gSay(T("Building the notebook…", "بنجهّز دفترك…"));
     gToken().then(function () {
       return Store.all().then(function (all) {
-        if (!all.length) throw new Error("empty");
+        /* the planner is saved to Drive too, so tasks and the study week alone are
+           worth an upload even before the first word is added */
+        var plT = ioLocal("vocab-tasks-v1"), plS = ioLocal("vocab-sched-v1");
+        var hasPlanner = (Array.isArray(plT) && plT.length > 0) ||
+          (plS && typeof plS === "object" && Object.keys(plS).length > 0);
+        if (!all.length && !hasPlanner) throw new Error("empty");
         return ioPhotoBundle(all).then(function (photos) {
           var payload = ioBuildPayload(all);
           if (photos.length) {
@@ -12366,7 +12461,8 @@
                 body: json
               }).then(function (r) {
                 if (!r.ok) throw new Error("upload-" + r.status);
-                return { words: payload.wordCount || 0, chars: json.length, photos: photos.length };
+                return { words: payload.wordCount || 0, chars: json.length, photos: photos.length,
+                  tasks: (payload.planner && payload.planner.tasks ? payload.planner.tasks.length : 0) };
               });
             });
           });
@@ -12375,8 +12471,8 @@
     }).then(function (res) {
       gAcc.last = new Date().toLocaleString(uiLocale());
       gWrite();
-      gSay(T("Uploaded " + ioNum(res.words) + " words" + (res.photos ? " and " + res.photos + " photos" : "") + " (" + ioSize(res.chars) + "). Last sync: " + gAcc.last,
-             "اترفعت " + ioNum(res.words) + " كلمة" + (res.photos ? " و" + res.photos + " صورة" : "") + " (" + ioSize(res.chars) + "). آخر مزامنة: " + gAcc.last));
+      gSay(T("Uploaded " + ioNum(res.words) + " words" + (res.photos ? " and " + res.photos + " photos" : "") + (res.tasks ? " and " + ioNum(res.tasks) + " tasks" : "") + " (" + ioSize(res.chars) + "). Last sync: " + gAcc.last,
+             "اترفعت " + ioNum(res.words) + " كلمة" + (res.photos ? " و" + res.photos + " صورة" : "") + (res.tasks ? " و" + ioNum(res.tasks) + " مهمة" : "") + " (" + ioSize(res.chars) + "). آخر مزامنة: " + gAcc.last));
       toast(T("Saved in your Google Drive", "اتحفظت في درايف حسابك"));
     }).catch(gErr).then(function () { gBusy(false); });
   }
@@ -14150,6 +14246,8 @@
       try { localStorage.setItem(KEY, theme); } catch (e) {}
       paint(theme);
     }
+    /* a restored backup carries the skin, and this is the one place that can apply it */
+    window.__setTheme = set;
 
     document.addEventListener("click", function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest("[data-theme-set]") : null;
@@ -14491,6 +14589,74 @@
   .ai-send:disabled{opacity:.45; cursor:not-allowed}
   .ai-foot{margin:0; padding:0 12px 8px; font-size:10.5px; color:var(--ink-mute); text-align:center; background:var(--panel-2); font-family:var(--mono); letter-spacing:.03em}
 </style>
+
+<style id="planner-css">
+  /* ---------- v39: مهامي وجدول الدراسة ---------- */
+  .panel.pl-screen{padding:0 12px 26px}
+  .panel.pl-screen .dict-top{margin:0 -12px 8px;padding:10px 12px}
+  .panel.pl-screen .dict-top h2{font-size:15px}
+  html.pl-open, body.pl-open{overflow:hidden}
+  .pl-split{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start;direction:rtl}
+  .pl-col,.pl-task,.pl-sub,.pl-day-h,.pl-col-head,.pl-add{direction:rtl}
+  .pl-col{border:1px solid var(--line-2);border-radius:14px;background:var(--panel-2);padding:8px;min-width:0}
+  .pl-col-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 7px;font-size:12.5px;font-weight:800;color:var(--ink)}
+  .pl-col-head em{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:600;color:var(--ink-mute);direction:ltr}
+  .pl-col-head b{font-family:var(--mono);font-size:10px;color:var(--gold);font-weight:700}
+  .pl-add{display:flex;gap:5px;margin:0 0 8px}
+  .pl-add input{flex:1 1 auto;min-width:0;background:var(--bg);border:1px solid var(--line-2);border-radius:9px;color:var(--ink);font-family:var(--sans);font-size:11.5px;padding:7px 8px;appearance:none}
+  .pl-add input::placeholder{color:var(--ink-mute)}
+  .pl-add button{flex:0 0 auto;min-height:32px;border:1px solid var(--line-2);border-radius:9px;background:var(--bg);color:var(--gold);font-family:var(--sans);font-size:11px;font-weight:800;padding:0 8px;cursor:pointer}
+  .pl-add button:active{transform:translateY(1px)}
+  .pl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .pl-empty{margin:0;padding:8px 2px;font-size:11px;line-height:1.5;color:var(--ink-mute)}
+  .pl-task{display:flex;align-items:flex-start;gap:6px;border:1px solid var(--line-2);border-radius:10px;padding:6px 7px;background:var(--bg);transition:opacity .18s ease,background .18s ease}
+  .pl-task .pl-tick{flex:0 0 auto;width:19px;height:19px;border-radius:5px;border:1.5px solid var(--line-2);background:transparent;color:transparent;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:var(--sans)}
+  .pl-task .pl-txt{flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.45;color:var(--ink);word-break:break-word;overflow-wrap:anywhere}
+  .pl-task .pl-del,.pl-sub .pl-sub-del{flex:0 0 auto;border:0;background:none;color:var(--ink-mute);font-size:12px;line-height:1;cursor:pointer;padding:2px 1px;font-family:var(--sans)}
+  .pl-task.done{opacity:.4;background:transparent}
+  .pl-task.done .pl-txt{text-decoration:line-through}
+  .pl-task.done .pl-tick{background:var(--gold);border-color:var(--gold);color:#1a1206}
+  .pl-day{border:1px solid var(--line-2);border-radius:11px;padding:7px;margin:0 0 6px;background:var(--bg);transition:opacity .18s ease}
+  .pl-day.now{border-color:var(--gold);box-shadow:inset 0 0 0 1px rgba(217,178,106,.32)}
+  .pl-day.past{opacity:.4}
+  .pl-day-h{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 0 5px;font-size:11.5px;font-weight:800;color:var(--ink)}
+  .pl-day-h em{font-style:normal;font-family:var(--mono);font-size:8.5px;font-weight:600;color:var(--ink-mute);direction:ltr}
+  .pl-subs{margin:0 0 6px}
+  .pl-sub{display:flex;align-items:flex-start;gap:4px;justify-content:space-between;font-size:11px;line-height:1.4;color:var(--ink-dim);border-top:1px dashed var(--line-2);padding:3px 0;word-break:break-word;overflow-wrap:anywhere}
+  .pl-sub:first-child{border-top:0}
+  .pl-sub span{flex:1 1 auto;min-width:0}
+  .pl-add-day{margin:0}
+  .pl-add-day input{font-size:10.5px;padding:5px 6px}
+  .pl-add-day button{min-height:27px;font-size:12px;padding:0 7px}
+  @media (max-width:339px){.pl-split{grid-template-columns:1fr}}
+</style>
+
+<section class="panel pl-screen" id="planner-panel" role="tabpanel" aria-labelledby="tab-planner" hidden>
+  <div class="panel-head dict-top">
+    <button type="button" class="dict-back" id="planner-back" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+      <span>رجوع</span>
+    </button>
+    <h2 id="planner-title">مهامي وجدول الدراسة</h2>
+    <span class="meta" id="planner-meta"></span>
+  </div>
+
+  <div class="pl-split">
+    <div class="pl-col" id="pl-tasks-col">
+      <div class="pl-col-head"><span>المهام <em>tasks</em></span><b id="pl-task-count">0</b></div>
+      <form class="pl-add" id="pl-task-form" autocomplete="off">
+        <input id="pl-task-in" type="text" dir="auto" placeholder="مهمة جديدة…" aria-label="مهمة جديدة" autocomplete="off" enterkeyhint="done" />
+        <button type="submit" id="pl-task-add">إضافة مهمة</button>
+      </form>
+      <ul class="pl-list" id="pl-task-list"></ul>
+    </div>
+
+    <div class="pl-col" id="pl-sched-col">
+      <div class="pl-col-head"><span>جدول الدراسة <em>week</em></span><b id="pl-day-now"></b></div>
+      <div class="pl-days" id="pl-days"></div>
+    </div>
+  </div>
+</section>
 
 <div class="ai-fab-bar" id="ai-fab-bar">
 <div class="ai-fab-wrap">
@@ -15285,6 +15451,314 @@
     if (ev.key === "Enter" && !ev.shiftKey && !coarse) { ev.preventDefault(); send(input.value); }
   });
 })();
+</script>
+
+<script id="planner-js">
+  /* ---- v39: مهامي وجدول الدراسة ----
+     One button on the home page opens its own full screen: the tasks half on the right
+     and the study week on the left. A ticked task fades and drops to the bottom of its
+     list; the study week always starts at today and the days that already went by sink
+     to the bottom, faded, so it keeps itself right day after day. Everything is kept on
+     this phone, so it survives closing the app. */
+  (function () {
+    var TASKS_KEY = "vocab-tasks-v1";
+    var SCHED_KEY = "vocab-sched-v1";
+    var DAYS = [
+      ["الجمعة", "Friday"], ["السبت", "Saturday"], ["الأحد", "Sunday"], ["الاثنين", "Monday"],
+      ["الثلاثاء", "Tuesday"], ["الأربعاء", "Wednesday"], ["الخميس", "Thursday"]
+    ];
+
+    function readJSON(key, def) {
+      try {
+        var raw = localStorage.getItem(key);
+        if (!raw) return def;
+        var v = JSON.parse(raw);
+        return v == null ? def : v;
+      } catch (e) { return def; }
+    }
+    function writeJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+    }
+    function uid() { return "pl" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+    var tasks = [];
+    var sched = {};
+    function loadPlanner() {
+      var t = readJSON(TASKS_KEY, []);
+      tasks = Array.isArray(t) ? t : [];
+      var d = readJSON(SCHED_KEY, {});
+      sched = (d && typeof d === "object" && !Array.isArray(d)) ? d : {};
+    }
+    loadPlanner();
+
+    var panel = document.getElementById("planner-panel");
+    var tile = document.getElementById("tab-planner");
+    if (!panel || !tile) return;
+    var taskList = document.getElementById("pl-task-list");
+    var taskForm = document.getElementById("pl-task-form");
+    var taskIn = document.getElementById("pl-task-in");
+    var taskCount = document.getElementById("pl-task-count");
+    var daysBox = document.getElementById("pl-days");
+    var dayNow = document.getElementById("pl-day-now");
+    var tabN = document.getElementById("pl-tab-n");
+    var backBtn = document.getElementById("planner-back");
+    var returnTab = null;
+    var shownDay = -1;
+
+    /* Friday first: getDay() is 0 = Sunday … 6 = Saturday */
+    function todayIdx() { return (new Date().getDay() + 2) % 7; }
+
+    function saveTasks() { writeJSON(TASKS_KEY, tasks); }
+    function saveSched() { writeJSON(SCHED_KEY, sched); }
+
+    function renderTasks() {
+      if (!taskList) return;
+      taskList.textContent = "";
+      var open = [], done = [];
+      tasks.forEach(function (t) { (t.done ? done : open).push(t); });
+      open.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+      done.sort(function (a, b) { return (a.doneAt || 0) - (b.doneAt || 0); });
+      open.concat(done).forEach(function (t) {
+        var li = document.createElement("li");
+        li.className = "pl-task" + (t.done ? " done" : "");
+        li.setAttribute("data-id", t.id);
+
+        var tick = document.createElement("button");
+        tick.type = "button";
+        tick.className = "pl-tick";
+        tick.setAttribute("aria-pressed", t.done ? "true" : "false");
+        tick.setAttribute("aria-label", t.done ? "إرجاع المهمة" : "خلصت");
+        tick.textContent = "✓";
+        tick.addEventListener("click", function () { toggleTask(t.id); });
+
+        var txt = document.createElement("span");
+        txt.className = "pl-txt";
+        txt.textContent = t.text;
+
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "pl-del";
+        del.setAttribute("aria-label", "مسح المهمة");
+        del.textContent = "✕";
+        del.addEventListener("click", function () { removeTask(t.id); });
+
+        li.appendChild(tick);
+        li.appendChild(txt);
+        li.appendChild(del);
+        taskList.appendChild(li);
+      });
+      if (!tasks.length) {
+        var empty = document.createElement("li");
+        empty.className = "pl-empty";
+        empty.textContent = "مفيش مهام لسه. اكتب مهمة فوق ودوس «إضافة مهمة».";
+        taskList.appendChild(empty);
+      }
+      if (taskCount) taskCount.textContent = String(open.length);
+      if (tabN) tabN.textContent = String(open.length);
+    }
+
+    function toggleTask(id) {
+      tasks.forEach(function (t) {
+        if (t.id !== id) return;
+        t.done = !t.done;
+        t.doneAt = t.done ? Date.now() : 0;
+      });
+      saveTasks();
+      renderTasks();
+    }
+    function removeTask(id) {
+      tasks = tasks.filter(function (t) { return t.id !== id; });
+      saveTasks();
+      renderTasks();
+    }
+    function addTask(text) {
+      var v = String(text || "").trim();
+      if (!v) return;
+      tasks.push({ id: uid(), text: v, done: false, doneAt: 0, createdAt: Date.now() });
+      saveTasks();
+      renderTasks();
+    }
+
+    function subjectsFor(i) { return Array.isArray(sched[i]) ? sched[i] : []; }
+
+    function removeSubject(i, sid) {
+      if (!Array.isArray(sched[i])) return;
+      sched[i] = sched[i].filter(function (x) { return x.id !== sid; });
+      saveSched();
+      renderDays();
+    }
+    function addSubject(i, text) {
+      var v = String(text || "").trim();
+      if (!v) return false;
+      if (!Array.isArray(sched[i])) sched[i] = [];
+      sched[i].push({ id: uid(), text: v });
+      saveSched();
+      renderDays();
+      return true;
+    }
+
+    function dayBox(i, now) {
+      var past = i < now;
+      var box = document.createElement("div");
+      box.className = "pl-day" + (i === now ? " now" : "") + (past ? " past" : "");
+      box.setAttribute("data-day", String(i));
+
+      var head = document.createElement("div");
+      head.className = "pl-day-h";
+      var nm = document.createElement("span");
+      nm.textContent = DAYS[i][0];
+      var em = document.createElement("em");
+      em.textContent = DAYS[i][1];
+      head.appendChild(nm);
+      head.appendChild(em);
+      box.appendChild(head);
+
+      var list = document.createElement("div");
+      list.className = "pl-subs";
+      subjectsFor(i).forEach(function (sub) {
+        var row = document.createElement("div");
+        row.className = "pl-sub";
+        var sp = document.createElement("span");
+        sp.textContent = sub.text;
+        var x = document.createElement("button");
+        x.type = "button";
+        x.className = "pl-sub-del";
+        x.setAttribute("aria-label", "مسح المادة");
+        x.textContent = "✕";
+        x.addEventListener("click", function () { removeSubject(i, sub.id); });
+        row.appendChild(sp);
+        row.appendChild(x);
+        list.appendChild(row);
+      });
+      box.appendChild(list);
+
+      var form = document.createElement("form");
+      form.className = "pl-add pl-add-day";
+      form.setAttribute("autocomplete", "off");
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.dir = "auto";
+      inp.placeholder = "مادة…";
+      inp.setAttribute("aria-label", "مادة يوم " + DAYS[i][0]);
+      var btn = document.createElement("button");
+      btn.type = "submit";
+      btn.textContent = "+";
+      btn.setAttribute("aria-label", "إضافة مادة");
+      form.appendChild(inp);
+      form.appendChild(btn);
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (addSubject(i, inp.value)) inp.value = "";
+      });
+      box.appendChild(form);
+      return box;
+    }
+
+    function renderDays() {
+      if (!daysBox) return;
+      var now = todayIdx();
+      shownDay = now;
+      if (dayNow) dayNow.textContent = DAYS[now][1];
+      daysBox.textContent = "";
+      for (var k = 0; k < 7; k++) {
+        var i = (now + k) % 7;
+        daysBox.appendChild(dayBox(i, now));
+      }
+    }
+
+    var openedAt = 0;
+    /* a tap on the tile also sends its click to whatever is under the finger once the
+       screen is up, which would focus a field and pull the keyboard open. Swallow the
+       rest of that one tap, and blur as a backstop. */
+    function swallowTap(ev) {
+      if (Date.now() - openedAt > 450) return;
+      var t = ev.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    }
+    document.addEventListener("mousedown", swallowTap, true);
+    document.addEventListener("touchstart", swallowTap, true);
+
+    function openPlanner() {
+      openedAt = Date.now();
+      var sel = document.querySelector('.tab[aria-selected="true"]');
+      var rid = sel && sel.id ? sel.id : "";
+      /* never come back to a screen that is a screen of its own: رجوع always lands on
+         the home page with a normal section, never on the dictionary or the interview */
+      if (!rid || rid === "tab-planner" || rid === "tab-dict" || rid === "tab-interview") rid = "tab-cyber";
+      returnTab = rid;
+      panel.hidden = false;
+      panel.classList.add("dict-screen");
+      document.documentElement.classList.add("dict-open", "pl-open");
+      document.body.classList.add("dict-open", "pl-open");
+      tile.setAttribute("aria-selected", "true");
+      try { panel.scrollTop = 0; } catch (e) {}
+      renderTasks();
+      renderDays();
+      /* no auto-focus: the keyboard opens only when he taps a field himself */
+      function dropFocus() {
+        var a = document.activeElement;
+        if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")) { try { a.blur(); } catch (e) {} }
+      }
+      dropFocus();
+      window.setTimeout(dropFocus, 120);
+      window.setTimeout(dropFocus, 420);
+    }
+
+    function closePlanner() {
+      panel.classList.remove("dict-screen");
+      panel.hidden = true;
+      document.documentElement.classList.remove("dict-open", "pl-open");
+      document.body.classList.remove("dict-open", "pl-open");
+      var back = document.getElementById(returnTab || "tab-cyber") || document.getElementById("tab-cyber");
+      if (back) back.click();
+    }
+
+    if (taskForm) taskForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (addTask(taskIn ? taskIn.value : "")) { if (taskIn) taskIn.value = ""; }
+    });
+
+    var lastTap = 0;
+    function openFromTile(ev) {
+      var now = Date.now();
+      if (now - lastTap < 500) return;
+      lastTap = now;
+      if (ev && ev.cancelable) { try { ev.preventDefault(); } catch (e) {} }
+      openPlanner();
+    }
+    tile.addEventListener("click", openFromTile);
+    tile.addEventListener("touchend", openFromTile, { passive: false });
+    tile.addEventListener("pointerup", function (ev) { if (ev.pointerType && ev.pointerType !== "mouse") openFromTile(ev); });
+    if (backBtn) backBtn.addEventListener("click", closePlanner);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !panel.hidden) { ev.preventDefault(); closePlanner(); }
+    });
+
+    /* the week moves on its own: check the day while the app stays open, and again
+       when he comes back to it */
+    window.setInterval(function () { if (todayIdx() !== shownDay) renderDays(); }, 60000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && todayIdx() !== shownDay) renderDays();
+    });
+
+    /* a restore from the backup writes straight into the phone's storage, so re-read
+       it here instead of trusting what was in memory when the app opened */
+    function refresh() {
+      loadPlanner();
+      renderTasks();
+      renderDays();
+    }
+    renderTasks();
+    renderDays();
+    window.__planner = {
+      open: openPlanner, close: closePlanner, render: renderDays, refresh: refresh,
+      tasks: function () { return tasks.slice(); },
+      sched: function () { return JSON.parse(JSON.stringify(sched)); }
+    };
+  })();
 </script>
 
 </body>
