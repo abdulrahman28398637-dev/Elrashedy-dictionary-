@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-27 15:09" />
+<meta name="app-build" content="2026-12-27 16:45" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2000,6 +2000,23 @@
     padding:0 14px 28px;
     overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
   }
+  /* v37: a theme can style .panel (the boy theme sets position:relative on it), and
+     that rule outranked the screen state, so in the boy theme the dictionary opened
+     as a section down the page instead of a screen of its own. The screen state now
+     wins over every theme. */
+  html[data-theme] .panel.dict-screen,
+  html[data-theme="boy"] .panel.dict-screen,
+  html[data-theme="girl"] .panel.dict-screen,
+  html[data-theme="boy"] .panel.dict-screen{
+    position:fixed !important; inset:0 !important; z-index:200 !important;
+    margin:0 !important; border:0 !important; border-radius:0 !important;
+    max-width:none !important; box-shadow:none !important;
+    background:var(--bg) !important;
+    overflow-y:auto !important;
+  }
+  html[data-theme="boy"] .panel.dict-screen::before,
+  html[data-theme="boy"] .panel.dict-screen::after{display:none !important}
+
   .panel.dict-screen .dict-top{
     position:sticky; top:0; z-index:3;
     display:flex; align-items:center; gap:10px; flex-wrap:nowrap;
@@ -2706,30 +2723,82 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-27 15:09";
+    var BUILD = "2026-12-27 16:45";
     var KEY = "vocab-build-reload-v1";
-    if (window.__buildStamp) return;
-    window.__buildStamp = BUILD;
+    /* keep the stamp available to the rest of the page, but never skip the check
+       itself: this is the only thing that decides whether the bar appears */
+    if (!window.__buildStamp) window.__buildStamp = BUILD;
     function stampIn(text) {
       var m = /<meta\s+name=["']app-build["']\s+content=["']([^"']+)["']/i.exec(String(text || ""));
       return m ? m[1] : "";
     }
+    /* only real typing holds the bar back; the splash and the sign-in gate sit on top
+       of the page anyway, so a bar behind them harms nothing */
     function typing() {
       try {
         var a = document.activeElement;
         if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && String(a.value || "").trim()) return true;
-        var g = document.getElementById("g-gate"); if (g && !g.hidden) return true;
-        var t = document.getElementById("trial-lock"); if (t && !t.hidden) return true;
-        var o = document.getElementById("opening"); if (o && !o.hidden && !o.classList.contains("op-hide")) return true;
       } catch (e) {}
       return false;
     }
+    function paintBuildLine() {
+      var sb = document.getElementById("sb-build");
+      if (sb) sb.textContent = BUILD;
+    }
+    paintBuildLine();
+    document.addEventListener("DOMContentLoaded", paintBuildLine);
     if (!window.fetch) return;
     if (location.protocol !== "http:" && location.protocol !== "https:") return;
+    /* ---- one tap lands on the newest build ----
+       تحديث stores the stamp it actually pulled and then opens a never-requested URL.
+       If the page that comes up is still older than that stamp (a cached or edge copy),
+       the newest bytes are fetched with the cache disabled and written over this
+       document, so one tap ends on the newest build instead of stepping through them.
+       Exactly one attempt per tap: if the site keeps serving something older, it stops
+       and says so rather than looping. */
+    var PEND = "vocab-upd-target";
+    function pendRead() { try { return JSON.parse(sessionStorage.getItem(PEND) || "null"); } catch (e) { return null; } }
+    function pendClear() { try { sessionStorage.removeItem(PEND); } catch (e) {} }
+    /* the bar's handle is defined further down the page, so wait for it instead of
+       assuming the app block has already run */
+    function stuckSoon() {
+      var n = 0;
+      (function again() {
+        if (window.__appUpdate && window.__appUpdate.stuck) { window.__appUpdate.stuck(); return; }
+        if (++n < 40) window.setTimeout(again, 150);
+      })();
+    }
+    function forceNewest(want) {
+      fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store", credentials: "same-origin" })
+        .then(function (r) { return r && r.ok ? r.text() : ""; })
+        .then(function (text) {
+          var got = stampIn(text);
+          if (got && got >= want && text.length > 2000) {
+            try { document.open(); document.write(text); document.close(); return; } catch (e) {}
+            try { location.replace(location.pathname + "?v=" + Date.now()); } catch (e2) {}
+            return;
+          }
+          stuckSoon();
+        })
+        .catch(function () { stuckSoon(); });
+    }
+    var pend = pendRead();
+    pendClear();
+    if (pend && pend.want && pend.want > BUILD) {
+      /* wait until this document has finished arriving before replacing it, or the
+         last bytes of the stale copy still on the wire would land in the new one */
+      if (document.readyState === "complete") {
+        forceNewest(pend.want);
+      } else {
+        window.addEventListener("load", function () { window.setTimeout(function () { forceNewest(pend.want); }, 30); });
+      }
+      return;
+    }
+
     var tries = 0;
     function check() {
       tries++;
-      var url = String(location.href).split("#")[0];
+      var url = location.pathname + "?nocache=" + Date.now();
       fetch(url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
         if (!res.ok) return "";
         if (!res.body || !res.body.getReader) return res.text();
@@ -2745,11 +2814,14 @@
         return step();
       }).then(function (text) {
         var site = stampIn(text);
-        if (!site || site === BUILD) return;
+        /* only a strictly newer build on the site is worth a bar: the same stamp, an
+           older copy served by a cache, or a fetch that gave nothing back are all
+           "no update" and must stay silent */
+        if (!site || site <= BUILD) return;
         /* never yank the screen while he is reading the opening or typing */
         if (typing()) { if (tries < 6) window.setTimeout(check, 3000); return; }
         /* the bar is only the offer now: the download starts when he taps تحديث */
-        if (typeof appUpdateShow === "function") appUpdateShow();
+        if (window.__appUpdate && window.__appUpdate.show) window.__appUpdate.show();
       }).catch(function () { if (tries < 3) window.setTimeout(check, 4000); });
     }
     window.setTimeout(check, 1600);
@@ -2872,7 +2944,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 15:09</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 16:45</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -2974,6 +3046,7 @@
     <span><span class="prompt">known:</span> <span class="val" id="sb-known">0</span></span>
     <span><span class="prompt">streak:</span> <span class="val" id="sb-streak">0d</span></span>
     <span><span class="prompt">scope:</span> <span class="val">device-only</span></span>
+    <span><span class="prompt">build:</span> <span class="val" id="sb-build">—</span></span>
   </div>
 </div>
 
@@ -6282,43 +6355,7 @@
      compares the page on screen with the page on the site: the etag's trailing hex is
      the file size, which only moves when the file itself moves, and the page knows
      its own size from its navigation entry. Same size, same build, no bar. */
-  var PAGE_URL = "https://abdulrahman28398637-dev.github.io/Elrashedy-dictionary-/";
   var PAGE_DISMISS_KEY = "vocab-page-dismissed";
-
-  function pageSizeOnScreen() {
-    try {
-      var nav = performance.getEntriesByType && performance.getEntriesByType("navigation");
-      if (nav && nav.length && nav[0].decodedBodySize) return nav[0].decodedBodySize;
-    } catch (e) {}
-    return 0;
-  }
-
-  function pageSizeOnSite() {
-    /* a query string makes the request miss every cache, and HEAD is not a GET so the
-       offline shell leaves it alone */
-    var url = PAGE_URL + "?v=" + Date.now();
-    var opts = { method: "HEAD", cache: "no-store" };
-    var ctrl = null, timer = 0;
-    if (typeof AbortController === "function") {
-      ctrl = new AbortController();
-      opts.signal = ctrl.signal;
-      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 7000);
-    }
-    return fetch(url, opts).then(function (res) {
-      if (timer) clearTimeout(timer);
-      if (!res || !res.ok) return 0;
-      var et = "";
-      try { et = res.headers.get("etag") || ""; } catch (e) { et = ""; }
-      var m = /-([0-9a-f]+)"?\s*$/i.exec(et);
-      if (m) return parseInt(m[1], 16) || 0;
-      /* no etag: only a plain, uncompressed length can be compared with the size of
-         the page on screen, otherwise the gzip length would look like a new build */
-      var enc = "", len = 0;
-      try { enc = res.headers.get("content-encoding") || ""; } catch (e) { enc = ""; }
-      try { len = parseInt(res.headers.get("content-length") || "0", 10) || 0; } catch (e) { len = 0; }
-      return enc ? 0 : len;
-    }).catch(function () { if (timer) clearTimeout(timer); return 0; });
-  }
 
   function appUpdatePaint() {
     var t = document.getElementById("app-update-text");
@@ -6363,7 +6400,12 @@
     if (num) num.textContent = v + "%";
   }
 
-  function updPull(url, onPct) {
+  function updStamp(text) {
+    var m = /<meta\s+name=["']app-build["']\s+content=["']([^"']+)["']/i.exec(String(text || ""));
+    return m ? m[1] : "";
+  }
+
+  function updPull(url, onPct, onHead) {
     return fetch(url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
       if (!res || !res.ok) return false;
       var total = 0;
@@ -6372,15 +6414,18 @@
         var len = parseInt(res.headers.get("content-length") || "0", 10) || 0;
         total = enc ? 0 : len;
       } catch (e) {}
-      if (!total) total = pageSizeOnScreen();
+      /* GitHub sends no content-length (chunked + gzip), so the size of the page on
+         screen stands in for it: builds are close in size and the bar still moves */
+      if (!total) total = (document.documentElement.outerHTML || "").length;
       if (!res.body || !res.body.getReader) {
         return res.text().then(function () { onPct(100); return true; });
       }
-      var reader = res.body.getReader(), got = 0;
+      var reader = res.body.getReader(), got = 0, head = "", dec = new TextDecoder();
       function step() {
         return reader.read().then(function (r) {
-          if (r.done) return true;
+          if (r.done) { if (onHead) onHead(head); return true; }
           got += r.value.length;
+          if (head.length < 70000) { try { head += dec.decode(r.value, { stream: true }); } catch (e) {} }
           if (total) onPct(Math.min(99, got * 100 / total));
           return step();
         });
@@ -6391,41 +6436,72 @@
 
   function updRun() {
     if (updBusy) return;
+    var BUILD = window.__buildStamp || "";
     updBusy = true;
     var bar = document.getElementById("app-update-bar");
     var txt = document.getElementById("app-update-text");
     var go = document.getElementById("app-update-go");
     var x = document.getElementById("app-update-x");
-    var url = location.origin + location.pathname + "?v=" + Date.now();
+    var pullUrl = location.origin + location.pathname + "?nocache=" + Date.now();
     if (bar) bar.hidden = false;
     if (go) go.hidden = true;
     if (x) x.hidden = true;
     if (txt) txt.textContent = T("Updating the app…", "بنحدّث التطبيق… ");
     updProgressUi(true); updSetPct(0);
-    updPull(url, updSetPct).then(function (ok) {
+    var pulled = "";
+    updPull(pullUrl, updSetPct, function (t) { pulled = t; }).then(function (ok) {
+      var site = updStamp(pulled);
+      /* the page that came down must really be a newer build; if the site handed back
+         the build he already has, say so instead of reloading in a circle */
+      if (ok && site && site <= BUILD) {
+        if (txt) txt.textContent = T("The site is still sending the build you already have. Try again in a minute.",
+                                     "الموقع لسه بيبعت نفس النسخة اللي عندك. جرّب تحديث تاني بعد دقيقة.");
+        if (go) go.hidden = false;
+        if (x) x.hidden = false;
+        updProgressUi(false);
+        updBusy = false;
+        return;
+      }
       if (txt) txt.textContent = ok
-        ? T("Update ready — opening the new build…", "التحديث جاهز — بنفتح النسخة الجديدة…")
-        : T("Opening the new build…", "بنفتح النسخة الجديدة…");
+        ? T("Update ready — opening the newest build…", "التحديث جاهز — بنفتح آخر نسخة…")
+        : T("Opening the newest build…", "بنفتح آخر نسخة…");
       updSetPct(100);
+      /* one tap must land on the newest build, never one build at a time: remember the
+         stamp that was actually pulled, then open a URL that has never been requested
+         before, so neither the browser cache nor the site's ten-minute cache can hand
+         back an older copy. The boot check finishes the job if one still slips through. */
+      try {
+        if (site) sessionStorage.setItem("vocab-upd-target", JSON.stringify({ want: site, at: Date.now() }));
+      } catch (e) {}
+      var navUrl = location.origin + location.pathname + "?v=" + Date.now();
       window.setTimeout(function () {
-        try { location.replace(url); } catch (e) {
+        try { location.replace(navUrl); } catch (e) {
           try { location.reload(); } catch (e2) {}
         }
       }, ok ? 340 : 60);
     });
   }
 
-  function appUpdateCheck() {
+
+  /* the site kept serving something older than the build that was already pulled:
+     stop after one attempt instead of stepping through builds, and say so */
+  function updStuck() {
     var bar = document.getElementById("app-update-bar");
-    if (!bar || !window.fetch) return;
-    try { if (sessionStorage.getItem(PAGE_DISMISS_KEY) === "1") return; } catch (e) {}
-    var here = pageSizeOnScreen();
-    if (!here) return;
-    pageSizeOnSite().then(function (there) {
-      if (!there || there === here) return;   /* same file, same build: nothing to say */
-      appUpdateShow();
-    }).catch(function () {});
+    var txt = document.getElementById("app-update-text");
+    var go = document.getElementById("app-update-go");
+    var x = document.getElementById("app-update-x");
+    if (bar) bar.hidden = false;
+    if (txt) txt.textContent = T("The site is still sending an older build. Tap refresh again in a minute.",
+                                 "الموقع لسه بيبعت نسخة أقدم. دوس تحديث تاني بعد دقيقة.");
+    if (go) go.hidden = false;
+    if (x) x.hidden = false;
+    updProgressUi(false);
+    updBusy = false;
   }
+
+  /* the stamp check lives in its own script block above and reaches the bar through
+     this handle, because everything in this file sits inside one app scope */
+  window.__appUpdate = { show: appUpdateShow, hide: appUpdateHide, paint: appUpdatePaint, run: updRun, stuck: updStuck };
 
   (function appUpdateWire() {
     var go = document.getElementById("app-update-go");
@@ -6443,7 +6519,6 @@
         if (bar && !bar.hidden) appUpdatePaint();
       }, 80);
     });
-    setTimeout(appUpdateCheck, 2500);
   })();
 
   /* ================= دليل الاستخدام — a plain-language booklet =================
@@ -6641,7 +6716,7 @@
       items: [
         { icon: "download", name: ["شريط التحديث", "The update bar"], text: ["بيظهر تحت شريط الفترة المجانية لما تبقى فيه نسخة أحدث، وفيه شريط تحميل بيوريك النسبة بتطلع لحد ١٠٠٪، وبعدها بيفتح النسخة الجديدة لوحده.", "It appears under the free-period bar when a newer build exists, with a progress bar that climbs to 100%, then it opens the new build by itself."] },
         { icon: "phone", name: ["زرار تحديث", "The Update button"], text: ["لما تدوس «تحديث»، شريط تاني بيظهر تحت الزرار وفيه نسبة مكتوبة بالنسبة المية بتطلع من ٠٪ لحد ١٠٠٪ وانت بتستنى، وبعدها الصفحة بتفتح النسخة الجديدة لوحدها. النسبة دي حقيقية — بتتحسب من حجم النسخة اللي بتنزل فعلاً.", "When you tap «تحديث», a bar appears under the button with a percentage that climbs from 0% to 100% while it downloads, then the page opens the new build by itself. That number is real, worked out from how much of the new build has actually arrived."] },
-        { icon: "check", name: ["بعد التحديث", "After updating"], text: ["الشريط بيختفي لوحده أول ما تكون على آخر نسخة، ومش بيرجع تاني. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني. مفيش ملفات APK بتتحمّل خلاص، فمش هتلاقي نسخ مكررة في التحميلات.", "The bar disappears by itself once you are on the newest build and does not come back. If you are not ready, tap ✕ and it stays away until you reopen the app. No APK files are downloaded any more, so no duplicate copies pile up in your Downloads."] }
+        { icon: "check", name: ["بعد التحديث", "After updating"], text: ["ضغطة واحدة على «تحديث» بترميك على آخر نسخة نازلة على طول، مش نسخة ورا نسخة. الشريط بيختفي لوحده أول ما تكون على آخر نسخة، ومش بيرجع تاني. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني. مفيش ملفات APK بتتحمّل خلاص، فمش هتلاقي نسخ مكررة في التحميلات.", "One tap on Refresh lands you on the newest build deployed, not one build at a time. The bar disappears by itself once you are on the newest build and does not come back. If you are not ready, tap ✕ and it stays away until you reopen the app. No APK files are downloaded any more, so no duplicate copies pile up in your Downloads."] }
       ]
     },
     {
@@ -13250,6 +13325,43 @@
 
   var dictBackBtn = document.getElementById("dict-back");
   if (dictBackBtn) dictBackBtn.addEventListener("click", function () { closeDict(); });
+
+  /* v36: whatever path makes the dictionary panel visible — the tile, an old inline
+     handler, a restored section — it must land on its own full screen, never as a
+     section inside the page. Watches the panel itself, so no handler can win over it. */
+  (function dictAlwaysScreen() {
+    function promote() {
+      if (!dictEl.panel || dictEl.panel.hidden) return;
+      if (dictEl.panel.classList.contains("dict-screen")) return;
+      dictEl.panel.classList.add("dict-screen");
+      document.documentElement.classList.add("dict-open");
+      document.body.classList.add("dict-open");
+      try { dictEl.panel.scrollTop = 0; } catch (e) {}
+      dictRender();
+      dictLoad().then(dictRender).catch(function () {});
+    }
+    promote();
+    if (window.MutationObserver && dictEl.panel) {
+      new MutationObserver(promote).observe(dictEl.panel, { attributes: true, attributeFilter: ["hidden", "class"] });
+    }
+  })();
+
+  /* the tile also answers a real touch directly, in case a tap on the phone is
+     swallowed by the row's own scrolling before a click is synthesised */
+  (function dictTileTouch() {
+    var tile = document.getElementById("tab-dict");
+    if (!tile) return;
+    var last = 0;
+    function open(ev) {
+      var now = Date.now();
+      if (now - last < 500) return;
+      last = now;
+      if (ev && ev.cancelable) { try { ev.preventDefault(); } catch (e) {} }
+      showDict();
+    }
+    tile.addEventListener("touchend", open, { passive: false });
+    tile.addEventListener("pointerup", function (ev) { if (ev.pointerType && ev.pointerType !== "mouse") open(ev); });
+  })();
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" && dictEl.panel && !dictEl.panel.hidden && dictEl.panel.classList.contains("dict-screen")) {
       ev.preventDefault();
