@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-27 00:44" />
+<meta name="app-build" content="2026-12-27 14:56" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2532,7 +2532,7 @@
   /* app update: same bar shape as the notice above it, quieter colour, shown only when this page is older than the site */
   .app-update-bar{
     position:relative;z-index:59;
-    display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:nowrap;
+    display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:0;
     padding:7px 12px 8px;margin:0;
     border-bottom:1px solid #1f6f68;
     background:linear-gradient(180deg,#0c2b29 0%,#08201f 55%,#061a19 100%);
@@ -2540,6 +2540,7 @@
     font-family:var(--sans);color:#e8fffb;text-align:center;
   }
   .app-update-bar[hidden]{display:none !important}
+  .app-update-bar .aub-row{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:nowrap}
   .app-update-bar .aub-glyph{flex:0 0 auto;width:16px;height:16px;color:#4fe0cf;filter:drop-shadow(0 0 6px rgba(46,196,182,.6))}
   .app-update-bar .aub-text{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(11.5px,3.3vw,13.5px);font-weight:700;line-height:1.4;text-shadow:0 1px 0 rgba(0,24,22,.6)}
   .app-update-bar .aub-go{
@@ -2553,6 +2554,11 @@
     padding:6px 4px;cursor:pointer;
   }
   .app-update-bar .aub-x:hover{color:#d6fffa}
+  .app-update-bar .aub-progress{display:flex;align-items:center;gap:8px;margin:3px 0 1px;direction:ltr}
+  .app-update-bar .aub-progress[hidden]{display:none !important}
+  .app-update-bar .aub-track{position:relative;flex:1 1 auto;height:7px;border-radius:99px;background:rgba(46,196,182,.16);overflow:hidden}
+  .app-update-bar .aub-track > i{display:block;height:100%;width:2%;border-radius:99px;background:linear-gradient(90deg,#3ad6c6,#7ef0d8);transition:width .18s linear}
+  .app-update-bar .aub-pct{flex:0 0 auto;font-family:var(--mono);font-size:11px;color:#bff7ee;min-width:34px;text-align:right}
 </style>
 
 <!-- free-period notice: fixed fiery look, the same in every skin, stays on top while scrolling -->
@@ -2566,10 +2572,16 @@
 
 <!-- app update: appears only when the page on the site is not the page you are looking at -->
 <div class="app-update-bar" id="app-update-bar" role="status" aria-live="polite" hidden>
+  <div class="aub-row">
   <svg class="aub-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.35-5.65M20 4.2v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <p class="aub-text" id="app-update-text" dir="auto">فيه نسخة أحدث من التطبيق على موقعك.</p>
   <button type="button" class="aub-go" id="app-update-go">تحديث</button>
   <button type="button" class="aub-x" id="app-update-x" aria-label="إغلاق">&#10005;</button>
+  </div>
+  <div class="aub-progress" id="app-update-progress" hidden>
+    <span class="aub-track"><i id="app-update-fill"></i></span>
+    <b class="aub-pct" id="app-update-pct">0%</b>
+  </div>
 </div>
 
 
@@ -2672,7 +2684,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-27 00:44";
+    var BUILD = "2026-12-27 14:56";
     var KEY = "vocab-build-reload-v1";
     if (window.__buildStamp) return;
     window.__buildStamp = BUILD;
@@ -2720,7 +2732,8 @@
         if (!site || site === BUILD) return;
         /* never yank the screen while he is reading the opening or typing */
         if (typing()) { if (tries < 6) window.setTimeout(check, 3000); return; }
-        reloadTo(site);
+        /* the bar is only the offer now: the download starts when he taps تحديث */
+        if (typeof appUpdateShow === "function") appUpdateShow();
       }).catch(function () { if (tries < 3) window.setTimeout(check, 4000); });
     }
     window.setTimeout(check, 1600);
@@ -2843,7 +2856,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 00:44</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 14:56</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -6292,6 +6305,80 @@
     bar.hidden = false;
   }
 
+  /* ---- the download behind the تحديث button ----
+     Tapping تحديث pulls the new page down for real and reports the bytes as they
+     arrive, so the bar under the button shows a true percentage and not an animation.
+     Content-Length is the total; when the size is not exposed (a compressed or
+     chunked response) the page's own size stands in for it, and if even that is
+     missing the bar still fills as the body lands. At 100% the page swaps to the
+     new build. */
+  var updBusy = false;
+
+  function updProgressUi(on) {
+    var box = document.getElementById("app-update-progress");
+    if (box) box.hidden = !on;
+  }
+
+  function updSetPct(pct) {
+    var fill = document.getElementById("app-update-fill");
+    var num = document.getElementById("app-update-pct");
+    var v = Math.max(2, Math.min(100, Math.round(pct)));
+    if (fill) fill.style.width = v + "%";
+    if (num) num.textContent = v + "%";
+  }
+
+  function updPull(url, onPct) {
+    return fetch(url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
+      if (!res || !res.ok) return false;
+      var total = 0;
+      try {
+        var enc = res.headers.get("content-encoding") || "";
+        var len = parseInt(res.headers.get("content-length") || "0", 10) || 0;
+        total = enc ? 0 : len;
+      } catch (e) {}
+      if (!total) total = pageSizeOnScreen();
+      if (!res.body || !res.body.getReader) {
+        return res.text().then(function () { onPct(100); return true; });
+      }
+      var reader = res.body.getReader(), got = 0;
+      function step() {
+        return reader.read().then(function (r) {
+          if (r.done) return true;
+          got += r.value.length;
+          if (total) onPct(Math.min(99, got * 100 / total));
+          return step();
+        });
+      }
+      return step().then(function () { onPct(100); return true; });
+    }).catch(function () { return false; });
+  }
+
+  function updRun() {
+    if (updBusy) return;
+    updBusy = true;
+    var bar = document.getElementById("app-update-bar");
+    var txt = document.getElementById("app-update-text");
+    var go = document.getElementById("app-update-go");
+    var x = document.getElementById("app-update-x");
+    var url = location.origin + location.pathname + "?v=" + Date.now();
+    if (bar) bar.hidden = false;
+    if (go) go.hidden = true;
+    if (x) x.hidden = true;
+    if (txt) txt.textContent = T("Updating the app…", "بنحدّث التطبيق… ");
+    updProgressUi(true); updSetPct(0);
+    updPull(url, updSetPct).then(function (ok) {
+      if (txt) txt.textContent = ok
+        ? T("Update ready — opening the new build…", "التحديث جاهز — بنفتح النسخة الجديدة…")
+        : T("Opening the new build…", "بنفتح النسخة الجديدة…");
+      updSetPct(100);
+      window.setTimeout(function () {
+        try { location.replace(url); } catch (e) {
+          try { location.reload(); } catch (e2) {}
+        }
+      }, ok ? 340 : 60);
+    });
+  }
+
   function appUpdateCheck() {
     var bar = document.getElementById("app-update-bar");
     if (!bar || !window.fetch) return;
@@ -6307,12 +6394,7 @@
   (function appUpdateWire() {
     var go = document.getElementById("app-update-go");
     var x = document.getElementById("app-update-x");
-    if (go) go.addEventListener("click", function () {
-      appUpdateHide();
-      /* one reload pulls the newest page; when it lands, the sizes match and the bar
-         stays away for good */
-      setTimeout(function () { try { location.reload(); } catch (e) {} }, 120);
-    });
+    if (go) go.addEventListener("click", function () { updRun(); });
     if (x) x.addEventListener("click", function () {
       try { sessionStorage.setItem(PAGE_DISMISS_KEY, "1"); } catch (e) {}
       appUpdateHide();
@@ -6405,6 +6487,7 @@
       lead: ["قاموس كبير جوه التطبيق بيدوّر في الاتجاهين: تكتب إنجليزي يجيلك العربي، وتكتب عربي يجيلك الكلمة الإنجليزي. وأول مرة بس بينزّل بياناته مرة واحدة، وبعدها بيشتغل من غير نت.",
         "A big dictionary inside the app that works both ways: type English and its Arabic meaning comes back, type Arabic and the English word comes back. It downloads its data once, then works with no internet."],
       items: [
+        { icon: "phone", name: ["يفتح على شاشة لوحده", "It opens its own screen"], text: ["دوس على تاب «Fire Dictionary» في صف التابات، والقاموس بيفتح لوحده على شاشة كاملة فيها البحث والنتايج. زرار «رجوع» اللي فوق بيرجّعك لنفس مكانك في الصفحة، والشاشة بتفضل شغالة حتى لو الكيبورد طلع.", "Tap the Fire Dictionary tab in the section row and the dictionary opens on its own full screen with the search and the results. The back button at the top returns you to your page, and the screen keeps working even with the keyboard up."] },
         { icon: "search", name: ["تكتب إنجليزي", "Type in English"], text: ["اكتب أول حروف الكلمة الإنجليزي، والنتايج تظهر وانت بتكتب. تحت كل كلمة معناها بالعربي، ولو القاموس عنده تعريف إنجليزي بيبان كمان.", "Type the first letters of an English word and results appear as you type. Each word carries its Arabic meaning, and an English definition when the dictionary has one."] },
         { icon: "globe", name: ["تكتب عربي", "Type in Arabic"], text: ["اكتب الكلمة بالعربي وهيوريك الكلمة الإنجليزي اللي معناها كده. لو مفيش نتيجة، جرّب كلمة واحدة بس ومن غير «ال».", "Type an Arabic word and it shows the English word with that meaning. If nothing comes back, try one word only and drop the leading al."] },
         { icon: "check", name: ["علامة AR و EN", "The AR and EN marks"], text: ["جنب كل نتيجة علامة صغيرة: AR معناها إن الكلمة جات من ناحية المعنى العربي، و EN معناها إنها جات من ناحية الكلمة الإنجليزي. وكل نتيجة مكتوب جنبها اسم القاموس اللي جابت الكلمة.", "Every result carries a small mark: AR means it was found through the Arabic meaning, EN means it was found through the English word. The name of the dictionary it came from is written beside it too."] },
@@ -6520,8 +6603,8 @@
       lead: ["لما ينزل نسخة أحدث من التطبيق على موقعك، هتلاقي شريط صغير ظهر فوق لوحده.",
         "When a newer version of the app lands on your site, a small bar appears on its own at the top."],
       items: [
-        { icon: "download", name: ["شريط التحديث", "The update bar"], text: ["بيظهر تحت شريط الفترة المجانية، وبيقولك فيه نسخة أحدث.", "It shows under the free-period bar and tells you a newer version exists."] },
-        { icon: "phone", name: ["زرار تحديث", "The Update button"], text: ["التطبيق اللي على شاشتك بيفتح صفحة الموقع نفسها كل مرة، فأي تعديل بنعمله بيوصلك أول ما تفتح التطبيق وانت متصل — من غير ما تنزّل أي ملف. الشريط مش بيظهر غير لو النسخة اللي عندك قديمة، وساعتها دوس تحديث وهيرجع لآخر نسخة لوحده.", "The app on your home screen opens the live page every time, so any change reaches you the next time you open it online, with no file to download. The bar only appears if the copy you are looking at is old, and tapping Update brings back the newest one."] },
+        { icon: "download", name: ["شريط التحديث", "The update bar"], text: ["بيظهر تحت شريط الفترة المجانية لما تبقى فيه نسخة أحدث، وفيه شريط تحميل بيوريك النسبة بتطلع لحد ١٠٠٪، وبعدها بيفتح النسخة الجديدة لوحده.", "It appears under the free-period bar when a newer build exists, with a progress bar that climbs to 100%, then it opens the new build by itself."] },
+        { icon: "phone", name: ["زرار تحديث", "The Update button"], text: ["لما تدوس «تحديث»، شريط تاني بيظهر تحت الزرار وفيه نسبة مكتوبة بالنسبة المية بتطلع من ٠٪ لحد ١٠٠٪ وانت بتستنى، وبعدها الصفحة بتفتح النسخة الجديدة لوحدها. النسبة دي حقيقية — بتتحسب من حجم النسخة اللي بتنزل فعلاً.", "When you tap «تحديث», a bar appears under the button with a percentage that climbs from 0% to 100% while it downloads, then the page opens the new build by itself. That number is real, worked out from how much of the new build has actually arrived."] },
         { icon: "check", name: ["بعد التحديث", "After updating"], text: ["الشريط بيختفي لوحده أول ما تكون على آخر نسخة، ومش بيرجع تاني. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني. مفيش ملفات APK بتتحمّل خلاص، فمش هتلاقي نسخ مكررة في التحميلات.", "The bar disappears by itself once you are on the newest build and does not come back. If you are not ready, tap ✕ and it stays away until you reopen the app. No APK files are downloaded any more, so no duplicate copies pile up in your Downloads."] }
       ]
     },
