@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-27 22:20" />
+<meta name="app-build" content="2026-12-27 23:05" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2723,7 +2723,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-27 22:20";
+    var BUILD = "2026-12-27 23:05";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -2782,8 +2782,28 @@
         })
         .catch(function () { stuckSoon(); });
     }
+    /* once an update has landed, name the build he is on: a download that came down
+       incomplete then shows itself instead of leaving him on a page that looks empty */
+    function landedLine(stamp) {
+      var n = 0;
+      (function put() {
+        var t = document.getElementById("toast");
+        var op = document.getElementById("opening");
+        var covered = op && !op.hidden && !op.classList.contains("op-hide");
+        if (!t || covered) { if (++n < 90) window.setTimeout(put, 400); return; }
+        var en = false;
+        try { en = (localStorage.getItem("vocab-lang-v1") || "") === "en"; } catch (e) {}
+        t.textContent = (en ? "The new build is ready · build " : "النسخة الجديدة جاهزة · build ") + stamp;
+        t.className = "toast show";
+        window.setTimeout(function () {
+          if (t.className.indexOf("show") > -1) t.className = "toast";
+        }, 4200);
+      })();
+    }
+
     var pend = pendRead();
     pendClear();
+    if (pend && pend.want && pend.want <= BUILD) landedLine(BUILD);
     if (pend && pend.want && pend.want > BUILD) {
       /* wait until this document has finished arriving before replacing it, or the
          last bytes of the stale copy still on the wire would land in the new one */
@@ -2967,7 +2987,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 22:20</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-27 23:05</span></div>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -6512,6 +6532,19 @@
     return m ? m[1] : "";
   }
 
+  /* a copy that is not a whole page must never be cached or opened: the worker would
+     then serve half a document, which paints the background and nothing else */
+  function updComplete(text) {
+    var t = String(text || "");
+    if (!t) return false;
+    var end = t.replace(/\s+$/, "");
+    if (end.slice(-7).toLowerCase() !== "</html>") return false;
+    if (!updStamp(t)) return false;
+    var onScreen = (document.documentElement.outerHTML || "").length;
+    if (onScreen && t.length < onScreen * 0.5) return false;
+    return true;
+  }
+
   function updPull(url, onPct, onHead) {
     return fetch(url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
       if (!res || !res.ok) return false;
@@ -6525,14 +6558,21 @@
          screen stands in for it: builds are close in size and the bar still moves */
       if (!total) total = (document.documentElement.outerHTML || "").length;
       if (!res.body || !res.body.getReader) {
-        return res.text().then(function () { onPct(100); return true; });
+        return res.text().then(function (t) { if (onHead) onHead(t); onPct(100); return true; });
       }
-      var reader = res.body.getReader(), got = 0, head = "", dec = new TextDecoder();
+      /* every chunk is kept, not just the first few: the whole page is what gets handed
+         to the worker, and anything shorter than the whole page is refused below */
+      var reader = res.body.getReader(), got = 0, parts = [], dec = new TextDecoder();
       function step() {
         return reader.read().then(function (r) {
-          if (r.done) { if (onHead) onHead(head); return true; }
+          if (r.done) {
+            var text = parts.join("");
+            try { text += dec.decode(); } catch (e) {}
+            if (onHead) onHead(text);
+            return true;
+          }
           got += r.value.length;
-          if (head.length < 70000) { try { head += dec.decode(r.value, { stream: true }); } catch (e) {} }
+          try { parts.push(dec.decode(r.value, { stream: true })); } catch (e) {}
           if (total) onPct(Math.min(99, got * 100 / total));
           return step();
         });
@@ -6569,6 +6609,15 @@
         updBusy = false;
         return;
       }
+      if (ok && !updComplete(pulled)) {
+        if (txt) txt.textContent = T("The download did not finish. Tap Refresh to try again.",
+                                     "التحميل مكملش. دوس تحديث تاني.");
+        if (go) go.hidden = false;
+        if (x) x.hidden = false;
+        updProgressUi(false);
+        updBusy = false;
+        return;
+      }
       if (txt) txt.textContent = ok
         ? T("Update ready — opening the newest build…", "التحديث جاهز — بنفتح آخر نسخة…")
         : T("Opening the newest build…", "بنفتح آخر نسخة…");
@@ -6589,7 +6638,7 @@
       /* hand the copy that just came down to the offline cache first, so the single
          reload is served the new build even with no network. If the worker does not
          answer, the reload happens anyway and the boot check finishes the job. */
-      if (pulled) {
+      if (pulled && updComplete(pulled)) {
         try {
           var ctrl = navigator.serviceWorker && navigator.serviceWorker.controller;
           if (ctrl && window.MessageChannel) {
@@ -6854,7 +6903,7 @@
       items: [
         { icon: "download", name: ["شريط التحديث", "The update bar"], text: ["بيظهر تحت شريط الفترة المجانية لما تبقى فيه نسخة أحدث، وفيه شريط تحميل بيوريك النسبة بتطلع لحد ١٠٠٪، وبعدها بيفتح النسخة الجديدة لوحده.", "It appears under the free-period bar when a newer build exists, with a progress bar that climbs to 100%, then it opens the new build by itself."] },
         { icon: "phone", name: ["زرار تحديث", "The Update button"], text: ["لما تدوس «تحديث»، شريط تاني بيظهر تحت الزرار وفيه نسبة مكتوبة بالنسبة المية بتطلع من ٠٪ لحد ١٠٠٪ وانت بتستنى، وبعدها الصفحة بتفتح النسخة الجديدة لوحدها. النسبة دي حقيقية — بتتحسب من حجم النسخة اللي بتنزل فعلاً.", "When you tap «تحديث», a bar appears under the button with a percentage that climbs from 0% to 100% while it downloads, then the page opens the new build by itself. That number is real, worked out from how much of the new build has actually arrived."] },
-        { icon: "check", name: ["بعد التحديث", "After updating"], text: ["ضغطة واحدة على «تحديث» بترميك على آخر نسخة نازلة على طول، مش نسخة ورا نسخة. الشريط بيختفي لوحده أول ما تكون على آخر نسخة، ومش بيرجع تاني. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني. مفيش ملفات APK بتتحمّل خلاص، فمش هتلاقي نسخ مكررة في التحميلات.", "One tap on Refresh lands you on the newest build deployed, not one build at a time. The bar disappears by itself once you are on the newest build and does not come back. If you are not ready, tap ✕ and it stays away until you reopen the app. No APK files are downloaded any more, so no duplicate copies pile up in your Downloads."] }
+        { icon: "check", name: ["بعد التحديث", "After updating"], text: ["أول ما النسخة الجديدة تفتح، رسالة صغيرة بتقولك «النسخة الجديدة جاهزة» وجنبها رقم النسخة اللي انت عليها دلوقتي. ولو التحميل مكملش لآخره، التطبيق مش بيفتح نص نسخة ومش بيحفظها: بيقولك «التحميل مكملش. دوس تحديث تاني» وتفضل على نسختك الشغالة. ضغطة واحدة على «تحديث» بترميك على آخر نسخة نازلة على طول، مش نسخة ورا نسخة. الشريط بيختفي لوحده أول ما تكون على آخر نسخة، ومش بيرجع تاني. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني. مفيش ملفات APK بتتحمّل خلاص، فمش هتلاقي نسخ مكررة في التحميلات.", "As soon as the new build opens, a small message says the new build is ready and names the build you are on. If a download does not finish, the app never opens or keeps half a page: it says the download did not finish, asks you to tap Refresh again, and leaves you on the copy that works. One tap on Refresh lands you on the newest build deployed, not one build at a time. The bar disappears by itself once you are on the newest build and does not come back. If you are not ready, tap ✕ and it stays away until you reopen the app. No APK files are downloaded any more, so no duplicate copies pile up in your Downloads."] }
       ]
     },
     {
