@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-28 02:32" />
+<meta name="app-build" content="2026-12-28 05:10" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -1652,6 +1652,8 @@
     margin:0;padding:9px 11px;border-radius:8px;border:1px solid #6d2a37;background:#170e12;
     color:#ffd9df;font-size:13px;line-height:1.45;
   }
+  /* a count mismatch is not an error: it only says how the lines will pair up */
+  .bulk-warn.note{border-color:var(--teal-deep);background:rgba(46,196,182,.09);color:var(--ink)}
   /* the type he wrote after the double slash sits right under the meaning */
   .bulk-row .bpos{
     grid-column:2;grid-row:3;justify-self:start;font-family:var(--mono);font-size:10.5px;
@@ -2119,6 +2121,7 @@
   .g-acc .g-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.45;color:var(--ink)}
   .g-acc .g-t b{display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink-mute);margin-top:2px;word-break:break-all}
   .g-acc .g-acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+  .g-acc .g-acc-row + .g-acc-row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-2)}
   .g-acc .g-acts[hidden]{display:none !important}
   .g-acc .io-note{margin:8px 0 0}
   .g-acc .g-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid var(--line-2)}
@@ -3212,6 +3215,16 @@
   </div>
 </div>
 
+<!-- cache reminder: appears on its own once three hours have passed since the last clear -->
+<div class="app-update-bar app-cache-bar" id="app-cache-bar" role="status" aria-live="polite" hidden>
+  <div class="aub-row">
+  <svg class="aub-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.35-5.65M20 4.2v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <p class="aub-text" id="app-cache-text" dir="auto">عدّت ٣ ساعات على آخر مسح للكاش. نمسح ملفات التطبيق المؤقتة؟ كلماتك وملاحظاتك مش هتتأثر.</p>
+  <button type="button" class="aub-go" id="app-cache-go">مسح الكاش</button>
+  <button type="button" class="aub-x" id="app-cache-x" aria-label="مش دلوقتي">&#10005;</button>
+  </div>
+</div>
+
 
 <!-- opening sequence: three steps, shown on every open (Arabic RTL on steps 1-2, English LTR on step 3) -->
 <div id="opening" dir="ltr" lang="en" role="dialog" aria-modal="true" aria-label="Opening" tabindex="-1">
@@ -3312,7 +3325,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-28 02:32";
+    var BUILD = "2026-12-28 05:10";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3453,6 +3466,13 @@
     window.setTimeout(check, 1200);
     /* coming back to the app is a fresh look at the site */
     window.addEventListener("pageshow", function () { window.setTimeout(function () { check(true); }, 300); });
+    /* and while the app stays open: a build published in the meantime is offered within
+       a minute and a half, and the app still never reloads itself - the bar only appears */
+    window.setInterval(function () {
+      if (document.hidden) return;
+      if (busy) return;
+      check(false);
+    }, 90000);
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) window.setTimeout(function () { check(true); }, 300);
     });
@@ -3576,7 +3596,13 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 02:32</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 05:10</span></div>
+      <div class="g-acc-row" id="cache-row">
+        <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
+        <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
+        <button type="button" class="btn small" id="cache-clear">مسح الكاش</button>
+      </div>
+      <p class="io-note" id="cache-note" role="status">مسح الكاش بيشيل ملفات التطبيق المؤقتة بس. كلماتك وملاحظاتك وإعداداتك وصورك مش هتتأثر.</p>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -7256,10 +7282,17 @@
         try {
           var ctrl = navigator.serviceWorker && navigator.serviceWorker.controller;
           if (ctrl && window.MessageChannel) {
-            var ch = new MessageChannel(), moved = false;
-            ch.port1.onmessage = function () { if (moved) return; moved = true; goToNew(); };
-            ctrl.postMessage({ type: "PUT", url: location.pathname, body: pulled }, [ch.port2]);
-            window.setTimeout(function () { if (!moved) { moved = true; goToNew(); } }, 2500);
+            /* an update must not leave an old page or an old worker cache behind: the
+               cached app files go first, then the copy that just came down is stored in
+               their place. Only the app's own shell lives in those caches - words, notes,
+               images and settings sit in IndexedDB and localStorage and are not touched. */
+            updClearShell().then(function () {
+              var ch = new MessageChannel(), moved = false;
+              ch.port1.onmessage = function () { if (moved) return; moved = true; goToNew(); };
+              try { ctrl.postMessage({ type: "PUT", url: location.pathname, body: pulled }, [ch.port2]); }
+              catch (e) { moved = true; goToNew(); return; }
+              window.setTimeout(function () { if (!moved) { moved = true; goToNew(); } }, 2500);
+            });
             return;
           }
         } catch (e) {}
@@ -7285,6 +7318,133 @@
     updBusy = false;
   }
 
+  /* ---- مسح الكاش: the cached app files, and nothing else ----
+     The notebook lives in IndexedDB, the settings in localStorage and the pictures inside
+     the notebook. The Cache API holds only the app's own shell (index.html, manifest.json),
+     so deleting those caches cannot touch a word, a note, an image or a setting. The fresh
+     page is fetched before anything is deleted: a phone with no network keeps the shell it
+     already has instead of being left with nothing to open. */
+  function updClearShell() {
+    return new Promise(function (done) {
+      try {
+        if (!window.caches || !caches.keys) { done(false); return; }
+        caches.keys().then(function (keys) {
+          var mine = keys.filter(function (k) { return /elrashedy/i.test(String(k)); });
+          return Promise.all(mine.map(function (k) { return caches.delete(k); }));
+        }).then(function () { done(true); }).catch(function () { done(false); });
+      } catch (e) { done(false); }
+    });
+  }
+
+  function cachePaint(msg) {
+    var t = document.getElementById("cache-title");
+    var sub = document.getElementById("cache-sub");
+    var b = document.getElementById("cache-clear");
+    var n = document.getElementById("cache-note");
+    if (t) t.textContent = T("Clear cache", "مسح الكاش");
+    if (sub) sub.textContent = T("cached app files only", "ملفات التطبيق المؤقتة بس");
+    if (b) b.textContent = T("Clear cache", "مسح الكاش");
+    if (n) n.textContent = msg || T("Clearing the cache removes the app's cached files only. Your words, notes, settings and pictures are not touched.",
+                                    "مسح الكاش بيشيل ملفات التطبيق المؤقتة بس. كلماتك وملاحظاتك وإعداداتك وصورك مش هتتأثر.");
+  }
+
+  /* ---- the three-hour rhythm ----
+     He should not have to remember the button. The last clear is remembered on the device,
+     and once three hours have gone by the same kind of bar asks him, in his own language,
+     with the promise that his words and notes are not touched. Nothing is ever cleared
+     without his tap, and ✕ snoozes it for a while instead of resetting the clock. */
+  var CACHE_CLEARED_KEY = "vocab-cache-cleared-at";
+  var CACHE_SNOOZE_KEY = "vocab-cache-snooze-until";
+  var CACHE_EVERY_MS = 3 * 60 * 60 * 1000;
+  var CACHE_SNOOZE_MS = 30 * 60 * 1000;
+
+  function cacheLastRead() { try { return parseInt(localStorage.getItem(CACHE_CLEARED_KEY) || "0", 10) || 0; } catch (e) { return 0; } }
+  function cacheSnoozeRead() { try { return parseInt(localStorage.getItem(CACHE_SNOOZE_KEY) || "0", 10) || 0; } catch (e) { return 0; } }
+  function cacheMarkCleared() {
+    try { localStorage.setItem(CACHE_CLEARED_KEY, String(Date.now())); localStorage.removeItem(CACHE_SNOOZE_KEY); } catch (e) {}
+  }
+
+  function cacheTimerPaint() {
+    var t = document.getElementById("app-cache-text");
+    var go = document.getElementById("app-cache-go");
+    var x = document.getElementById("app-cache-x");
+    if (t) t.textContent = T("Three hours since the last cache clear. Clear the app's cached files? Your words and notes are not affected.",
+                             "عدّت ٣ ساعات على آخر مسح للكاش. نمسح ملفات التطبيق المؤقتة؟ كلماتك وملاحظاتك مش هتتأثر.");
+    if (go) go.textContent = T("Clear cache", "مسح الكاش");
+    if (x) x.setAttribute("aria-label", T("Not now", "مش دلوقتي"));
+  }
+
+  function cacheTimerShow() {
+    var bar = document.getElementById("app-cache-bar");
+    if (!bar) return;
+    cacheTimerPaint();
+    bar.hidden = false;
+  }
+
+  function cacheTimerHide() {
+    var bar = document.getElementById("app-cache-bar");
+    if (bar) bar.hidden = true;
+  }
+
+  function cacheTimerCheck() {
+    var bar = document.getElementById("app-cache-bar");
+    if (!bar || !bar.hidden) return;
+    var upd = document.getElementById("app-update-bar");
+    if (upd && !upd.hidden) return;              /* an update is already asking; one bar at a time */
+    var last = cacheLastRead();
+    if (!last) { cacheMarkCleared(); return; }    /* the clock starts at the first open */
+    if (Date.now() - last < CACHE_EVERY_MS) return;
+    if (Date.now() < cacheSnoozeRead()) return;
+    cacheTimerShow();
+  }
+
+  function cacheTimerSnooze() {
+    try { localStorage.setItem(CACHE_SNOOZE_KEY, String(Date.now() + CACHE_SNOOZE_MS)); } catch (e) {}
+    cacheTimerHide();
+  }
+
+  var cacheBusy = false;
+  function cacheRun() {
+    if (cacheBusy) return;
+    cacheBusy = true;
+    var btn = document.getElementById("cache-clear");
+    if (btn) btn.disabled = true;
+    cachePaint(T("Clearing the cached app files… your words, notes, settings and pictures are not touched.",
+                 "بنمسح ملفات التطبيق المؤقتة… كلماتك وملاحظاتك وإعداداتك وصورك مش هتتأثر."));
+    function leaveIt() {
+      cachePaint(T("The site did not answer. The cache was left as it is, so the app still opens offline.",
+                   "الموقع مردّش دلوقتي. الكاش زي ما هو، والتطبيق لسه بيفتح أوفلاين."));
+      if (btn) btn.disabled = false;
+      cacheBusy = false;
+    }
+    fetch(location.origin + location.pathname + "?nocache=" + Date.now(), { cache: "no-store", credentials: "same-origin" })
+      .then(function (res) { return res && res.ok ? res.text() : ""; })
+      .then(function (text) {
+        if (!text || !updComplete(text)) { leaveIt(); return; }
+        return updClearShell().then(function () {
+          var ctrl = navigator.serviceWorker && navigator.serviceWorker.controller;
+          return new Promise(function (done) {
+            if (!ctrl || !window.MessageChannel) { done(false); return; }
+            try {
+              var ch = new MessageChannel(), moved = false;
+              ch.port1.onmessage = function () { if (moved) return; moved = true; done(true); };
+              ctrl.postMessage({ type: "PUT", url: location.pathname, body: text }, [ch.port2]);
+              window.setTimeout(function () { if (!moved) { moved = true; done(false); } }, 2500);
+            } catch (e) { done(false); }
+          });
+        }).then(function () {
+          cacheMarkCleared();
+          cacheTimerHide();
+          cachePaint(T("Cache cleared and the newest page is stored again. Opening it now…",
+                       "الكاش اتمسح والنسخة الجديدة اتحفظت تاني. بنفتحها دلوقتي…"));
+          window.setTimeout(function () {
+            try { location.replace(location.origin + location.pathname + "?v=" + Date.now()); }
+            catch (e) { try { location.reload(); } catch (e2) {} }
+          }, 700);
+        });
+      }).catch(function () { leaveIt(); });
+  }
+
   /* the stamp check lives in its own script block above and reaches the bar through
      this handle, because everything in this file sits inside one app scope */
   window.__appUpdate = { show: appUpdateShow, hide: appUpdateHide, paint: appUpdatePaint, run: updRun, stuck: updStuck };
@@ -7292,6 +7452,16 @@
 
 
   (function appUpdateWire() {
+    var cacheBtn = document.getElementById("cache-clear");
+    if (cacheBtn) cacheBtn.addEventListener("click", function () { cacheRun(); });
+    var cgo = document.getElementById("app-cache-go");
+    var cx = document.getElementById("app-cache-x");
+    if (cgo) cgo.addEventListener("click", function () { cacheRun(); });
+    if (cx) cx.addEventListener("click", function () { cacheTimerSnooze(); });
+    window.setTimeout(cacheTimerCheck, 6000);
+    window.addEventListener("pageshow", function () { window.setTimeout(cacheTimerCheck, 1500); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) window.setTimeout(cacheTimerCheck, 900); });
+    window.setInterval(function () { if (!document.hidden) cacheTimerCheck(); }, 60000);
     var go = document.getElementById("app-update-go");
     var x = document.getElementById("app-update-x");
     if (go) go.addEventListener("click", function () { updRun(); });
@@ -7434,7 +7604,7 @@
       steps: [
         ["دوس زرار Paste list اللي جنب خانة البحث.", "Tap the Paste list button beside the search box."],
         ["اكتب كل كلمة في سطر لوحدها بالشكل ده: كلمة / معنى // النوع. اللي بعد الشرطة الواحدة بيبقى المعنى، واللي بعد الشرطتين بيبقى النوع (اسم، فعل، صفة، ظرف، حرف). مثال: phishing / التصيد // اسم. الشرطة العادية والفاصلة لسه شغالين زي الأول.", "Put one word per line like this: word / meaning // type. What comes after the single slash is the meaning, and what comes after the double slash is the type (noun, verb, adjective, adverb, particle). Example: phishing / التصيد // noun. The plain dash and the comma still work as before."],
-        ["تحت خالص تقدر تحط جمل: سطر لكل كلمة بنفس الترتيب، والجملة وترجمتها بينهم شرطة: الجملة / الترجمة. ولو كتبت الترجمة في السطر اللي بعد الجملة من غير شرطة، التطبيق بيعرف إنها ترجمتها مش جملة جديدة. ولو الجملة طويلة وكملت في سطر تاني فيه أقل من ٤ كلمات، بتفضل جملة واحدة. أما لو السطر فيه ٤ كلمات أو أكتر، بيبقى جملة جديدة.", "Below that you can add sentences: one line per word, in the same order, with the sentence and its Arabic translation separated by a slash: the sentence / the translation. If you write the Arabic on the line right under its sentence without a slash, the app knows it is that sentence's translation and not a new sentence. A line of fewer than four words continues the sentence above it; a line of four words or more starts a new sentence."],
+        ["تحت خالص تقدر تحط جمل: سطر لكل كلمة بنفس الترتيب، والجملة وترجمتها بينهم شرطة: الجملة / الترجمة. ولو كتبت الترجمة في السطر اللي بعد الجملة من غير شرطة، التطبيق بيعرف إنها ترجمتها مش جملة جديدة. ولو الجملة طويلة وكملت في سطر تاني فيه أقل من ٤ كلمات، بتفضل جملة واحدة. أما لو السطر فيه ٤ كلمات أو أكتر، بيبقى جملة جديدة. ولو عدد سطور الجمل مش قد عدد الكلمات مش مشكلة: الكلمات كلها بتتحفظ، والجمل بتتقارن بالكلمات اللي قصادها سطر بسطر، والباقي بيتحفظ من غير جملة، والسطور الزيادة بتتجاهل.", "Below that you can add sentences: one line per word, in the same order, with the sentence and its Arabic translation separated by a slash: the sentence / the translation. If you write the Arabic on the line right under its sentence without a slash, the app knows it is that sentence's translation and not a new sentence. A line of fewer than four words continues the sentence above it; a line of four words or more starts a new sentence. The two lists do not have to be the same length: every word is saved, the sentences pair line by line with the words in front of them, the rest save without a sentence, and extra sentence lines are ignored."],
         ["دوس Add rows. مفيش حاجة بتتحفظ قبل ما تدوس.", "Tap Add rows. Nothing is saved before you do."]
       ]
     },
@@ -7512,12 +7682,13 @@
     {
       id: "update", icon: "download", tone: "teal", chip: ["التحديث", "Updates"],
       title: ["تحديث التطبيق", "Updating the app"],
-      lead: ["لما ينزل نسخة أحدث من التطبيق على موقعك، هتلاقي شريط صغير ظهر فوق لوحده.",
-        "When a newer version of the app lands on your site, a small bar appears on its own at the top."],
+      lead: ["لما ينزل نسخة أحدث من التطبيق على موقعك، هتلاقي شريط صغير ظهر فوق لوحده. التطبيق بيسأل الموقع عن نسخة أحدث لوحده كل ما تفتحه، وكل دقيقة ونص وهو مفتوح، فمش محتاج تفتح أي لينك.",
+        "When a newer version of the app lands on your site, a small bar appears on its own at the top. The app asks the site for a newer build by itself every time you open it, and every ninety seconds while it is open, so you never have to open a link."],
       items: [
         { icon: "download", name: ["شريط التحديث", "The update bar"], text: ["بيظهر تحت شريط الفترة المجانية لما تبقى فيه نسخة أحدث، وفيه شريط تحميل بيوريك النسبة بتطلع لحد ١٠٠٪، وبعدها بيفتح النسخة الجديدة لوحده.", "It appears under the free-period bar when a newer build exists, with a progress bar that climbs to 100%, then it opens the new build by itself."] },
         { icon: "phone", name: ["زرار تحديث", "The Update button"], text: ["لما تدوس «تحديث»، شريط تاني بيظهر تحت الزرار وفيه نسبة مكتوبة بالنسبة المية بتطلع من ٠٪ لحد ١٠٠٪ وانت بتستنى، وبعدها الصفحة بتفتح النسخة الجديدة لوحدها. النسبة دي حقيقية — بتتحسب من حجم النسخة اللي بتنزل فعلاً.", "When you tap «تحديث», a bar appears under the button with a percentage that climbs from 0% to 100% while it downloads, then the page opens the new build by itself. That number is real, worked out from how much of the new build has actually arrived."] },
-        { icon: "check", name: ["بعد التحديث", "After updating"], text: ["أول ما النسخة الجديدة تفتح، رسالة صغيرة بتقولك «النسخة الجديدة جاهزة» وجنبها رقم النسخة اللي انت عليها دلوقتي. ولو التحميل مكملش لآخره، التطبيق مش بيفتح نص نسخة ومش بيحفظها: بيقولك «التحميل مكملش. دوس تحديث تاني» وتفضل على نسختك الشغالة. ضغطة واحدة على «تحديث» بترميك على آخر نسخة نازلة على طول، مش نسخة ورا نسخة. الشريط بيختفي لوحده أول ما تكون على آخر نسخة، ومش بيرجع تاني. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني. مفيش ملفات APK بتتحمّل خلاص، فمش هتلاقي نسخ مكررة في التحميلات.", "As soon as the new build opens, a small message says the new build is ready and names the build you are on. If a download does not finish, the app never opens or keeps half a page: it says the download did not finish, asks you to tap Refresh again, and leaves you on the copy that works. One tap on Refresh lands you on the newest build deployed, not one build at a time. The bar disappears by itself once you are on the newest build and does not come back. If you are not ready, tap ✕ and it stays away until you reopen the app. No APK files are downloaded any more, so no duplicate copies pile up in your Downloads."] }
+        { icon: "check", name: ["بعد التحديث", "After updating"], text: ["أول ما النسخة الجديدة تفتح، رسالة صغيرة بتقولك «النسخة الجديدة جاهزة» وجنبها رقم النسخة اللي انت عليها دلوقتي. ولو التحميل مكملش لآخره، التطبيق مش بيفتح نص نسخة ومش بيحفظها: بيقولك «التحميل مكملش. دوس تحديث تاني» وتفضل على نسختك الشغالة. ضغطة واحدة على «تحديث» بترميك على آخر نسخة نازلة على طول، مش نسخة ورا نسخة. الشريط بيختفي لوحده أول ما تكون على آخر نسخة، ومش بيرجع تاني. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني. مفيش ملفات APK بتتحمّل خلاص، فمش هتلاقي نسخ مكررة في التحميلات.", "As soon as the new build opens, a small message says the new build is ready and names the build you are on. If a download does not finish, the app never opens or keeps half a page: it says the download did not finish, asks you to tap Refresh again, and leaves you on the copy that works. One tap on Refresh lands you on the newest build deployed, not one build at a time. The bar disappears by itself once you are on the newest build and does not come back. If you are not ready, tap ✕ and it stays away until you reopen the app. No APK files are downloaded any more, so no duplicate copies pile up in your Downloads."] },
+        { icon: "repeat", name: ["مسح الكاش", "Clear cache"], text: ["لو التطبيق فتح نسخة قديمة أو حاجة باينة مش متحدّثة، افتح الملف الشخصي ودوس «مسح الكاش». بيمسح ملفات التطبيق المؤقتة بس، بينزّل النسخة اللي على موقعك تاني، بيحفظها، وبيفتحها. كلماتك وجمللك وملاحظاتك وإعداداتك وصورك مش هتتأثر خالص، والتحديث بيعمل المسح ده لوحده كمان عشان ميفضلش ملف قديم ورا. وكمان كل ٣ ساعات شريط صغير فوق بيسألك تمسح الكاش، وتقدر تأجّله بـ ✕ ويرجع تاني بعد شوية.", "If the app opens an old build or something looks out of date, open the profile block and tap «مسح الكاش». It clears the app's cached files only, downloads the copy on your site again, stores it and opens it. Your words, sentences, notes, settings and pictures are not touched at all, and an update does the same clearing on its own so no old file is left behind. Every three hours a small bar at the top asks you as well; ✕ puts it off for a while and it comes back later."] }
       ]
     },
     {
@@ -10177,6 +10348,11 @@
   var bulkSentences = [];
   var bulkMismatch = null;
 
+  /* one, two, many: Arabic counts the first two differently from the rest */
+  function arPairs(n, one, two, many) {
+    return n === 1 ? one : (n === 2 ? two : n + " " + many);
+  }
+
   var bulkEl = {
     wrap: document.getElementById("bulk"),
     btn: document.getElementById("btn-bulk"),
@@ -10315,16 +10491,25 @@
     }
     bulkEl.count.textContent = parts.join(" · ");
 
-    var blocked = !!bulkMismatch;
-    bulkEl.warn.hidden = !blocked;
-    if (blocked) {
-      bulkEl.warn.textContent = bulkMismatch.words + (bulkMismatch.words === 1 ? " word" : " words") +
-        " but " + bulkMismatch.sentences + (bulkMismatch.sentences === 1 ? " sentence" : " sentences") +
-        ". Line 1 of the sentences belongs to line 1 of the words, so both lists need the same number of lines. " +
-        "Nothing will be saved until they match, or until you empty the sentence box.";
+    /* a different number of lines is not a reason to refuse anything: the words are
+       what he came to save. The sentences pair line for line with the words that have
+       one, extra sentence lines are ignored, and the note above the button says so. */
+    var pair = bulkMismatch;
+    bulkEl.warn.hidden = !pair;
+    bulkEl.warn.classList.toggle("note", !!pair);
+    if (pair) {
+      var paired = Math.min(pair.words, pair.sentences);
+      var extra = Math.max(0, pair.sentences - pair.words);
+      bulkEl.warn.textContent = extra
+        ? T("Saving " + pair.words + (pair.words === 1 ? " word" : " words") + ", and " + extra +
+            (extra === 1 ? " extra sentence line is" : " extra sentence lines are") + " ignored.",
+            "هيتحفظ " + pair.words + " كلمة، وفي " + arPairs(extra, "سطر جملة زيادة هيتجاهل", "سطرين جمل زيادة هيتجاهلوا", "سطور جمل زيادة هيتجاهلوا") + ".")
+        : T("Saving " + pair.words + (pair.words === 1 ? " word" : " words") + ", " + paired +
+            (paired === 1 ? " sentence pairs" : " sentences pair") + " with the first words, and the rest save without a sentence.",
+            "هيتحفظ " + pair.words + " كلمة، و" + arPairs(paired, "جملة واحدة هتتقارن", "جملتين هيتقارنوا", "جمل هتتقارن") + " بالكلمات اللي فوقها، والباقي هيتحفظ من غير جملة.");
     }
-    bulkEl.save.disabled = n === 0 || blocked;
-    bulkEl.save.classList.toggle("blocked", blocked);
+    bulkEl.save.disabled = n === 0;
+    bulkEl.save.classList.remove("blocked");
     bulkEl.save.textContent = n
       ? T("Add " + n + (n === 1 ? " word" : " words") + " to " + LBL(state.section),
           "\u0625\u0636\u0627\u0641\u0629 " + n + " \u0643\u0644\u0645\u0629 \u0625\u0644\u0649 " + LBL(state.section))
@@ -10420,9 +10605,11 @@
   });
 
   bulkEl.save.addEventListener("click", function () {
-    if (bulkMismatch) return;
     var rows = bulkRows.filter(function (r) { return String(r.word || "").trim(); });
     if (!rows.length) return;
+    /* what the pairing really did, so the toast can name it after the save */
+    var withSentence = rows.filter(function (r) { return String(r.sentence || "").trim(); }).length;
+    var ignoredLines = bulkSentences.length > bulkRows.length ? bulkSentences.length - bulkRows.length : 0;
     var section = state.section;
     var lang = sectionLang(section);
     var base = Date.now();
@@ -10452,7 +10639,14 @@
       state.page = 1;
       return loadSection();
     }).then(function () {
-      toast("Added " + rows.length + (rows.length === 1 ? " word." : " words."));
+      toast(T("Saved " + rows.length + (rows.length === 1 ? " word" : " words") +
+              (withSentence ? ", " + withSentence + (withSentence === 1 ? " sentence paired" : " sentences paired") + " with its word" : "") +
+              (rows.length > withSentence ? ", the rest with no sentence" : "") +
+              (ignoredLines ? ", and " + ignoredLines + (ignoredLines === 1 ? " extra sentence line" : " extra sentence lines") + " ignored" : "") + ".",
+              "اتحفظ " + rows.length + " كلمة" +
+              (withSentence ? "، و" + arPairs(withSentence, "جملة واحدة اتقرنت بالكلمات", "جملتين اتقرنوا بالكلمات", "جمل اتقرنوا بالكلمات") : "") +
+              (rows.length > withSentence ? "، والباقي من غير جملة" : "") +
+              (ignoredLines ? "، وفي " + arPairs(ignoredLines, "سطر جملة زيادة اتجاهل", "سطرين جمل زيادة اتجاهلوا", "سطور جمل زيادة اتجاهلوا") : "") + "."));
       bulkEl.wrap.hidden = true;
     }).catch(function (err) {
       toast("Bulk add failed: " + (err && err.message ? err.message : err), true);
@@ -12448,6 +12642,8 @@
     var t5 = document.getElementById("mis-title"); if (t5) t5.textContent = T("Mistake log", "\u0633\u062c\u0644 \u0627\u0644\u0623\u062e\u0637\u0627\u0621");
     var t6 = document.getElementById("col-title"); if (t6) t6.textContent = T("Collocations", "\u0627\u0644\u0645\u062a\u0644\u0627\u0632\u0645\u0627\u062a");
     var t7 = document.getElementById("g-acc-title"); if (t7) t7.textContent = T("Profile", "الملف الشخصي");
+    if (typeof cachePaint === "function") cachePaint();
+    if (typeof cacheTimerPaint === "function" && document.getElementById("app-cache-bar") && !document.getElementById("app-cache-bar").hidden) cacheTimerPaint();
     if (typeof gAccEl !== "undefined" && gAccEl) gPaint();
     if (typeof dictEl !== "undefined" && dictEl && dictEl.panel && !dictEl.panel.hidden) {
       dictMeta();
