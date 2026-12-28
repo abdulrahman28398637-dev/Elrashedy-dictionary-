@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-28 05:10" />
+<meta name="app-build" content="2026-12-28 05:40" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -3325,7 +3325,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-28 05:10";
+    var BUILD = "2026-12-28 05:40";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3596,7 +3596,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 05:10</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 05:40</span></div>
       <div class="g-acc-row" id="cache-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
         <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
@@ -7604,7 +7604,7 @@
       steps: [
         ["دوس زرار Paste list اللي جنب خانة البحث.", "Tap the Paste list button beside the search box."],
         ["اكتب كل كلمة في سطر لوحدها بالشكل ده: كلمة / معنى // النوع. اللي بعد الشرطة الواحدة بيبقى المعنى، واللي بعد الشرطتين بيبقى النوع (اسم، فعل، صفة، ظرف، حرف). مثال: phishing / التصيد // اسم. الشرطة العادية والفاصلة لسه شغالين زي الأول.", "Put one word per line like this: word / meaning // type. What comes after the single slash is the meaning, and what comes after the double slash is the type (noun, verb, adjective, adverb, particle). Example: phishing / التصيد // noun. The plain dash and the comma still work as before."],
-        ["تحت خالص تقدر تحط جمل: سطر لكل كلمة بنفس الترتيب، والجملة وترجمتها بينهم شرطة: الجملة / الترجمة. ولو كتبت الترجمة في السطر اللي بعد الجملة من غير شرطة، التطبيق بيعرف إنها ترجمتها مش جملة جديدة. ولو الجملة طويلة وكملت في سطر تاني فيه أقل من ٤ كلمات، بتفضل جملة واحدة. أما لو السطر فيه ٤ كلمات أو أكتر، بيبقى جملة جديدة. ولو عدد سطور الجمل مش قد عدد الكلمات مش مشكلة: الكلمات كلها بتتحفظ، والجمل بتتقارن بالكلمات اللي قصادها سطر بسطر، والباقي بيتحفظ من غير جملة، والسطور الزيادة بتتجاهل.", "Below that you can add sentences: one line per word, in the same order, with the sentence and its Arabic translation separated by a slash: the sentence / the translation. If you write the Arabic on the line right under its sentence without a slash, the app knows it is that sentence's translation and not a new sentence. A line of fewer than four words continues the sentence above it; a line of four words or more starts a new sentence. The two lists do not have to be the same length: every word is saved, the sentences pair line by line with the words in front of them, the rest save without a sentence, and extra sentence lines are ignored."],
+        ["تحت خالص تقدر تحط جمل: سطر لكل كلمة بنفس الترتيب، والجملة وترجمتها بينهم شرطة: الجملة / الترجمة. ولو كتبت الترجمة في السطر اللي بعد الجملة من غير شرطة، التطبيق بيعرف إنها ترجمتها مش جملة جديدة. ولو الجملة طويلة وكملت في سطر تاني فيه أقل من ٤ كلمات، بتفضل جملة واحدة. أما لو السطر فيه ٤ كلمات أو أكتر، بيبقى جملة جديدة. ولو عدد سطور الجمل مش قد عدد الكلمات مش مشكلة: الكلمات كلها بتتحفظ، والجمل بتتقارن بالكلمات اللي قصادها سطر بسطر، والباقي بيتحفظ من غير جملة. ولو لزقت كذا كلمة في سطر واحد، التطبيق بيقسمهم لوحدهم عند // النوع وكل كلمة بتبقى سطر. وسطور الجمل الزيادة اللي ملهاش كلمة بتفضل في خانة الجمل زي ما هي، مش بتضيع.", "Below that you can add sentences: one line per word, in the same order, with the sentence and its Arabic translation separated by a slash: the sentence / the translation. If you write the Arabic on the line right under its sentence without a slash, the app knows it is that sentence's translation and not a new sentence. A line of fewer than four words continues the sentence above it; a line of four words or more starts a new sentence. The two lists do not have to be the same length: every word is saved, the sentences pair line by line with the words in front of them, and the rest save without a sentence. If several words arrive on one line, the app splits them at the // type marker and each one becomes its own line. Sentence lines with no word of their own stay in the sentence box instead of being lost."],
         ["دوس Add rows. مفيش حاجة بتتحفظ قبل ما تدوس.", "Tap Add rows. Nothing is saved before you do."]
       ]
     },
@@ -10348,9 +10348,11 @@
   var bulkSentences = [];
   var bulkMismatch = null;
 
-  /* one, two, many: Arabic counts the first two differently from the rest */
-  function arPairs(n, one, two, many) {
-    return n === 1 ? one : (n === 2 ? two : n + " " + many);
+  /* one, two, three to ten, eleven and up: Arabic counts each of them differently */
+  function arPairs(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    return n + " " + (n <= 10 ? few : many);
   }
 
   var bulkEl = {
@@ -10379,6 +10381,52 @@
     if (!k) return "";
     if (BULK_POS[k]) return BULK_POS[k];
     return BULK_POS[k.split(" ")[0]] || "";
+  }
+
+  /* His pastes sometimes arrive as one long line: every entry is closed by its // type
+     marker, so that marker is the boundary. A line that carries two or more of them is
+     really several entries, and is split back into one entry per line before parsing.
+     A normal single entry keeps exactly the text he typed. */
+  var BULK_TYPE_RE = (function () {
+    var keys = Object.keys(BULK_POS).sort(function (a, b) { return b.length - a.length; })
+      .map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
+    return new RegExp("\\/\\/\\s*(?:" + keys.join("|") + ")(?![\\u0600-\\u06FFA-Za-z])", "gi");
+  })();
+
+  function bulkSplitCrammedWords(text) {
+    return String(text || "").split(/\r?\n/).map(function (line) {
+      var hits = [], m;
+      BULK_TYPE_RE.lastIndex = 0;
+      while ((m = BULK_TYPE_RE.exec(line))) hits.push(m.index + m[0].length);
+      if (hits.length < 2) return line;
+      var out = [], from = 0;
+      hits.forEach(function (end) {
+        var piece = line.slice(from, end).replace(/^\s+|\s+$/g, "");
+        if (piece) out.push(piece);
+        from = end;
+      });
+      var tail = line.slice(from).replace(/^\s+|\s+$/g, "");
+      if (tail) out.push(tail);
+      return out.join("\n");
+    }).join("\n");
+  }
+
+  /* Sentences carry no marker, so only a safe boundary is used: Arabic text, then a
+     space, then a Latin capital letter that starts the next pair, and every piece must
+     carry its own slash. Fewer than two such boundaries on a line leaves it untouched. */
+  function bulkSplitCrammedSentences(text) {
+    return String(text || "").split(/\r?\n/).map(function (line) {
+      if (line.indexOf("/") < 0) return line;
+      var re = /([\u0600-\u06FF][\u060C\u061B\u061F.!\u060D]*)\s+(?=[A-Z])/g, m, cuts = [];
+      while ((m = re.exec(line))) cuts.push(m.index + m[1].length);
+      if (cuts.length < 2) return line;
+      var pieces = [], from = 0;
+      cuts.forEach(function (cut) { pieces.push(line.slice(from, cut)); from = cut; });
+      pieces.push(line.slice(from));
+      var ok = pieces.every(function (pc) { return /^\s*$/.test(pc) || pc.indexOf("/") > 0; });
+      if (!ok) return line;
+      return pieces.map(function (pc) { return pc.replace(/^\s+|\s+$/g, ""); }).filter(Boolean).join("\n");
+    }).join("\n");
   }
 
   /* One word per line, written as: word / meaning // type
@@ -10465,8 +10513,8 @@
   }
 
   function rebuildBulk() {
-    var words = parseBulkWords(bulkEl.input.value);
-    bulkSentences = parseBulkSentences(bulkEl.sentences.value);
+    var words = parseBulkWords(bulkSplitCrammedWords(bulkEl.input.value));
+    bulkSentences = parseBulkSentences(bulkSplitCrammedSentences(bulkEl.sentences.value));
     bulkRows = words.map(function (w, i) {
       var sn = bulkSentences.length ? (bulkSentences[i] || null) : null;
       return {
@@ -10502,11 +10550,11 @@
       var extra = Math.max(0, pair.sentences - pair.words);
       bulkEl.warn.textContent = extra
         ? T("Saving " + pair.words + (pair.words === 1 ? " word" : " words") + ", and " + extra +
-            (extra === 1 ? " extra sentence line is" : " extra sentence lines are") + " ignored.",
-            "هيتحفظ " + pair.words + " كلمة، وفي " + arPairs(extra, "سطر جملة زيادة هيتجاهل", "سطرين جمل زيادة هيتجاهلوا", "سطور جمل زيادة هيتجاهلوا") + ".")
+            (extra === 1 ? " extra sentence line stays" : " extra sentence lines stay") + " in the sentence box until a word matches it.",
+            "هيتحفظ " + pair.words + " كلمة، و" + arPairs(extra, "سطر جملة زيادة هيفضل في خانة الجمل", "سطرين جمل زيادة هيفضلوا في خانة الجمل", "سطور جمل زيادة هيفضلوا في خانة الجمل", "سطر جمل زيادة هيفضلوا في خانة الجمل") + " لحد ما تلاقيله كلمة.")
         : T("Saving " + pair.words + (pair.words === 1 ? " word" : " words") + ", " + paired +
             (paired === 1 ? " sentence pairs" : " sentences pair") + " with the first words, and the rest save without a sentence.",
-            "هيتحفظ " + pair.words + " كلمة، و" + arPairs(paired, "جملة واحدة هتتقارن", "جملتين هيتقارنوا", "جمل هتتقارن") + " بالكلمات اللي فوقها، والباقي هيتحفظ من غير جملة.");
+            "هيتحفظ " + pair.words + " كلمة، و" + arPairs(paired, "جملة واحدة هتتقارن", "جملتين هيتقارنوا", "جمل هتتقارن", "جملة هتتقارن") + " بالكلمات اللي فوقها، والباقي هيتحفظ من غير جملة.");
     }
     bulkEl.save.disabled = n === 0;
     bulkEl.save.classList.remove("blocked");
@@ -10609,7 +10657,10 @@
     if (!rows.length) return;
     /* what the pairing really did, so the toast can name it after the save */
     var withSentence = rows.filter(function (r) { return String(r.sentence || "").trim(); }).length;
-    var ignoredLines = bulkSentences.length > bulkRows.length ? bulkSentences.length - bulkRows.length : 0;
+    /* sentence lines with no word of their own are never thrown away: they go back into
+       the box exactly as he pasted them, so he can pair them with the next words */
+    var leftover = bulkSentences.slice(bulkRows.length);
+    var keepLines = leftover.map(function (sn) { return sn.ar ? (sn.en + " / " + sn.ar) : sn.en; });
     var section = state.section;
     var lang = sectionLang(section);
     var base = Date.now();
@@ -10634,7 +10685,7 @@
       bulkSentences = [];
       bulkMismatch = null;
       bulkEl.input.value = "";
-      bulkEl.sentences.value = "";
+      bulkEl.sentences.value = keepLines.join("\n");
       renderBulk();
       state.page = 1;
       return loadSection();
@@ -10642,11 +10693,11 @@
       toast(T("Saved " + rows.length + (rows.length === 1 ? " word" : " words") +
               (withSentence ? ", " + withSentence + (withSentence === 1 ? " sentence paired" : " sentences paired") + " with its word" : "") +
               (rows.length > withSentence ? ", the rest with no sentence" : "") +
-              (ignoredLines ? ", and " + ignoredLines + (ignoredLines === 1 ? " extra sentence line" : " extra sentence lines") + " ignored" : "") + ".",
+              (keepLines.length ? ", and " + keepLines.length + (keepLines.length === 1 ? " extra sentence line stays" : " extra sentence lines stay") + " in the sentence box" : "") + ".",
               "اتحفظ " + rows.length + " كلمة" +
-              (withSentence ? "، و" + arPairs(withSentence, "جملة واحدة اتقرنت بالكلمات", "جملتين اتقرنوا بالكلمات", "جمل اتقرنوا بالكلمات") : "") +
+              (withSentence ? "، و" + arPairs(withSentence, "جملة واحدة اتقرنت بالكلمات", "جملتين اتقرنوا بالكلمات", "جمل اتقرنوا بالكلمات", "جملة اتقرنت بالكلمات") : "") +
               (rows.length > withSentence ? "، والباقي من غير جملة" : "") +
-              (ignoredLines ? "، وفي " + arPairs(ignoredLines, "سطر جملة زيادة اتجاهل", "سطرين جمل زيادة اتجاهلوا", "سطور جمل زيادة اتجاهلوا") : "") + "."));
+              (keepLines.length ? "، و" + arPairs(keepLines.length, "سطر جملة زيادة فضل في خانة الجمل", "سطرين جمل زيادة فضلوا في خانة الجمل", "سطور جمل زيادة فضلوا في خانة الجمل", "سطر جمل زيادة فضلوا في خانة الجمل") : "") + "."));
       bulkEl.wrap.hidden = true;
     }).catch(function (err) {
       toast("Bulk add failed: " + (err && err.message ? err.message : err), true);
