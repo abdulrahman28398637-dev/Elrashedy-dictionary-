@@ -10,6 +10,7 @@
 var CACHE = "elrashedy-shell-v2";
 var INDEX = new URL("./index.html", self.location.href).href;
 var STAMP_RE = /<meta\s+name=["']app-build["']\s+content=["'][^"']+["']/i;
+var MUSIC = new URL("./akatsuki.mp3", self.location.href).href;
 
 /* a whole page ends with </html> and carries the build stamp */
 function wholePage(text) {
@@ -41,6 +42,14 @@ self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
       return c.addAll([INDEX, "./manifest.json"]).catch(function () {});
+    }).then(function () {
+      /* the Akatsuki theme track: kept on the device so it plays with no network.
+         It is optional on purpose - if the file is not there yet, install still succeeds. */
+      return caches.open(CACHE).then(function (c) {
+        return fetch(MUSIC, { cache: "reload" }).then(function (res) {
+          if (res && res.ok && res.status === 200) return c.put(MUSIC, res);
+        }).catch(function () {});
+      }).catch(function () {});
     }).catch(function () {})
   );
 });
@@ -95,6 +104,23 @@ self.addEventListener("fetch", function (e) {
             });
           }).then(function () { return shellFromNetwork(req); });
         }).catch(function () { return shellFromNetwork(req); });
+      })
+    );
+    return;
+  }
+
+  /* the Akatsuki theme track: the copy on the device wins, so it plays offline */
+  if (url.pathname.indexOf("akatsuki.mp3") > -1) {
+    e.respondWith(
+      caches.match(MUSIC, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (res && res.ok && res.status === 200) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (c) { c.put(MUSIC, copy); }).catch(function () {});
+          }
+          return res;
+        }).catch(function () { return new Response("", { status: 404 }); });
       })
     );
     return;

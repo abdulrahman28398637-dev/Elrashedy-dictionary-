@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-28 09:10" />
+<meta name="app-build" content="2026-12-28 21:55" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -1033,6 +1033,26 @@
       radial-gradient(120% 130% at 50% -20%,rgba(255,214,120,.30),rgba(255,150,30,0) 65%),
       linear-gradient(180deg,#3b2607 0%,#241503 100%);
   }
+
+  /* ---------- Akatsuki theme music toggle (sits beside the subscription crown) ---------- */
+  .aka-music{
+    appearance:none;cursor:pointer;display:none;
+    align-items:center;justify-content:center;
+    margin-top:16px;margin-inline-start:10px;padding:9px 12px;
+    border:1px solid rgba(224,29,46,.55);border-radius:16px;
+    background:
+      radial-gradient(120% 130% at 50% -20%, rgba(255,120,110,.16), rgba(120,8,18,0) 65%),
+      linear-gradient(180deg,#3a0a12 0%,#1c0408 100%);
+    box-shadow:0 0 18px -8px rgba(200,16,46,.8), inset 0 1px 0 rgba(255,170,160,.16);
+    color:#ffd8d4;vertical-align:top;
+  }
+  html[data-theme="akatsuki"] .aka-music{display:inline-flex}
+  .aka-music:active{transform:translateY(1px)}
+  .aka-music .am-ic{width:26px;height:26px;display:block;color:#ff9a90;filter:drop-shadow(0 2px 7px rgba(200,16,46,.6))}
+  .aka-music .am-off{display:none}
+  .aka-music.off{opacity:.8}
+  .aka-music.off .am-on{display:none}
+  .aka-music.off .am-off{display:block}
 
   /* ---------- Fire AI label beside the globe (same fiery treatment as Fire Dictionary) ---------- */
   .fire-ai{
@@ -3326,7 +3346,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-28 09:10";
+    var BUILD = "2026-12-28 21:55";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3674,6 +3694,11 @@
       <span class="cr-t">اشتراك</span>
     </button>
 
+    <button type="button" class="aka-music" id="aka-music" aria-pressed="true" aria-label="موسيقى الأكاتسكي شغالة — دوس تكتمها" title="موسيقى الأكاتسكي شغالة">
+      <svg class="am-ic am-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.6h3.2L12 5.4v13.2L7.2 14.4H4z"/><path d="M15.6 8.8a4.6 4.6 0 0 1 0 6.4"/><path d="M18.2 6.2a8 8 0 0 1 0 11.6"/></svg>
+      <svg class="am-ic am-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.6h3.2L12 5.4v13.2L7.2 14.4H4z"/><path d="M16 9.6l4.4 4.8M20.4 9.6 16 14.4"/></svg>
+    </button>
+
     <div class="io-bar" id="io-bar" role="group" aria-label="نسخة كاملة (كل حاجة)">
       <button type="button" class="btn primary" id="io-full-backup" title="ملف واحد فيه كل حاجة: الكلمات والجمل والقواعد وصورها">
         <span class="io-ic" aria-hidden="true">⭳</span>
@@ -3682,7 +3707,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 09:10</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 21:55</span></div>
       <div class="g-acc-row" id="cache-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
         <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
@@ -3912,6 +3937,7 @@
             <option value="adverb">Adverb</option>
             <option value="particle">Particle</option>
             <option value="preposition">Preposition</option>
+            <option value="participle">Participle</option>
           </select>
         </label>
         <label class="field wide">
@@ -7679,7 +7705,7 @@
         { icon: "pencil", name: ["تعديل كلمة", "Edit a word"], text: ["دوس على القلم ✎ جنب الكلمة، عدّل، وبعدين Save changes.", "Tap the pencil ✎ beside the word, change what you want, then Save changes."] },
         { icon: "trash", name: ["مسح كلمة", "Delete a word"], text: ["دوس على السلة 🗑، وبيسألك تأكيد قبل ما يمسح.", "Tap the bin 🗑, and it asks you to confirm before deleting."] },
         { icon: "speaker", name: ["النطق", "Pronunciation"], text: ["خانة Arabic pronunciation للنطق بالعربي، وزرار 🔊 بينطق الكلمة بصوت واضح.", "The Arabic pronunciation box holds the sound in Arabic letters, and the 🔊 button says the word out loud."] },
-        { icon: "list", name: ["نوع الكلمة", "Part of speech"], text: ["اسم أو فعل أو صفة أو ظرف أو حرف أو حرف جر. بيتحفظ مع الكلمة وبيظهر في المراجعة.", "Noun, verb, adjective, adverb, particle or preposition. It is saved with the word and shown in Review."] }
+        { icon: "list", name: ["نوع الكلمة", "Part of speech"], text: ["اسم أو فعل أو صفة أو ظرف أو حرف أو حرف جر أو اسم مفعول (participle). بيتحفظ مع الكلمة وبيظهر في المراجعة.", "Noun, verb, adjective, adverb, particle, preposition or participle. It is saved with the word and shown in Review."] }
       ]
     },
     {
@@ -7689,7 +7715,7 @@
         "If you have a page of words, you do not have to type them one by one."],
       steps: [
         ["دوس زرار Paste list اللي جنب خانة البحث.", "Tap the Paste list button beside the search box."],
-        ["اكتب كل كلمة في سطر لوحدها بالشكل ده: كلمة / معنى // النوع. اللي بعد الشرطة الواحدة بيبقى المعنى، واللي بعد الشرطتين بيبقى النوع (اسم، فعل، صفة، ظرف، حرف). مثال: phishing / التصيد // اسم. الشرطة العادية والفاصلة لسه شغالين زي الأول. والنوع ينفع تكتبه في أي مكان في السطر: قبل الشرطتين أو بعدهما، وأي نوع تكتبه بيتحفظ زي ما هو.", "Put one word per line like this: word / meaning // type. What comes after the single slash is the meaning, and what comes after the double slash is the type (noun, verb, adjective, adverb, particle). Example: phishing / التصيد // noun. The plain dash and the comma still work as before. The type can sit anywhere on the line, before or after the double slash, and any type you write is kept as written."],
+        ["اكتب كل كلمة في سطر لوحدها بالشكل ده: كلمة / معنى // النوع. اللي بعد الشرطة الواحدة بيبقى المعنى، واللي بعد الشرطتين بيبقى النوع (اسم، فعل، صفة، ظرف، حرف، اسم مفعول). مثال: phishing / التصيد // اسم. الشرطة العادية والفاصلة لسه شغالين زي الأول. والنوع ينفع تكتبه في أي مكان في السطر: قبل الشرطتين أو بعدهما، وأي نوع تكتبه بيتحفظ زي ما هو.", "Put one word per line like this: word / meaning // type. What comes after the single slash is the meaning, and what comes after the double slash is the type (noun, verb, adjective, adverb, particle, participle). Example: phishing / التصيد // noun. The plain dash and the comma still work as before. The type can sit anywhere on the line, before or after the double slash, and any type you write is kept as written."],
         ["تحت خالص تقدر تحط جمل: سطر لكل كلمة بنفس الترتيب، والجملة وترجمتها بينهم شرطة: الجملة / الترجمة. ولو كتبت الترجمة في السطر اللي بعد الجملة من غير شرطة، التطبيق بيعرف إنها ترجمتها مش جملة جديدة. ولو الجملة طويلة وكملت في سطر تاني فيه أقل من ٤ كلمات، بتفضل جملة واحدة. أما لو السطر فيه ٤ كلمات أو أكتر، بيبقى جملة جديدة. ولو عدد سطور الجمل مش قد عدد الكلمات مش مشكلة: الكلمات كلها بتتحفظ، والجمل بتتقارن بالكلمات اللي قصادها سطر بسطر، والباقي بيتحفظ من غير جملة. ولو لزقت كذا كلمة في سطر واحد، التطبيق بيقسمهم لوحدهم عند // النوع وكل كلمة بتبقى سطر. وسطور الجمل الزيادة اللي ملهاش كلمة بتفضل في خانة الجمل زي ما هي، مش بتضيع.", "Below that you can add sentences: one line per word, in the same order, with the sentence and its Arabic translation separated by a slash: the sentence / the translation. If you write the Arabic on the line right under its sentence without a slash, the app knows it is that sentence's translation and not a new sentence. A line of fewer than four words continues the sentence above it; a line of four words or more starts a new sentence. The two lists do not have to be the same length: every word is saved, the sentences pair line by line with the words in front of them, and the rest save without a sentence. If several words arrive on one line, the app splits them at the // type marker and each one becomes its own line. Sentence lines with no word of their own stay in the sentence box instead of being lost."],
         ["دوس Add rows. مفيش حاجة بتتحفظ قبل ما تدوس.", "Tap Add rows. Nothing is saved before you do."]
       ]
@@ -7761,6 +7787,7 @@
         { icon: "globe", name: ["زرار الكورة الأرضية", "The globe button"], text: ["بيغيّر اللغة اللي بتتعلمها، والقسم التالت بيمشي عليها.", "Changes the language you are learning, and the third section follows it."] },
         { icon: "spark", name: ["Fire AI", "Fire AI"], text: ["مساعد اللغة اللي جوه التطبيق. لو عليه قفل، بيفتح مع الاشتراك.", "The language helper inside the app. If it shows a lock, it opens with the subscription."] },
         { icon: "palette", name: ["النوع والثيم", "Gender and theme"], text: ["اختار رجالي أو بناتي، والثيم اللي يريحك: الحالي أو رجالي أو بناتي أو الأكاتسكي. ثيم الأكاتسكي بيغيّر شكل كل الشاشات والأزرار، مش الرئيسية بس.", "Choose رجالي or بناتي, and the theme that suits you: الحالي, رجالي, بناتي or الأكاتسكي. The Akatsuki theme restyles every screen and button, not just the home screen."] },
+        { icon: "spark", name: ["موسيقى الأكاتسكي", "Akatsuki music"], text: ["لما تختار ثيم الأكاتسكي بتشتغل مزيكا الثيم لوحدها. جنب زرار «اشتراك» فوق فيه زرار سماعة: دوسة تكتم المزيكا ودوسة تانية ترجّعها، واختيارك بيفضل محفوظ. المزيكا شغالة أوفلاين برضه زي باقي التطبيق.", "When you pick the Akatsuki theme the theme track plays by itself. Beside the «اشتراك» button there is a speaker button: one tap mutes the music and another brings it back, and your choice is kept. The music works offline like the rest of the app."] },
         { icon: "crown", name: ["اشتراك", "Subscription"], text: ["زرار الكراون فوق بيفتح كارت الاشتراك وحالته.", "The crown button at the top opens the subscription card and its state."] },
         { icon: "whatsapp", name: ["تعامل مع المطور", "Contact the developer"], text: ["في آخر الصفحة، بيفتح واتساب المطور على طول.", "At the bottom of the page, it opens the developer on WhatsApp."] }
       ]
@@ -9993,8 +10020,8 @@
     if (space.code !== "en") return space.code;
     return sec === "turkish" ? targetInfo().code : (SECTION_LANG[sec] || "en");
   }
-  var POS_LABEL = { noun: "Noun", verb: "Verb", adjective: "Adjective", adverb: "Adverb", particle: "Particle", preposition: "Preposition" };
-  var POS_AR = { noun: "اسم", verb: "فعل", adjective: "صفة", adverb: "ظرف", particle: "حرف", preposition: "حرف جر" };
+  var POS_LABEL = { noun: "Noun", verb: "Verb", adjective: "Adjective", adverb: "Adverb", particle: "Particle", preposition: "Preposition", participle: "Participle" };
+  var POS_AR = { noun: "اسم", verb: "فعل", adjective: "صفة", adverb: "ظرف", particle: "حرف", preposition: "حرف جر", participle: "اسم مفعول" };
 
   function recordLang(rec) {
     if (rec && rec.lang && LANG_TAGS[rec.lang]) return rec.lang;
@@ -10461,7 +10488,8 @@
     "\u0635\u0641\u0629": "adjective", "adjective": "adjective",
     "\u0638\u0631\u0641": "adverb", "adverb": "adverb",
     "\u062d\u0631\u0641": "particle", "particle": "particle",
-    "\u062d\u0631\u0641 \u062c\u0631": "preposition", "\u062d\u0631\u0641 \u0627\u0644\u062c\u0631": "preposition", "preposition": "preposition", "prep": "preposition"
+    "\u062d\u0631\u0641 \u062c\u0631": "preposition", "\u062d\u0631\u0641 \u0627\u0644\u062c\u0631": "preposition", "preposition": "preposition", "prep": "preposition",
+    "participle": "participle", "\u0627\u0633\u0645 \u0645\u0641\u0639\u0648\u0644": "participle"
   };
   function bulkPos(v) {
     var k = String(v || "").replace(/[.\u060c,\u061b;]+/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "").toLowerCase();
@@ -11200,6 +11228,7 @@
     "Adverb": "\u0638\u0631\u0641",
     "Preposition": "\u062d\u0631\u0641 \u062c\u0631",
     "Particle": "\u062d\u0631\u0641",
+    "Participle": "\u0627\u0633\u0645 \u0645\u0641\u0639\u0648\u0644",
     "Arabic pronunciation (optional)": "\u0627\u0644\u0646\u0637\u0642 \u0628\u0627\u0644\u0639\u0631\u0628\u064a (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)",
     "Statement / Sentence": "\u0627\u0644\u062c\u0645\u0644\u0629 / \u0627\u0644\u0645\u062b\u0627\u0644",
     "Arabic translation of the sentence (optional)": "\u0627\u0644\u062a\u0631\u062c\u0645\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0644\u0644\u062c\u0645\u0644\u0629 (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)",
@@ -17531,5 +17560,60 @@
   html[data-theme="akatsuki"] .badge .role{ color:#f3cfc9 !important; }
   html[data-theme="akatsuki"] .badge .trline{ color:#ffd9d5 !important; }
 </style>
+<audio id="aka-audio" src="akatsuki.mp3" loop preload="none" playsinline aria-hidden="true"></audio>
+<script id="aka-music-js">
+/* Akatsuki theme music. The track sits next to index.html as akatsuki.mp3 and sw.js keeps a
+   copy of it, so it plays with no network too. Nothing here ever shows an error: if the file
+   is missing or the browser refuses to play, the app just stays silent and everything else
+   keeps working. Phones block sound before the first tap, so playback is tried on open and
+   again on the first real interaction. */
+(function () {
+  "use strict";
+  var KEY = "vocab-aka-music-v1";
+  var btn = document.getElementById("aka-music");
+  var au = document.getElementById("aka-audio");
+  if (!btn || !au) return;
+  var failed = false;
+  function themeNow() { return document.documentElement.getAttribute("data-theme") || "current"; }
+  function wanted() { try { return localStorage.getItem(KEY) !== "off"; } catch (e) { return true; } }
+  function paint() {
+    var on = wanted();
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "موسيقى الأكاتسكي شغالة — دوس تكتمها" : "موسيقى الأكاتسكي مكتومة — دوس تشغلها");
+    btn.setAttribute("title", on ? "موسيقى الأكاتسكي شغالة" : "موسيقى الأكاتسكي مكتومة");
+    btn.classList.toggle("off", !on);
+  }
+  function play() {
+    if (failed || !wanted() || themeNow() !== "akatsuki" || !au.paused) return;
+    try {
+      var p = au.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function stop() { try { if (!au.paused) au.pause(); } catch (e) {} }
+  function sync() { if (themeNow() === "akatsuki") play(); else stop(); }
+  au.addEventListener("error", function () { failed = true; });
+  btn.addEventListener("click", function () {
+    var on = !wanted();
+    try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (e) {}
+    paint();
+    if (!on) { stop(); return; }
+    failed = false;
+    try { au.load(); } catch (e) {}
+    play();
+  });
+  var armed = false;
+  function arm() { if (armed) return; armed = true; play(); }
+  ["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, arm, { once: true, passive: true });
+  });
+  try {
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  } catch (e) {}
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
+  paint();
+  sync();
+})();
+</script>
 </body>
 </html>
