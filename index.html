@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-28 07:10" />
+<meta name="app-build" content="2026-12-28 09:10" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -1654,6 +1654,7 @@
   }
   /* a count mismatch is not an error: it only says how the lines will pair up */
   .bulk-warn.note{border-color:var(--teal-deep);background:rgba(46,196,182,.09);color:var(--ink)}
+  #bulk-warn{white-space:pre-line}
   /* the type he wrote after the double slash sits right under the meaning */
   .bulk-row .bpos{
     grid-column:2;grid-row:3;justify-self:start;font-family:var(--mono);font-size:10.5px;
@@ -3325,7 +3326,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-28 07:10";
+    var BUILD = "2026-12-28 09:10";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3681,7 +3682,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 07:10</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 09:10</span></div>
       <div class="g-acc-row" id="cache-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
         <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
@@ -5037,10 +5038,10 @@
     head.appendChild(word);
     row1.appendChild(head);
 
-    if (rec.pos && POS_LABEL[rec.pos]) {
+    if (rec.pos) {
       var posTag = document.createElement("span");
       posTag.className = "pos";
-      posTag.textContent = T(POS_LABEL[rec.pos], POS_AR[rec.pos]);
+      posTag.textContent = POS_LABEL[rec.pos] ? T(POS_LABEL[rec.pos], POS_AR[rec.pos]) : rec.pos;
       row1.appendChild(posTag);
     }
 
@@ -5571,7 +5572,7 @@
       sentenceAr: String(raw.sentenceAr != null ? raw.sentenceAr : "").trim(),
       meaning: String(raw.meaning != null ? raw.meaning : (raw.notes != null ? raw.notes : "")).trim(),
       lang: LANG_TAGS[raw.lang] ? raw.lang : undefined,
-      pos: POS_LABEL[raw.pos] ? raw.pos : "",
+      pos: String(raw.pos || "").trim(),
       pronAr: String(raw.pronAr != null ? raw.pronAr : "").trim(),
       srs: raw.srs && typeof raw.srs === "object" ? {
         state: String(raw.srs.state || "new"),
@@ -7688,7 +7689,7 @@
         "If you have a page of words, you do not have to type them one by one."],
       steps: [
         ["دوس زرار Paste list اللي جنب خانة البحث.", "Tap the Paste list button beside the search box."],
-        ["اكتب كل كلمة في سطر لوحدها بالشكل ده: كلمة / معنى // النوع. اللي بعد الشرطة الواحدة بيبقى المعنى، واللي بعد الشرطتين بيبقى النوع (اسم، فعل، صفة، ظرف، حرف). مثال: phishing / التصيد // اسم. الشرطة العادية والفاصلة لسه شغالين زي الأول.", "Put one word per line like this: word / meaning // type. What comes after the single slash is the meaning, and what comes after the double slash is the type (noun, verb, adjective, adverb, particle). Example: phishing / التصيد // noun. The plain dash and the comma still work as before."],
+        ["اكتب كل كلمة في سطر لوحدها بالشكل ده: كلمة / معنى // النوع. اللي بعد الشرطة الواحدة بيبقى المعنى، واللي بعد الشرطتين بيبقى النوع (اسم، فعل، صفة، ظرف، حرف). مثال: phishing / التصيد // اسم. الشرطة العادية والفاصلة لسه شغالين زي الأول. والنوع ينفع تكتبه في أي مكان في السطر: قبل الشرطتين أو بعدهما، وأي نوع تكتبه بيتحفظ زي ما هو.", "Put one word per line like this: word / meaning // type. What comes after the single slash is the meaning, and what comes after the double slash is the type (noun, verb, adjective, adverb, particle). Example: phishing / التصيد // noun. The plain dash and the comma still work as before. The type can sit anywhere on the line, before or after the double slash, and any type you write is kept as written."],
         ["تحت خالص تقدر تحط جمل: سطر لكل كلمة بنفس الترتيب، والجملة وترجمتها بينهم شرطة: الجملة / الترجمة. ولو كتبت الترجمة في السطر اللي بعد الجملة من غير شرطة، التطبيق بيعرف إنها ترجمتها مش جملة جديدة. ولو الجملة طويلة وكملت في سطر تاني فيه أقل من ٤ كلمات، بتفضل جملة واحدة. أما لو السطر فيه ٤ كلمات أو أكتر، بيبقى جملة جديدة. ولو عدد سطور الجمل مش قد عدد الكلمات مش مشكلة: الكلمات كلها بتتحفظ، والجمل بتتقارن بالكلمات اللي قصادها سطر بسطر، والباقي بيتحفظ من غير جملة. ولو لزقت كذا كلمة في سطر واحد، التطبيق بيقسمهم لوحدهم عند // النوع وكل كلمة بتبقى سطر. وسطور الجمل الزيادة اللي ملهاش كلمة بتفضل في خانة الجمل زي ما هي، مش بتضيع.", "Below that you can add sentences: one line per word, in the same order, with the sentence and its Arabic translation separated by a slash: the sentence / the translation. If you write the Arabic on the line right under its sentence without a slash, the app knows it is that sentence's translation and not a new sentence. A line of fewer than four words continues the sentence above it; a line of four words or more starts a new sentence. The two lists do not have to be the same length: every word is saved, the sentences pair line by line with the words in front of them, and the rest save without a sentence. If several words arrive on one line, the app splits them at the // type marker and each one becomes its own line. Sentence lines with no word of their own stay in the sentence box instead of being lost."],
         ["دوس Add rows. مفيش حاجة بتتحفظ قبل ما تدوس.", "Tap Add rows. Nothing is saved before you do."]
       ]
@@ -10294,9 +10295,9 @@
     rvEl.progress.textContent = (review.index + 1) + " / " + review.queue.length;
     rvEl.word.textContent = rec.word || "";
     if (rvEl.pos) {
-      var hasPos = !!(rec.pos && POS_LABEL[rec.pos]);
+      var hasPos = !!rec.pos;
       rvEl.pos.hidden = !hasPos;
-      rvEl.pos.textContent = hasPos ? T(POS_LABEL[rec.pos], POS_AR[rec.pos]) : "";
+      rvEl.pos.textContent = hasPos ? (POS_LABEL[rec.pos] ? T(POS_LABEL[rec.pos], POS_AR[rec.pos]) : rec.pos) : "";
     }
     if (rvEl.pronAr) {
       rvEl.pronAr.hidden = !rec.pronAr;
@@ -10432,6 +10433,7 @@
   var bulkRows = [];
   var bulkSentences = [];
   var bulkMismatch = null;
+  var bulkProblems = [];
 
   /* one, two, three to ten, eleven and up: Arabic counts each of them differently */
   function arPairs(n, one, two, few, many) {
@@ -10478,11 +10480,35 @@
     return new RegExp("\\/\\/\\s*(?:" + keys.join("|") + ")(?![\\u0600-\\u06FFA-Za-z])", "gi");
   })();
 
+  /* where the type after // ends: a known type wins (longest match, so "preposition" beats
+     "prep"), otherwise the first word after the // is the type - "participle" is a type he
+     uses, and an unknown one must still close its entry instead of swallowing the next. */
+  function bulkTypeEndAt(line, from) {
+    var lead = (line.slice(from).match(/^\s*/) || [""])[0].length;
+    var start = from + lead;
+    var rest = line.slice(start), lower = rest.toLowerCase();
+    var best = "";
+    for (var k in BULK_POS) {
+      if (!Object.prototype.hasOwnProperty.call(BULK_POS, k)) continue;
+      var kk = k.toLowerCase();
+      if (lower.indexOf(kk) === 0 && kk.length > best.length) best = kk;
+    }
+    if (best) {
+      var after = rest.charAt(best.length);
+      if (!after || /[\s/]/.test(after)) return start + best.length;
+    }
+    var word = rest.match(/^[^\s/]+/);
+    return word ? start + word[0].length : start;
+  }
+
   function bulkSplitCrammedWords(text) {
     return String(text || "").split(/\r?\n/).map(function (line) {
-      var hits = [], m;
-      BULK_TYPE_RE.lastIndex = 0;
-      while ((m = BULK_TYPE_RE.exec(line))) hits.push(m.index + m[0].length);
+      var hits = [], idx = -1;
+      while ((idx = line.indexOf("//", idx + 1)) > -1) {
+        var end = bulkTypeEndAt(line, idx + 2);
+        if (end > idx + 2 && hits.indexOf(end) < 0) hits.push(end);
+      }
+      hits.sort(function (a, b) { return a - b; });
       if (hits.length < 2) return line;
       var out = [], from = 0;
       hits.forEach(function (end) {
@@ -10517,26 +10543,66 @@
   /* One word per line, written as: word / meaning // type
      Everything after the first single slash is the meaning, everything after the double
      slash is the type. A tab, a spaced dash or a comma still work as before. */
+  /* The type can be written anywhere on the line: he writes it after the //, and he also
+     writes it in the middle (word / type // meaning). So a recognised part of speech is
+     picked out wherever it sits - next to the // first, otherwise the first one on the
+     line - removed, and what is left is read as word first and meaning after it, with the
+     slashes and the // taken out of the meaning. */
+  var BULK_TYPE_SCAN = (function () {
+    var keys = Object.keys(BULK_POS).sort(function (a, b) { return b.length - a.length; })
+      .map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
+    return new RegExp("(^|[\\s/])(" + keys.join("|") + ")(?=$|[\\s/])", "gi");
+  })();
+
+  function bulkTypeOnLine(line) {
+    var hits = [], m;
+    BULK_TYPE_SCAN.lastIndex = 0;
+    while ((m = BULK_TYPE_SCAN.exec(line))) {
+      var start = m.index + m[1].length;
+      hits.push({ start: start, end: start + m[2].length, text: m[2], afterDbl: /\/\/\s*$/.test(line.slice(0, start)) });
+    }
+    if (!hits.length) return null;
+    for (var i = 0; i < hits.length; i++) if (hits[i].afterDbl) return hits[i];
+    return hits[0];
+  }
+
   function parseBulkWords(text) {
     var out = [];
     String(text || "").split(/\r?\n/).forEach(function (line) {
       var s = line.replace(/^\s+|\s+$/g, "");
       if (!s) return;
       var pos = "";
-      var dbl = s.indexOf("//");
-      if (dbl > -1) { pos = bulkPos(s.slice(dbl + 2)); s = s.slice(0, dbl).replace(/\s+$/, ""); }
+      var hit = bulkTypeOnLine(s);
+      if (hit) {
+        pos = bulkPos(hit.text);
+        s = (s.slice(0, hit.start) + " " + s.slice(hit.end)).replace(/\s*\/\/\s*/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+      } else {
+        var dbl = s.indexOf("//");
+        if (dbl > -1) {
+          var tail = s.slice(dbl + 2).replace(/^\s+|\s+$/g, "");
+          /* a known type keeps its canonical key; anything else is kept as he wrote it,
+             so "participle" stays "participle" and is not turned into something else */
+          pos = bulkPos(tail) || (tail.indexOf("/") > -1 ? tail.split(/\s+/)[0] : tail);
+          s = s.slice(0, dbl).replace(/\s+$/, "");
+        }
+      }
       var sl = s.indexOf("/");
       if (sl > 0) {
-        out.push({ word: s.slice(0, sl).replace(/\s+$/, ""), meaning: s.slice(sl + 1).replace(/^\s+/, ""), pos: pos });
+        out.push({
+          word: s.slice(0, sl).replace(/\s+$/, "").replace(/^[\s/]+/, ""),
+          meaning: s.slice(sl + 1).replace(/^[\s/]+/, "").replace(/[\s/]+$/, ""),
+          pos: pos,
+          split: true
+        });
         return;
       }
       var idx = s.indexOf("\t");
-      if (idx > 0) { out.push({ word: s.slice(0, idx).trim(), meaning: s.slice(idx + 1).trim(), pos: pos }); return; }
+      if (idx > 0) { out.push({ word: s.slice(0, idx).trim(), meaning: s.slice(idx + 1).trim(), pos: pos, split: true }); return; }
       var m = s.match(/\s+[-\u2013\u2014]\s+/);
-      if (m && m.index > 0) { out.push({ word: s.slice(0, m.index).trim(), meaning: s.slice(m.index + m[0].length).trim(), pos: pos }); return; }
+      if (m && m.index > 0) { out.push({ word: s.slice(0, m.index).trim(), meaning: s.slice(m.index + m[0].length).trim(), pos: pos, split: true }); return; }
       var c = s.indexOf(",");
-      if (c > 0) { out.push({ word: s.slice(0, c).trim(), meaning: s.slice(c + 1).trim(), pos: pos }); return; }
-      out.push({ word: s, meaning: "", pos: pos });
+      if (c > 0) { out.push({ word: s.slice(0, c).trim(), meaning: s.slice(c + 1).trim(), pos: pos, split: true }); return; }
+      out.push({ word: s, meaning: "", pos: pos, split: false });
     });
     return out.slice(0, BULK_MAX);
   }
@@ -10613,6 +10679,17 @@
     bulkMismatch = (bulkSentences.length && bulkSentences.length !== words.length)
       ? { words: words.length, sentences: bulkSentences.length }
       : null;
+    /* every line that could not be read, named by its number and the start of its text,
+       so he can see exactly which one to fix. Nothing is refused because of them. */
+    bulkProblems = [];
+    words.forEach(function (w, i) {
+      var shown = (w.word + (w.meaning ? " / " + w.meaning : "")).replace(/\s+/g, " ").trim();
+      if (!w.pos) bulkProblems.push({ n: i + 1, kind: "type", text: shown });
+      else if (!w.split) bulkProblems.push({ n: i + 1, kind: "slash", text: shown });
+    });
+    bulkSentences.forEach(function (sn, i) {
+      if (!String(sn.ar || "").trim()) bulkProblems.push({ n: i + 1, kind: "noar", text: String(sn.en || "").replace(/\s+/g, " ").trim() });
+    });
     renderBulk();
   }
 
@@ -10628,19 +10705,39 @@
        what he came to save. The sentences pair line for line with the words that have
        one, extra sentence lines are ignored, and the note above the button says so. */
     var pair = bulkMismatch;
-    bulkEl.warn.hidden = !pair;
-    bulkEl.warn.classList.toggle("note", !!pair);
+    var problems = bulkProblems || [];
+    bulkEl.warn.hidden = !pair && !problems.length;
+    bulkEl.warn.classList.toggle("note", true);
+    var lines = [];
+    if (problems.length) {
+      var shownProblems = problems.slice(0, 5);
+      shownProblems.forEach(function (pb) {
+        var tail = pb.text.length > 48 ? pb.text.slice(0, 48) + "…" : pb.text;
+        var why = pb.kind === "type" ? T("no word type on this line", "مش لاقي نوع الكلمة")
+          : pb.kind === "slash" ? T("no slash between the word and its meaning", "مفيش شرطة بين الكلمة والمعنى")
+          : T("this sentence has no Arabic translation", "الجملة ملهاش ترجمة عربي");
+        /* the quoted text is isolated, so an English line inside an Arabic note keeps its
+           own direction and is not chopped into pieces across the line */
+        var quoted = "\u2066«" + tail + "»\u2069";
+        lines.push(T("Line " + pb.n + ": " + why + " — " + quoted, "السطر " + pb.n + ": " + why + " — " + quoted));
+      });
+      if (problems.length > shownProblems.length) {
+        lines.push(T("and " + (problems.length - shownProblems.length) + " more lines with a problem.",
+                     "وفي " + (problems.length - shownProblems.length) + " سطر كمان فيه مشكلة."));
+      }
+    }
     if (pair) {
       var paired = Math.min(pair.words, pair.sentences);
       var extra = Math.max(0, pair.sentences - pair.words);
-      bulkEl.warn.textContent = extra
+      lines.push(extra
         ? T("Saving " + pair.words + (pair.words === 1 ? " word" : " words") + ", and " + extra +
             (extra === 1 ? " extra sentence line stays" : " extra sentence lines stay") + " in the sentence box until a word matches it.",
             "هيتحفظ " + pair.words + " كلمة، و" + arPairs(extra, "سطر جملة زيادة هيفضل في خانة الجمل", "سطرين جمل زيادة هيفضلوا في خانة الجمل", "سطور جمل زيادة هيفضلوا في خانة الجمل", "سطر جمل زيادة هيفضلوا في خانة الجمل") + " لحد ما تلاقيله كلمة.")
         : T("Saving " + pair.words + (pair.words === 1 ? " word" : " words") + ", " + paired +
             (paired === 1 ? " sentence pairs" : " sentences pair") + " with the first words, and the rest save without a sentence.",
-            "هيتحفظ " + pair.words + " كلمة، و" + arPairs(paired, "جملة واحدة هتتقارن", "جملتين هيتقارنوا", "جمل هتتقارن", "جملة هتتقارن") + " بالكلمات اللي فوقها، والباقي هيتحفظ من غير جملة.");
+            "هيتحفظ " + pair.words + " كلمة، و" + arPairs(paired, "جملة واحدة هتتقارن", "جملتين هيتقارنوا", "جمل هتتقارن", "جملة هتتقارن") + " بالكلمات اللي فوقها، والباقي هيتحفظ من غير جملة."));
     }
+    bulkEl.warn.textContent = lines.join("\n");
     bulkEl.save.disabled = n === 0;
     bulkEl.save.classList.remove("blocked");
     bulkEl.save.textContent = n
@@ -10750,22 +10847,50 @@
     var lang = sectionLang(section);
     var base = Date.now();
     bulkEl.save.disabled = true;
-    var list = rows.map(function (row, i) {
-      return {
-        id: uid(),
-        section: section,
-        space: space.code,
-        word: String(row.word).trim(),
-        meaning: String(row.meaning || "").trim(),
-        sentence: String(row.sentence || "").replace(/^\s+|\s+$/g, ""),
-        sentenceAr: String(row.sentenceAr || "").replace(/^\s+|\s+$/g, ""),
-        pos: POS_LABEL[row.pos] ? row.pos : "",
-        lang: lang,
-        createdAt: base + (rows.length - i),
-        updatedAt: base + (rows.length - i)
-      };
-    });
-    Store.putMany(list).then(function () {
+    /* A word already in this section is repaired, not duplicated: the paste moves that
+       card's sentence and its type to what the list says, in order. Everything else on
+       the card - the Arabic meaning he wrote, his notes, the pronunciation, the photos -
+       stays exactly as it is unless the paste itself carries a different meaning. */
+    var updatedCount = 0, addedCount = 0;
+    Store.all().then(function (existing) {
+      var byKey = {};
+      (existing || []).forEach(function (rec) {
+        var k = rec.section + "|" + norm(rec.word);
+        if (!byKey[k]) byKey[k] = rec;
+      });
+      var list = rows.map(function (row, i) {
+        var word = String(row.word).trim();
+        var key = section + "|" + norm(word);
+        var hit = byKey[key];
+        var at = base + (rows.length - i);
+        if (hit) {
+          updatedCount++;
+          delete byKey[key];
+          if (row.sentence) hit.sentence = String(row.sentence).replace(/^\s+|\s+$/g, "");
+          if (row.sentenceAr) hit.sentenceAr = String(row.sentenceAr).replace(/^\s+|\s+$/g, "");
+          if (row.pos) hit.pos = String(row.pos).trim();
+          var m = String(row.meaning || "").trim();
+          if (m && norm(m) !== norm(hit.meaning)) hit.meaning = m;
+          hit.updatedAt = at;
+          return hit;
+        }
+        addedCount++;
+        return {
+          id: uid(),
+          section: section,
+          space: space.code,
+          word: word,
+          meaning: String(row.meaning || "").trim(),
+          sentence: String(row.sentence || "").replace(/^\s+|\s+$/g, ""),
+          sentenceAr: String(row.sentenceAr || "").replace(/^\s+|\s+$/g, ""),
+          pos: String(row.pos || "").trim(),
+          lang: lang,
+          createdAt: at,
+          updatedAt: at
+        };
+      });
+      return Store.putMany(list);
+    }).then(function () {
       bulkRows = [];
       bulkSentences = [];
       bulkMismatch = null;
@@ -10775,11 +10900,13 @@
       state.page = 1;
       return loadSection();
     }).then(function () {
-      toast(T("Saved " + rows.length + (rows.length === 1 ? " word" : " words") +
+      toast(T((updatedCount ? "Repaired " + updatedCount + (updatedCount === 1 ? " existing card" : " existing cards") + " and added " + addedCount + (addedCount === 1 ? " new word" : " new words") : "Saved " + rows.length + (rows.length === 1 ? " word" : " words")) +
               (withSentence ? ", " + withSentence + (withSentence === 1 ? " sentence paired" : " sentences paired") + " with its word" : "") +
               (rows.length > withSentence ? ", the rest with no sentence" : "") +
               (keepLines.length ? ", and " + keepLines.length + (keepLines.length === 1 ? " extra sentence line stays" : " extra sentence lines stay") + " in the sentence box" : "") + ".",
-              "اتحفظ " + rows.length + " كلمة" +
+              (updatedCount
+                ? "اتظبطت " + updatedCount + " كلمة كانت موجودة: الجملة والنوع اتملوا من اللصق" + (addedCount ? "، واتضاف " + addedCount + " كلمة جديدة" : "")
+                : "اتحفظ " + rows.length + " كلمة") +
               (withSentence ? "، و" + arPairs(withSentence, "جملة واحدة اتقرنت بالكلمات", "جملتين اتقرنوا بالكلمات", "جمل اتقرنوا بالكلمات", "جملة اتقرنت بالكلمات") : "") +
               (rows.length > withSentence ? "، والباقي من غير جملة" : "") +
               (keepLines.length ? "، و" + arPairs(keepLines.length, "سطر جملة زيادة فضل في خانة الجمل", "سطرين جمل زيادة فضلوا في خانة الجمل", "سطور جمل زيادة فضلوا في خانة الجمل", "سطر جمل زيادة فضلوا في خانة الجمل") : "") + "."));
