@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-28 05:40" />
+<meta name="app-build" content="2026-12-28 07:10" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -3219,7 +3219,7 @@
 <div class="app-update-bar app-cache-bar" id="app-cache-bar" role="status" aria-live="polite" hidden>
   <div class="aub-row">
   <svg class="aub-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.35-5.65M20 4.2v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <p class="aub-text" id="app-cache-text" dir="auto">عدّت ٣ ساعات على آخر مسح للكاش. نمسح ملفات التطبيق المؤقتة؟ كلماتك وملاحظاتك مش هتتأثر.</p>
+  <p class="aub-text" id="app-cache-text" dir="auto">عدّت ٣ ساعات على آخر مسح للكاش. نمسح ملفات التطبيق المؤقتة؟ كلماتك وملاحظاتك مش هتتأثر. ولو التطبيق واقف، مسح الكاش بيرجّعه لآخر نسخة.</p>
   <button type="button" class="aub-go" id="app-cache-go">مسح الكاش</button>
   <button type="button" class="aub-x" id="app-cache-x" aria-label="مش دلوقتي">&#10005;</button>
   </div>
@@ -3325,7 +3325,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-28 05:40";
+    var BUILD = "2026-12-28 07:10";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3455,6 +3455,9 @@
           if (tries <= NEXT_MS.length) window.setTimeout(check, NEXT_MS[tries - 1]);
           return;
         }
+        /* a newer build on the site is an offer, never a reload: his rule stands, nothing
+           updates by itself - only his tap on تحديث. The automatic walk is kept for a
+           broken app or a shell that is not a whole page, never for a normal update. */
         /* the bar is only the offer: the download starts when he taps تحديث, and nothing
            on this page ever reloads itself. It appears whether or not a field has focus. */
         if (window.__appUpdate && window.__appUpdate.show) window.__appUpdate.show();
@@ -3463,6 +3466,88 @@
         if (tries < 3) window.setTimeout(check, 4000);
       });
     }
+    /* ---- the way back in, on its own ----
+       He was clearing the cache by hand whenever the site hung. Instead, the app notices a
+       real stuck signal and goes to the cache-bypass URL itself: a load that fails or hangs
+       (the app never came up), or the site carrying a newer build while this page is the
+       cached shell. It never does that while he is typing or pasting, and never with an
+       unsaved draft on screen. At most one automatic bypass per session: if it does not
+       help, it stops and leaves him the manual «مسح الكاش» instead of reloading in a loop. */
+    var AUTO_KEY = "vocab-auto-bypass";
+    function autoUsed() { try { return sessionStorage.getItem(AUTO_KEY) === "1"; } catch (e) { return false; } }
+    function autoMark() { try { sessionStorage.setItem(AUTO_KEY, "1"); } catch (e) {} }
+
+    function autoBlocked() {
+      try {
+        var ae = document.activeElement;
+        if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) return true;
+        /* any draft on screen: the paste boxes, the add-word form, grammar notes and the rest */
+        var ids = ["bulk-input", "bulk-sentences", "f-word", "f-pron-ar", "f-meaning", "f-sentence",
+                   "f-sentence-ar", "g-word", "g-sentence", "g-note", "syn-input", "syn-sentences",
+                   "mis-input", "col-input"];
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (el && String(el.value || "").replace(/\s+/g, "")) return true;
+        }
+        /* and any full-screen dialog he is in the middle of */
+        /* the opening overlay is not work in progress: a hung load can still be walked
+           around while it is up, and it shows again on the fresh page anyway */
+        var open = document.querySelector("#guide-view:not([hidden]), #space-picker:not([hidden])");
+        if (open) return true;
+        return false;
+      } catch (e) { return true; }
+    }
+
+    function autoFallback() {
+      if (autoBlocked()) return;
+      var bar = document.getElementById("app-cache-bar");
+      var txt = document.getElementById("app-cache-text");
+      if (txt) txt.textContent = "الموقع مردّش. دوس «مسح الكاش» لو التطبيق لسه بيفتح نسخة قديمة.";
+      if (bar) bar.hidden = false;
+    }
+
+    function autoBypass() {
+      if (autoUsed()) { autoFallback(); return false; }
+      if (autoBlocked()) return false;
+      if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
+      autoMark();
+      try {
+        location.replace(location.origin + location.pathname + "?nocache=" + Date.now());
+        return true;
+      } catch (e) { return false; }
+    }
+    /* a cached shell that is not a whole page: the app's own frame is missing, which is
+       what a half-stored copy looks like. That is a broken page, not an update. */
+    function shellIncomplete() {
+      try {
+        return !document.getElementById("panel") || !document.getElementById("list") || !document.getElementById("entry-form");
+      } catch (e) { return false; }
+    }
+    window.__autoRecover = { run: autoBypass, blocked: autoBlocked, used: autoUsed, shell: shellIncomplete };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { if (shellIncomplete()) autoBypass(); });
+    } else if (shellIncomplete()) {
+      autoBypass();
+    }
+
+    /* a load that never comes up is a hang: give the app twelve seconds, then go round it */
+    (function watchBoot() {
+      var n = 0;
+      (function look() {
+        if (window.__appReady) return;
+        if (++n > 3) { autoFallback(); return; }
+        if (n > 1 && !autoBlocked() && !autoUsed()) { if (autoBypass()) return; }
+        window.setTimeout(look, n === 1 ? 12000 : 9000);
+      })();
+    })();
+
+    /* a script error before the app is up is a failed load, not a broken feature */
+    window.addEventListener("error", function () {
+      if (window.__appReady) return;
+      if (autoBypass()) return;
+    });
+
     window.setTimeout(check, 1200);
     /* coming back to the app is a fresh look at the site */
     window.addEventListener("pageshow", function () { window.setTimeout(function () { check(true); }, 300); });
@@ -3596,13 +3681,13 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 05:40</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 07:10</span></div>
       <div class="g-acc-row" id="cache-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
         <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
         <button type="button" class="btn small" id="cache-clear">مسح الكاش</button>
       </div>
-      <p class="io-note" id="cache-note" role="status">مسح الكاش بيشيل ملفات التطبيق المؤقتة بس. كلماتك وملاحظاتك وإعداداتك وصورك مش هتتأثر.</p>
+      <p class="io-note" id="cache-note" role="status">مسح الكاش بيشيل ملفات التطبيق المؤقتة بس. كلماتك وملاحظاتك وإعداداتك وصورك مش هتتأثر. ولو حسيت إن التطبيق واقف أو بيفتح نسخة قديمة، دوس «مسح الكاش»: بينزّل آخر نسخة من موقعك ويفتحها.</p>
       <div class="g-acc-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.6v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1a6.1 6.1 0 0 1 0-12.2c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 4.7 14.6 3.8 12 3.8a8.2 8.2 0 1 0 0 16.4c4.7 0 7.9-3.3 7.9-8 0-.5-.1-.9-.2-1.3H12z"/></svg></span>
         <span class="g-t"><span id="g-acc-state">مش داخل بحساب جوجل</span><b id="g-acc-sub"></b></span>
@@ -7344,8 +7429,8 @@
     if (t) t.textContent = T("Clear cache", "مسح الكاش");
     if (sub) sub.textContent = T("cached app files only", "ملفات التطبيق المؤقتة بس");
     if (b) b.textContent = T("Clear cache", "مسح الكاش");
-    if (n) n.textContent = msg || T("Clearing the cache removes the app's cached files only. Your words, notes, settings and pictures are not touched.",
-                                    "مسح الكاش بيشيل ملفات التطبيق المؤقتة بس. كلماتك وملاحظاتك وإعداداتك وصورك مش هتتأثر.");
+    if (n) n.textContent = msg || T("Clearing the cache removes the app's cached files only. Your words, notes, settings and pictures are not touched. If the app feels hung or opens an old build, tap Clear cache: it fetches the newest build from your site and opens it.",
+                                    "مسح الكاش بيشيل ملفات التطبيق المؤقتة بس. كلماتك وملاحظاتك وإعداداتك وصورك مش هتتأثر. ولو حسيت إن التطبيق واقف أو بيفتح نسخة قديمة، دوس «مسح الكاش»: بينزّل آخر نسخة من موقعك ويفتحها.");
   }
 
   /* ---- the three-hour rhythm ----
@@ -7368,8 +7453,8 @@
     var t = document.getElementById("app-cache-text");
     var go = document.getElementById("app-cache-go");
     var x = document.getElementById("app-cache-x");
-    if (t) t.textContent = T("Three hours since the last cache clear. Clear the app's cached files? Your words and notes are not affected.",
-                             "عدّت ٣ ساعات على آخر مسح للكاش. نمسح ملفات التطبيق المؤقتة؟ كلماتك وملاحظاتك مش هتتأثر.");
+    if (t) t.textContent = T("Three hours since the last cache clear. Clear the app's cached files? Your words and notes are not affected. If the app hangs, clearing the cache brings it back to the newest build.",
+                             "عدّت ٣ ساعات على آخر مسح للكاش. نمسح ملفات التطبيق المؤقتة؟ كلماتك وملاحظاتك مش هتتأثر. ولو التطبيق واقف، مسح الكاش بيرجّعه لآخر نسخة.");
     if (go) go.textContent = T("Clear cache", "مسح الكاش");
     if (x) x.setAttribute("aria-label", T("Not now", "مش دلوقتي"));
   }
@@ -7688,7 +7773,7 @@
         { icon: "download", name: ["شريط التحديث", "The update bar"], text: ["بيظهر تحت شريط الفترة المجانية لما تبقى فيه نسخة أحدث، وفيه شريط تحميل بيوريك النسبة بتطلع لحد ١٠٠٪، وبعدها بيفتح النسخة الجديدة لوحده.", "It appears under the free-period bar when a newer build exists, with a progress bar that climbs to 100%, then it opens the new build by itself."] },
         { icon: "phone", name: ["زرار تحديث", "The Update button"], text: ["لما تدوس «تحديث»، شريط تاني بيظهر تحت الزرار وفيه نسبة مكتوبة بالنسبة المية بتطلع من ٠٪ لحد ١٠٠٪ وانت بتستنى، وبعدها الصفحة بتفتح النسخة الجديدة لوحدها. النسبة دي حقيقية — بتتحسب من حجم النسخة اللي بتنزل فعلاً.", "When you tap «تحديث», a bar appears under the button with a percentage that climbs from 0% to 100% while it downloads, then the page opens the new build by itself. That number is real, worked out from how much of the new build has actually arrived."] },
         { icon: "check", name: ["بعد التحديث", "After updating"], text: ["أول ما النسخة الجديدة تفتح، رسالة صغيرة بتقولك «النسخة الجديدة جاهزة» وجنبها رقم النسخة اللي انت عليها دلوقتي. ولو التحميل مكملش لآخره، التطبيق مش بيفتح نص نسخة ومش بيحفظها: بيقولك «التحميل مكملش. دوس تحديث تاني» وتفضل على نسختك الشغالة. ضغطة واحدة على «تحديث» بترميك على آخر نسخة نازلة على طول، مش نسخة ورا نسخة. الشريط بيختفي لوحده أول ما تكون على آخر نسخة، ومش بيرجع تاني. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني. مفيش ملفات APK بتتحمّل خلاص، فمش هتلاقي نسخ مكررة في التحميلات.", "As soon as the new build opens, a small message says the new build is ready and names the build you are on. If a download does not finish, the app never opens or keeps half a page: it says the download did not finish, asks you to tap Refresh again, and leaves you on the copy that works. One tap on Refresh lands you on the newest build deployed, not one build at a time. The bar disappears by itself once you are on the newest build and does not come back. If you are not ready, tap ✕ and it stays away until you reopen the app. No APK files are downloaded any more, so no duplicate copies pile up in your Downloads."] },
-        { icon: "repeat", name: ["مسح الكاش", "Clear cache"], text: ["لو التطبيق فتح نسخة قديمة أو حاجة باينة مش متحدّثة، افتح الملف الشخصي ودوس «مسح الكاش». بيمسح ملفات التطبيق المؤقتة بس، بينزّل النسخة اللي على موقعك تاني، بيحفظها، وبيفتحها. كلماتك وجمللك وملاحظاتك وإعداداتك وصورك مش هتتأثر خالص، والتحديث بيعمل المسح ده لوحده كمان عشان ميفضلش ملف قديم ورا. وكمان كل ٣ ساعات شريط صغير فوق بيسألك تمسح الكاش، وتقدر تأجّله بـ ✕ ويرجع تاني بعد شوية.", "If the app opens an old build or something looks out of date, open the profile block and tap «مسح الكاش». It clears the app's cached files only, downloads the copy on your site again, stores it and opens it. Your words, sentences, notes, settings and pictures are not touched at all, and an update does the same clearing on its own so no old file is left behind. Every three hours a small bar at the top asks you as well; ✕ puts it off for a while and it comes back later."] }
+        { icon: "repeat", name: ["مسح الكاش", "Clear cache"], text: ["لو التطبيق فتح نسخة قديمة أو حاجة باينة مش متحدّثة، افتح الملف الشخصي ودوس «مسح الكاش». بيمسح ملفات التطبيق المؤقتة بس، بينزّل النسخة اللي على موقعك تاني، بيحفظها، وبيفتحها. كلماتك وجمللك وملاحظاتك وإعداداتك وصورك مش هتتأثر خالص، والتحديث بيعمل المسح ده لوحده كمان عشان ميفضلش ملف قديم ورا. ولو حسيت إن التطبيق واقف أو بيفتح نسخة قديمة، مسح الكاش هو الحل: بينزّل آخر نسخة من موقعك ويفتحها لوحده. وكمان كل ٣ ساعات شريط صغير فوق بيسألك تمسح الكاش، وتقدر تأجّله بـ ✕ ويرجع تاني بعد شوية.", "If the app opens an old build or something looks out of date, open the profile block and tap «مسح الكاش». It clears the app's cached files only, downloads the copy on your site again, stores it and opens it. Your words, sentences, notes, settings and pictures are not touched at all, and an update does the same clearing on its own so no old file is left behind. If the app feels hung or opens an old build, this is the fix: it fetches the newest build from your site and opens it. Every three hours a small bar at the top asks you as well; ✕ puts it off for a while and it comes back later."] }
       ]
     },
     {
@@ -13235,6 +13320,7 @@
     return backupBoot().then(loadSection).then(function (loaded) {
       if (!loaded) return;
       appReady = true;
+      window.__appReady = true;
       backupRender();
       document.body.classList.remove("is-loading");
       dailyBackupMaybePrepare();
