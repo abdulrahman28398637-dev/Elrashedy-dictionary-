@@ -37,6 +37,54 @@ function shellFromNetwork(req) {
   }).catch(function () { return caches.match(INDEX, { ignoreSearch: true }); });
 }
 
+/* The Akatsuki theme track lives on the device and is answered range by range.
+   A player that asks for bytes gets a real 206 with Content-Range, because a plain
+   cached 200 is what makes a cached track refuse to play on some phones. With no
+   Range header it gets the whole file as a 200. Nothing is ever stored unless it is
+   a complete 200: a 206 can not go into the cache at all. */
+function musicFull() {
+  return caches.match(MUSIC, { ignoreSearch: true }).then(function (hit) {
+    if (hit) return hit;
+    return fetch(MUSIC, { cache: "reload" }).then(function (res) {
+      if (!res || !res.ok || res.status !== 200) return null;
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(MUSIC, copy); }).catch(function () {});
+      return res;
+    }).catch(function () { return null; });
+  }).catch(function () { return null; });
+}
+
+function musicAnswer(req) {
+  return musicFull().then(function (full) {
+    if (!full) return fetch(req).catch(function () { return new Response("", { status: 504 }); });
+    return full.blob().then(function (blob) {
+      var size = blob.size;
+      var head = { "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes" };
+      var want = req.headers.get("range");
+      if (!want) {
+        head["Content-Length"] = String(size);
+        return new Response(blob, { status: 200, headers: head });
+      }
+      var m = /bytes\s*=\s*(\d*)\s*-\s*(\d*)/i.exec(want);
+      var start = 0, end = size - 1;
+      if (m) {
+        if (m[1] === "" && m[2] !== "") {
+          start = Math.max(0, size - parseInt(m[2], 10));
+        } else {
+          start = parseInt(m[1] || "0", 10);
+          if (m[2] !== "") end = Math.min(size - 1, parseInt(m[2], 10));
+        }
+      }
+      if (isNaN(start) || isNaN(end) || start > end || start >= size) {
+        return new Response("", { status: 416, headers: { "Content-Range": "bytes */" + size, "Accept-Ranges": "bytes" } });
+      }
+      head["Content-Range"] = "bytes " + start + "-" + end + "/" + size;
+      head["Content-Length"] = String(end - start + 1);
+      return new Response(blob.slice(start, end + 1), { status: 206, headers: head });
+    });
+  }).catch(function () { return new Response("", { status: 504 }); });
+}
+
 self.addEventListener("install", function (e) {
   /* no skipWaiting: a new worker waits until every tab is closed */
   e.waitUntil(
@@ -109,27 +157,16 @@ self.addEventListener("fetch", function (e) {
     return;
   }
 
-  /* the Akatsuki theme track: the copy on the device wins, so it plays offline */
+  /* the Akatsuki theme track: the copy on the device wins, answered range by range */
   if (url.pathname.indexOf("akatsuki.mp3") > -1) {
-    e.respondWith(
-      caches.match(MUSIC, { ignoreSearch: true }).then(function (hit) {
-        if (hit) return hit;
-        return fetch(req).then(function (res) {
-          if (res && res.ok && res.status === 200) {
-            var copy = res.clone();
-            caches.open(CACHE).then(function (c) { c.put(MUSIC, copy); }).catch(function () {});
-          }
-          return res;
-        }).catch(function () { return new Response("", { status: 404 }); });
-      })
-    );
+    e.respondWith(musicAnswer(req));
     return;
   }
 
   /* everything else: try the network, keep a copy, fall back to the cache offline */
   e.respondWith(
     fetch(req).then(function (res) {
-      if (res && res.ok) {
+      if (res && res.ok && res.status === 200) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
       }

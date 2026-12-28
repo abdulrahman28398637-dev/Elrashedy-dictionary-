@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-28 21:55" />
+<meta name="app-build" content="2026-12-28 23:40" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -3346,7 +3346,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-28 21:55";
+    var BUILD = "2026-12-28 23:40";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3707,7 +3707,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 21:55</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-28 23:40</span></div>
       <div class="g-acc-row" id="cache-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
         <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
@@ -7632,194 +7632,1325 @@
   /* every string is [Arabic, English] */
   var GUIDE_DATA = [
     {
-      id: "start", icon: "spark", tone: "teal", chip: ["البداية", "Start"],
-      title: ["ابدأ من هنا", "Start here"],
-      lead: ["التطبيق ده دفتر واحد بيلمّ كل كلمة جديدة عندك: الكلمة، معناها، جملتها، وقواعدك وصورها. كل ده بيتحفظ على تليفونك، وبيشتغل من غير نت.",
-        "One notebook for every new word: the word, its meaning, its sentence, plus your grammar rules and their photos. Everything stays on your phone and works without internet."],
-      items: [
-        { icon: "phone", name: ["بياناتك على جهازك", "Your data is on your device"], text: ["مفيش حساب ومفيش سيرفر. كل حاجة بتكتبها قاعدة على تليفونك انت بس.", "No account, no server. Everything you write stays on your own phone."] },
-        { icon: "spark", name: ["بيشتغل أوفلاين", "Works offline"], text: ["بعد أول فتحة، التطبيق بيفتح ويشتغل عادي من غير إنترنت خالص.", "After the first open, the app works with no internet at all."] },
-        { icon: "search", name: ["بحث واحد لكل حاجة", "One search for everything"], text: ["خانة البحث اللي فوق الشرايط بتدوّر في كل الأقسام مرة واحدة.", "The search box above the section tabs looks through every section at once."] }
-      ]
-    },
-    {
-      id: "sections", icon: "layers", tone: "gold", chip: ["الأقسام", "Sections"],
-      title: ["الأقسام", "The sections"],
-      lead: ["كل قسم زي دفتر صغير لوحده، وكل قسم جنبه رقم بيوريك فيه كام كلمة.",
-        "Each section is its own little notebook, and the number beside it shows how many words it holds."],
-      items: [
-        { icon: "list", name: ["كلمات تقنية", "Technical words"], text: ["مصطلحات الشغل أو الدراسة: سايبر، برمجة، شبكات، أي حاجة تقنية.", "Terms from work or study: cyber, programming, networks, anything technical."] },
-        { icon: "list", name: ["إنجليزي عام", "General English"], text: ["كلمات الإنجليزي اليومية اللي بتقابلك في الكلام.", "Everyday English words you meet in real conversation."] },
-        { icon: "globe", name: ["قسم اللغة اللي بتتعلمها", "The language you are learning"], text: ["القسم التالت بيتغير من زرار الكورة الأرضية تحت: اختر تركي يبقى القسم تركي، وهكذا.", "The third section follows the globe button below: pick Turkish and that section becomes Turkish."] },
-        { icon: "list", name: ["مصطلحات", "Terms"], text: ["مصطلحات قصيرة بمعناها، من غير جمل طويلة.", "Short terms with their meaning, without long sentences."] },
-        { icon: "question", name: ["إنترفيو", "Interview"], text: ["أسئلة الإنترفيو بالإنجليزي، وتحت كل سؤال معناه بالعربي، وتحت كل إجابة ترجمتها. وتقدر تضيف شخصية أو سؤال بنفسك.", "Interview questions in English, each with its Arabic meaning and an Arabic translation of the answer. You can add your own personality or question."] },
-        { icon: "book", name: ["القواعد", "Grammar"], text: ["دفتر قواعدك، وكل قاعدة ممكن يكون معاها صورة من الورق.", "Your rulebook, and any rule can carry a photo of the page."] },
-        { icon: "repeat", name: ["المراجعة", "Review"], text: ["الكلمات اللي ميعادها رجع النهاردة.", "The words whose turn to come back is today."] },
-        { icon: "target", name: ["الاختبار", "Quiz"], text: ["أسئلة اختيار من متعدد من كلماتك انت.", "Multiple-choice questions built from your own words."] },
-        { icon: "layers", name: ["المترادفات", "Synonyms"], text: ["كلمات ليها نفس المعنى في مجموعة واحدة.", "Words that share one meaning, in one group."] },
-        { icon: "shield", name: ["سجل الأخطاء", "Mistake log"], text: ["كل غلطة بتتسجل لوحدها مع تصحيحها وسببها.", "Every mistake is kept with its correction and the reason."] },
-        { icon: "list", name: ["المتلازمات", "Collocations"], text: ["كلمة أساسية، وتحتها الجمل اللي بتيجي معاها.", "One headword, and the phrases that go with it."] },
-        { icon: "search", name: ["Fire Dictionary", "Fire Dictionary"], text: ["قاموس كبير بتدوّر فيه على أي كلمة إنجليزي، وتضيفها لأي قسم بضغطة.", "A big dictionary: look up any English word and add it to a section in one tap."] }
-      ]
-    },
-    {
-      id: "dict", icon: "search", tone: "gold", chip: ["القاموس", "Dictionary"],
-      title: ["Fire Dictionary — القاموس", "Fire Dictionary"],
-      lead: ["قاموس كبير جوه التطبيق بيدوّر في الاتجاهين: تكتب إنجليزي يجيلك العربي، وتكتب عربي يجيلك الكلمة الإنجليزي. وأول مرة بس بينزّل بياناته مرة واحدة، وبعدها بيشتغل من غير نت.",
-        "A big dictionary inside the app that works both ways: type English and its Arabic meaning comes back, type Arabic and the English word comes back. It downloads its data once, then works with no internet."],
-      items: [
-        { icon: "phone", name: ["يفتح على شاشة لوحده", "It opens its own screen"], text: ["دوس على تاب «Fire Dictionary» في صف التابات، والقاموس بيفتح لوحده على شاشة كاملة فيها البحث والنتايج. زرار «رجوع» اللي فوق بيرجّعك لنفس مكانك في الصفحة، والشاشة بتفضل شغالة حتى لو الكيبورد طلع.", "Tap the Fire Dictionary tab in the section row and the dictionary opens on its own full screen with the search and the results. The back button at the top returns you to your page, and the screen keeps working even with the keyboard up."] },
-        { icon: "search", name: ["تكتب إنجليزي", "Type in English"], text: ["اكتب أول حروف الكلمة الإنجليزي، والنتايج تظهر وانت بتكتب. تحت كل كلمة معناها بالعربي، ولو القاموس عنده تعريف إنجليزي بيبان كمان.", "Type the first letters of an English word and results appear as you type. Each word carries its Arabic meaning, and an English definition when the dictionary has one."] },
-        { icon: "globe", name: ["تكتب عربي", "Type in Arabic"], text: ["اكتب الكلمة بالعربي وهيوريك الكلمة الإنجليزي اللي معناها كده. لو مفيش نتيجة، جرّب كلمة واحدة بس ومن غير «ال».", "Type an Arabic word and it shows the English word with that meaning. If nothing comes back, try one word only and drop the leading al."] },
-        { icon: "check", name: ["علامة AR و EN", "The AR and EN marks"], text: ["جنب كل نتيجة علامة صغيرة: AR معناها إن الكلمة جات من ناحية المعنى العربي، و EN معناها إنها جات من ناحية الكلمة الإنجليزي. وكل نتيجة مكتوب جنبها اسم القاموس اللي جابت الكلمة.", "Every result carries a small mark: AR means it was found through the Arabic meaning, EN means it was found through the English word. The name of the dictionary it came from is written beside it too."] },
-        { icon: "list", name: ["زرار القواميس", "The dictionaries button"], text: ["تحت خانة البحث فيه زرار «القواميس». منه تشوف القاموسين الشغالين وكام كلمة في كل واحد، وتقفل أي واحد وتشغّله وقت ما تحب، واختيارك بيفضل محفوظ.", "Under the search box there is a Dictionaries button. It shows the two dictionaries that are switched on and how many words each holds. You can switch either one off and back on whenever you like, and your choice stays saved."] },
-        { icon: "plus", name: ["تضيف الكلمة لدفترك", "Add a word to your notebook"], text: ["زرار + جنب أي نتيجة بيوديك تختار القسم، والكلمة ومعناها بيبقوا مكتوبين جاهزين. تكتب الجملة وتدوس حفظ.", "The + button beside any result lets you pick a section; the word and its meaning are already filled in. You write the sentence and tap save."] },
-        { icon: "paste", name: ["نسخ الكلمة", "Copy a word"], text: ["زرار النسخ بياخد الكلمة على طول لو عايز تستخدمها في مكان تاني.", "The copy button takes the word straight away, ready to use somewhere else."] }
-      ]
-    },
-    {
-      id: "planner", icon: "list", tone: "gold", chip: ["مهامي", "My tasks"],
-      title: ["مهامي وجدول الدراسة", "My tasks and the study week"],
-      lead: ["الزرار بتاعه جنب Fire AI فوق بنفس الشكل، وبيفتح شاشة لوحده فيها شقين: المهام على اليمين، وجدول الدراسة على الشمال.",
-        "Its button sits next to Fire AI with the same fiery look, and opens its own screen with two halves: your tasks on the right and the study week on the left."],
-      items: [
-        { icon: "plus", name: ["إضافة مهمة", "Add a task"], text: ["اكتب المهمة في الخانة اللي فوق ودوس «إضافة مهمة»، وتنزل في آخر القايمة والخانة بتفضى لوحدها.", "Write the task in the box at the top and tap Add a task; it drops to the bottom of the list and the box clears itself."] },
-        { icon: "pencil", name: ["تعديل بالقملمة ✎", "Edit with the pencil ✎"], text: ["جنب كل مهمة وكل مادة قملمة ✎: دوس عليها، عدّل النص في مكانه، ودوس Enter أو اطلع بره الخانة عشان يتحفظ. Esc بيلغي. المهمة المعلّمة بتفضل معلّمة.", "Every task and every subject carries a pencil ✎: tap it, fix the text right there, then press Enter or leave the box to save. Escape cancels. A ticked task stays ticked."] },
-        { icon: "check", name: ["تعليم مهمة", "Ticking a task"], text: ["دوس على المربع جنب المهمة لما تخلصها: لونها يبهت وتنزل لآخر الصف، والباقي يترتب لوحده. لو دوسة تانية بترجع مكانها.", "Tap the box beside a task when it is done: it fades and drops to the bottom of the list and the rest close up. Tap it again and it goes back to its place."] },
-        { icon: "repeat", name: ["جدول الدراسة", "The study week"], text: ["الأيام من الجمعة للخميس، وكل يوم تحط مواده (٣ أو أكتر زي ما تحب). الجدول بيفضل ثابت من غير ما حاجة تبهت لحد ما تخلّص ترتيب الأسبوع وتدوس «أنهيت وضع جدول الدراسة». بعد الزرار ده، اليوم اللي بيخلص بينزل لآخر الصف ولونه يبهت واليوم الجديد يطلع فوق لوحده، ولو حبيت ترجع تعدّل تدوس «تعديل الجدول».", "The days run Friday to Thursday and each day takes its subjects, as many as you like. The week stays fixed with nothing faded until you finish setting it and tap «أنهيت وضع جدول الدراسة». After that, a day that has passed drops to the bottom and fades while the new day comes up on its own; tap «تعديل الجدول» to change it again."] },
-        { icon: "phone", name: ["بيتحفظ على جهازك", "Kept on your phone"], text: ["المهام والجدول بيتحفظوا على تليفونك زي باقي التطبيق، وبيرجعوا زي ما هما لما تقفل التطبيق وتفتحه تاني.", "The tasks and the week are kept on your phone like the rest of the app, and come back exactly as they were when you close and reopen it."] }
-      ]
-    },
-    {
-      id: "add", icon: "plus", tone: "teal", chip: ["إضافة كلمة", "Add a word"],
-      title: ["إزاي تضيف كلمة", "Adding a word"],
-      lead: ["خمس خطوات بس، وبتاخد أقل من دقيقة.", "Five steps, less than a minute."],
-      steps: [
-        ["افتح القسم اللي عايز تضيف فيه من الشرايط اللي فوق.", "Open the section you want from the tabs at the top."],
-        ["اكتب الكلمة في خانة Word / Term.", "Type the word in the Word / Term box."],
-        ["اكتب المعنى. من غير معنى الكلمة مش هتدخل الاختبار.", "Write the meaning. Without one, the word cannot enter the quiz."],
-        ["اكتب جملة فيها الكلمة، وترجمتها بالعربي لو حابب.", "Write a sentence that uses the word, and its Arabic translation if you like."],
-        ["دوس + Add entry. الكلمة بتنزل في القايمة على طول.", "Tap + Add entry. The word drops into the list right away."]
+      "id": "start",
+      "icon": "spark",
+      "tone": "teal",
+      "chip": [
+        "البداية",
+        "Start"
       ],
-      items: [
-        { icon: "pencil", name: ["تعديل كلمة", "Edit a word"], text: ["دوس على القلم ✎ جنب الكلمة، عدّل، وبعدين Save changes.", "Tap the pencil ✎ beside the word, change what you want, then Save changes."] },
-        { icon: "trash", name: ["مسح كلمة", "Delete a word"], text: ["دوس على السلة 🗑، وبيسألك تأكيد قبل ما يمسح.", "Tap the bin 🗑, and it asks you to confirm before deleting."] },
-        { icon: "speaker", name: ["النطق", "Pronunciation"], text: ["خانة Arabic pronunciation للنطق بالعربي، وزرار 🔊 بينطق الكلمة بصوت واضح.", "The Arabic pronunciation box holds the sound in Arabic letters, and the 🔊 button says the word out loud."] },
-        { icon: "list", name: ["نوع الكلمة", "Part of speech"], text: ["اسم أو فعل أو صفة أو ظرف أو حرف أو حرف جر أو اسم مفعول (participle). بيتحفظ مع الكلمة وبيظهر في المراجعة.", "Noun, verb, adjective, adverb, particle, preposition or participle. It is saved with the word and shown in Review."] }
+      "title": [
+        "أول ما تفتح التطبيق",
+        "The first time you open it"
+      ],
+      "lead": [
+        "التطبيق ده دفتر واحد بيلمّ كل كلمة جديدة عندك: الكلمة، معناها، جملتها، وقواعدك وصورها. كل ده على تليفونك، وبيشتغل من غير نت.",
+        "One notebook for every new word: the word, its meaning, its sentence, plus your rules and their photos. All of it on your phone, and it works with no internet."
+      ],
+      "items": [
+        {
+          "icon": "phone",
+          "name": [
+            "شاشة الدخول أول مرة",
+            "Signing in the first time"
+          ],
+          "text": [
+            "الدخول بجوجل لازم أول مرة. كلماتك بتتحفظ على جهازك، ونسخة منها بتتحفظ في درايف حسابك انت، ومحدش يشوفها غيرك. ولو لقى نسخة قديمة في درايفك بيسألك تنزّلها ولا تبدأ فاضي. بعد كده التطبيق بيفتح أوفلاين ومش بيسألك تاني.",
+            "Signing in with Google is required the first time. Your words are saved on your phone, and a copy goes into your own Google Drive where nobody else can see it. If it finds an older copy there it asks whether to bring it down or start empty. After that the app opens offline and never asks again."
+          ]
+        },
+        {
+          "icon": "crown",
+          "name": [
+            "الشريط اللي فوق",
+            "The bar on top"
+          ],
+          "text": [
+            "بيقولك فاضل كام يوم في الأسبوع المجاني. المجاني بيغطي التطبيق كله، ومساعد اللغة لوحده اللي محتاج اشتراك.",
+            "It tells you how many days are left in the free week. The free week covers the whole app; only the language helper needs a subscription."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "السطر الصغير (entries · known · streak)",
+            "The little line (entries · known · streak)"
+          ],
+          "text": [
+            "entries = عدد كلماتك، known = اللي بقت معروفة عندك، streak = أيام على التوالي بتفتح فيها التطبيق. وجنبهم build = النسخة اللي شغالة عندك.",
+            "entries = how many words you have, known = the ones you own now, streak = days in a row you opened the app. Beside them build = the version running on your phone."
+          ]
+        },
+        {
+          "icon": "search",
+          "name": [
+            "مربع البحث",
+            "The search box"
+          ],
+          "text": [
+            "بيدوّر في كل الأقسام مرة واحدة، عربي أو إنجليزي. اكتب حرفين وهتلاقيه بيبدأ يوريك.",
+            "It looks through every section at once, Arabic or English. Two letters and it starts showing you results."
+          ]
+        },
+        {
+          "icon": "book",
+          "name": [
+            "دليل الاستخدام",
+            "The user guide"
+          ],
+          "text": [
+            "التاب الفاتح اللي فوق. بيفتح الدليل ده في أي وقت، وبيشتغل أوفلاين، وبيتغيّر لغته مع التطبيق.",
+            "The bright tab at the top. It opens this guide any time, works offline, and follows the app language."
+          ]
+        }
       ]
     },
     {
-      id: "paste", icon: "paste", tone: "blue", chip: ["لصق قائمة", "Paste a list"],
-      title: ["لصق قائمة كلمات مرة واحدة", "Paste a whole list at once"],
-      lead: ["لو عندك ورقة فيها كلمات كتير، مش لازم تكتبهم واحدة واحدة.",
-        "If you have a page of words, you do not have to type them one by one."],
-      steps: [
-        ["دوس زرار Paste list اللي جنب خانة البحث.", "Tap the Paste list button beside the search box."],
-        ["اكتب كل كلمة في سطر لوحدها بالشكل ده: كلمة / معنى // النوع. اللي بعد الشرطة الواحدة بيبقى المعنى، واللي بعد الشرطتين بيبقى النوع (اسم، فعل، صفة، ظرف، حرف، اسم مفعول). مثال: phishing / التصيد // اسم. الشرطة العادية والفاصلة لسه شغالين زي الأول. والنوع ينفع تكتبه في أي مكان في السطر: قبل الشرطتين أو بعدهما، وأي نوع تكتبه بيتحفظ زي ما هو.", "Put one word per line like this: word / meaning // type. What comes after the single slash is the meaning, and what comes after the double slash is the type (noun, verb, adjective, adverb, particle, participle). Example: phishing / التصيد // noun. The plain dash and the comma still work as before. The type can sit anywhere on the line, before or after the double slash, and any type you write is kept as written."],
-        ["تحت خالص تقدر تحط جمل: سطر لكل كلمة بنفس الترتيب، والجملة وترجمتها بينهم شرطة: الجملة / الترجمة. ولو كتبت الترجمة في السطر اللي بعد الجملة من غير شرطة، التطبيق بيعرف إنها ترجمتها مش جملة جديدة. ولو الجملة طويلة وكملت في سطر تاني فيه أقل من ٤ كلمات، بتفضل جملة واحدة. أما لو السطر فيه ٤ كلمات أو أكتر، بيبقى جملة جديدة. ولو عدد سطور الجمل مش قد عدد الكلمات مش مشكلة: الكلمات كلها بتتحفظ، والجمل بتتقارن بالكلمات اللي قصادها سطر بسطر، والباقي بيتحفظ من غير جملة. ولو لزقت كذا كلمة في سطر واحد، التطبيق بيقسمهم لوحدهم عند // النوع وكل كلمة بتبقى سطر. وسطور الجمل الزيادة اللي ملهاش كلمة بتفضل في خانة الجمل زي ما هي، مش بتضيع.", "Below that you can add sentences: one line per word, in the same order, with the sentence and its Arabic translation separated by a slash: the sentence / the translation. If you write the Arabic on the line right under its sentence without a slash, the app knows it is that sentence's translation and not a new sentence. A line of fewer than four words continues the sentence above it; a line of four words or more starts a new sentence. The two lists do not have to be the same length: every word is saved, the sentences pair line by line with the words in front of them, and the rest save without a sentence. If several words arrive on one line, the app splits them at the // type marker and each one becomes its own line. Sentence lines with no word of their own stay in the sentence box instead of being lost."],
-        ["دوس Add rows. مفيش حاجة بتتحفظ قبل ما تدوس.", "Tap Add rows. Nothing is saved before you do."]
+      "id": "add",
+      "icon": "plus",
+      "tone": "gold",
+      "chip": [
+        "إضافة كلمة",
+        "Add a word"
+      ],
+      "title": [
+        "إضافة كلمة جديدة",
+        "Adding a new word"
+      ],
+      "lead": [
+        "الكلمة لوحدها مش بتثبت في دماغك، عشان كده التطبيق بياخد منك الكلمة ومعناها وجملة بتستخدمها فيها.",
+        "A word on its own does not stick, so the app asks for the word, its meaning, and a sentence you use it in."
+      ],
+      "items": [
+        {
+          "icon": "pencil",
+          "name": [
+            "الكلمة (لازم)",
+            "The word (required)"
+          ],
+          "text": [
+            "اكتب الكلمة أو المصطلح زي ما انت عايزه. ولو ليها نطق بالعربي اكتبه في الخانة اللي تحتها.",
+            "Type the word or term the way you want it. If it has an Arabic pronunciation, put it in the box underneath."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "المعنى والملاحظات",
+            "Meaning and notes"
+          ],
+          "text": [
+            "سطر واحد يفكّرك بالمعنى أو الترجمة أو أي ملاحظة. مش لازم معنى واحد بالظبط، اكتب اللي يفيدك.",
+            "One line that reminds you of the meaning, the translation or any note. It does not have to be one exact meaning, write what helps you."
+          ]
+        },
+        {
+          "icon": "globe",
+          "name": [
+            "اللغة",
+            "Language"
+          ],
+          "text": [
+            "اختار إنجليزي أو تركي أو عربي، عشان زرار النطق ينطق الكلمة صح.",
+            "Pick English, Turkish or Arabic so the speaker button pronounces the word right."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "نوع الكلمة (اختياري)",
+            "Part of speech (optional)"
+          ],
+          "text": [
+            "اسم، فعل، صفة، ظرف، حرف، حرف جر، اسم مفعول. بيظهر كشيب صغير على الكارت.",
+            "Noun, verb, adjective, adverb, particle, preposition, participle. It shows as a small chip on the card."
+          ]
+        },
+        {
+          "icon": "pencil",
+          "name": [
+            "الجملة",
+            "The sentence"
+          ],
+          "text": [
+            "أهم خانة في الفورم. اكتب جملة حقيقية فيها الكلمة، وEnter بيبدأ سطر جديد لو عايز أكتر من جملة. وتحتها ترجمة الجملة بالعربي لو حابب.",
+            "The most important box in the form. Write a real sentence with the word, and Enter starts a new line if you want more than one. Under it you can add the Arabic translation."
+          ]
+        },
+        {
+          "icon": "check",
+          "name": [
+            "الحفظ",
+            "Saving"
+          ],
+          "text": [
+            "دوس إضافة والكلمة بتنزل في القسم اللي انت واقف فيه. الكلمة اللي من غير معنى مش بتدخل الاختبار.",
+            "Tap add and the word lands in the section you are in. A word with no meaning does not go into the quiz."
+          ]
+        },
+        {
+          "icon": "speaker",
+          "name": [
+            "النطق",
+            "Pronunciation"
+          ],
+          "text": [
+            "زرار 🔊 على كل كارت بينطق الكلمة والجملة باللغة اللي اخترتها.",
+            "The 🔊 button on every card reads the word and the sentence in the language you picked."
+          ]
+        },
+        {
+          "icon": "trash",
+          "name": [
+            "تعديل ومسح",
+            "Edit and delete"
+          ],
+          "text": [
+            "✎ بيعدّل الكلمة، و🗑 بيمسحها، والمسح بيسألك تأكيد الأول.",
+            "✎ edits the word and 🗑 deletes it, and deleting asks you to confirm first."
+          ]
+        }
       ]
     },
     {
-      id: "review", icon: "repeat", tone: "teal", chip: ["المراجعة", "Review"],
-      title: ["المراجعة", "Review"],
-      lead: ["المراجعة بتوريك الكلمة لوحدها الأول، وتفكّرك بيها في ميعادها بالظبط.",
-        "Review shows you the word on its own first, and brings it back exactly when it is due."],
-      items: [
-        { icon: "check", name: ["تأكيد", "Confirm"], text: ["لو فاكرها: دوس تأكيد، هتشوف معناها وجملتها، وبعدين التالي.", "If you remember it: tap Confirm, see its meaning and sentence, then Next."] },
-        { icon: "target", name: ["✗ مش عارفها", "✗ I don't know it"], text: ["لو مش فاكرها: بتتسجل في سجل الأخطاء وبترجعلك تاني بسرعة.", "If you do not: it goes to the mistake log and comes back to you soon."] },
-        { icon: "list", name: ["الأرقام اللي فوق", "The numbers on top"], text: ["due = مستحقة النهاردة · new = جديدة · learning = بتتعلمها · known = بقت معروفة عندك.", "due = ready today · new = never seen · learning = still settling · known = you own it."] },
+      "id": "paste",
+      "icon": "paste",
+      "tone": "violet",
+      "chip": [
+        "لصق قائمة",
+        "Paste a list"
+      ],
+      "title": [
+        "لصق قائمة كلمات مرة واحدة",
+        "Pasting a whole list at once"
+      ],
+      "lead": [
+        "لو معاك قايمة كلمات جاهزة، مش محتاج تضيفها واحدة واحدة.",
+        "If you already have a list of words, you do not have to add them one by one."
+      ],
+      "items": [
+        {
+          "icon": "paste",
+          "name": [
+            "شكل السطر",
+            "The shape of a line"
+          ],
+          "text": [
+            "الكلمة / المعنى // النوع. النوع اختياري، والتطبيق بيفهمه لو جه في أي مكان في السطر.",
+            "Word / meaning // type. The type is optional, and the app understands it anywhere on the line."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "العدّاد اللي فوق",
+            "The counter on top"
+          ],
+          "text": [
+            "بيقولك كام سطر جاهز. ولو فيه سطر مش مفهوم، بيسمّيه برقمه ونصه عشان تصلّحه وانت واقف.",
+            "It tells you how many lines are ready. If a line makes no sense, it names it by number and text so you can fix it right there."
+          ]
+        },
+        {
+          "icon": "pencil",
+          "name": [
+            "خانة الجمل",
+            "The sentences box"
+          ],
+          "text": [
+            "في خانة تانية تحط فيها جمل القايمة، سطر لكل كلمة، بنفس ترتيب الكلمات.",
+            "A second box takes the sentences of the list, one line per word, in the same order as the words."
+          ]
+        },
+        {
+          "icon": "check",
+          "name": [
+            "الإضافة والتصليح",
+            "Adding and repairing"
+          ],
+          "text": [
+            "لما تدوس إضافة الكلمات بتنزل في القسم اللي انت فيه. ولو لصقت نفس القايمة تاني، بيحدّث الكروت الموجودة بدل ما يكرّرها.",
+            "When you tap add the words land in your section. If you paste the same list again it updates the cards you already have instead of duplicating them."
+          ]
+        }
       ]
     },
     {
-      id: "quiz", icon: "target", tone: "rose", chip: ["الاختبار", "Quiz"],
-      title: ["الاختبار", "Quiz"],
-      lead: ["الاختبار بيسألك من كلماتك انت، مش من كتاب.", "The quiz asks about your own words, not a book's."],
-      items: [
-        { icon: "list", name: ["اختار القسم", "Pick a section"], text: ["الاختبار بيعمل أسئلة من قسم واحد، ومحتاج 4 كلمات على الأقل في القسم ده وكل واحدة ليها معنى.", "A quiz runs on one section, and needs at least 4 words there that have a meaning."] },
-        { icon: "question", name: ["4 اختيارات", "Four choices"], text: ["كل سؤال بيوريك كلمة و4 معاني، وانت تختار الصح.", "Each question shows a word and four meanings, and you pick the right one."] },
-        { icon: "shield", name: ["الغلط بيرجع", "Wrong ones come back"], text: ["الغلط بيتسجل في سجل الأخطاء، وبيرجعلك في المراجعة بكرة.", "A wrong answer goes to the mistake log and comes back in Review tomorrow."] },
-        { icon: "check", name: ["النتيجة", "Your score"], text: ["في الآخر بتشوف نتيجتك، وتقدر تبدأ اختبار تاني على طول.", "At the end you see your score, and you can start another quiz straight away."] }
+      "id": "dict",
+      "icon": "search",
+      "tone": "blue",
+      "chip": [
+        "القاموس",
+        "Dictionary"
+      ],
+      "title": [
+        "Fire Dictionary: قاموس جوه التطبيق",
+        "Fire Dictionary: the dictionary inside"
+      ],
+      "lead": [
+        "مش محتاج تفتح جوجل وانت بتضيف كلمة. القاموس جوه التطبيق، وبيشتغل على نفس الجهاز.",
+        "You do not need another tab while adding a word. The dictionary lives inside the app, on your own device."
+      ],
+      "items": [
+        {
+          "icon": "search",
+          "name": [
+            "شاشة لوحدها",
+            "Its own screen"
+          ],
+          "text": [
+            "بيفتح على شاشة كاملة فيها خانة بحث وزرار رجوع فوق.",
+            "It opens its own full screen with a search box and a back button on top."
+          ]
+        },
+        {
+          "icon": "globe",
+          "name": [
+            "إنجليزي أو عربي",
+            "English or Arabic"
+          ],
+          "text": [
+            "اكتب إنجليزي وتلاقي معنى عربي، أو العكس.",
+            "Type in English and get an Arabic meaning, or the other way round."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "علامة AR و EN",
+            "The AR and EN marks"
+          ],
+          "text": [
+            "بتقولك النتيجة دي جاية من قاموس إنجليزي-عربي ولا عربي-إنجليزي.",
+            "They tell you whether the result came from the English-Arabic or the Arabic-English side."
+          ]
+        },
+        {
+          "icon": "search",
+          "name": [
+            "زرار القواميس",
+            "The dictionaries button"
+          ],
+          "text": [
+            "بتختار تدور في أنهي قاموس.",
+            "You choose which dictionary to search in."
+          ]
+        },
+        {
+          "icon": "plus",
+          "name": [
+            "+ ضيفها لدفترك",
+            "+ Add it to your notebook"
+          ],
+          "text": [
+            "جنب أي نتيجة فيه +، بيفتح خانة الإضافة والكلمة مكتوبة جاهزة، انت بس تكتب الجملة وتدوس إضافة.",
+            "Beside any result there is a +, it opens the add form with the word already filled in, you just write the sentence and save."
+          ]
+        },
+        {
+          "icon": "pencil",
+          "name": [
+            "نسخ",
+            "Copying"
+          ],
+          "text": [
+            "تقدر تنسخ الكلمة أو المعنى بضغطة لو هتستخدمهم بره التطبيق.",
+            "You can copy the word or the meaning in one tap if you need them outside the app."
+          ]
+        }
       ]
     },
     {
-      id: "grammar", icon: "camera", tone: "gold", chip: ["القواعد", "Grammar"],
-      title: ["القواعد وصورها", "Grammar and its photos"],
-      lead: ["اكتب القاعدة بكلامك، وصوّر الورقة اللي كتبتها عليها لو حابب.",
-        "Write the rule in your own words, and photograph the page you wrote it on if you like."],
-      items: [
-        { icon: "pencil", name: ["عنوان وشرح", "Title and notes"], text: ["عنوان القاعدة، وتحته الشرح بأي لغة تحب.", "A title for the rule, and the explanation underneath in any language."] },
-        { icon: "camera", name: ["الكاميرا", "Camera"], text: ["بتفتح تصوير جوه التطبيق نفسه وتصوّر الورقة على طول. لو التطبيق قال إن الكاميرا مش متاحة على الموبايل، صوّر بكاميرا الموبايل واختار الصورة من المعرض.", "It opens a camera inside the app itself and you shoot the page right there. If the app says the camera is not available on this phone, take the photo with your phone camera and choose it from the gallery."] },
-        { icon: "image", name: ["المعرض", "Gallery"], text: ["تختار صورة جاهزة من صور الموبايل.", "Pick a picture you already have on the phone."] },
-        { icon: "search", name: ["الصورة الكبيرة", "The big picture"], text: ["دوس على الصورة الصغيرة جنب القاعدة تكبر. وفيها زرار مسح، بيدوس عليه مرتين عشان يتأكد.", "Tap the small picture beside the rule to open it big. It has a delete button that asks you to tap twice."] },
-        { icon: "shield", name: ["مش هتضيع", "Nothing is lost"], text: ["لو التطبيق قفل وانت بتصوّر، القاعدة اللي كنت بتكتبها وصورها بترجع زي ما هي.", "If the app closes while you are shooting, the rule you were writing comes back with its photo."] }
+      "id": "sections",
+      "icon": "layers",
+      "tone": "teal",
+      "chip": [
+        "الأقسام",
+        "Sections"
+      ],
+      "title": [
+        "الأقسام: كل حاجة فين",
+        "The sections: where everything lives"
+      ],
+      "lead": [
+        "الشريط اللي تحت الهيرو هو خريطة التطبيق، وكل تاب بيفتح حاجة.",
+        "The row under the hero is the map of the app, and every tab opens something."
+      ],
+      "items": [
+        {
+          "icon": "list",
+          "name": [
+            "خانات الكلمات",
+            "The word sections"
+          ],
+          "text": [
+            "كلمات تقنية، إنجليزي عام، اللغة اللي بتتعلمها، ومصطلحات. الكرة الأرضية فوق هي اللي بتغيّر القسم التالت.",
+            "Technical words, general English, the language you are learning, and terms. The globe on top is what changes the third section."
+          ]
+        },
+        {
+          "icon": "phone",
+          "name": [
+            "الإنترفيو",
+            "Interview"
+          ],
+          "text": [
+            "أسئلة المقابلات وإجابات جاهزة، وتقدر تصلّح إجابتك بمساعد اللغة.",
+            "Interview questions with ready answers, and you can polish your own answer with the language helper."
+          ]
+        },
+        {
+          "icon": "camera",
+          "name": [
+            "القواعد",
+            "Grammar"
+          ],
+          "text": [
+            "قواعدك وصورها.",
+            "Your rules and their photos."
+          ]
+        },
+        {
+          "icon": "repeat",
+          "name": [
+            "المراجعة والاختبار",
+            "Review and quiz"
+          ],
+          "text": [
+            "المراجعة بتفكّرك بالكلمات في ميعادها، والاختبار بيسألك اختيار من متعدد.",
+            "Review brings words back when they are due, and the quiz asks you multiple-choice questions."
+          ]
+        },
+        {
+          "icon": "layers",
+          "name": [
+            "المترادفات والمتلازمات وسجل الأخطاء",
+            "Synonyms, collocations and mistakes"
+          ],
+          "text": [
+            "تجميعات الكلمات اللي ليها نفس المعنى، والجمل اللي بتيجي مع الكلمة، والغلط اللي بتغلطه.",
+            "Groups of words that share a meaning, the phrases that go with a word, and the mistakes you make."
+          ]
+        },
+        {
+          "icon": "spark",
+          "name": [
+            "مهامي",
+            "My tasks"
+          ],
+          "text": [
+            "قائمة مهامك وجدول أسبوعك.",
+            "Your task list and the week you plan to study."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "الأرقام على التابات",
+            "The numbers on the tabs"
+          ],
+          "text": [
+            "كل تاب جنبه رقم صغير = عدد اللي جواه. وفي شريط أعداد تحت الهيرو بيعد القواعد والمترادفات والأخطاء والمتلازمات.",
+            "Each tab carries a small number = what is inside it. A counts strip under the hero adds up grammar, synonyms, mistakes and collocations."
+          ]
+        }
       ]
     },
     {
-      id: "more", icon: "layers", tone: "violet", chip: ["المترادفات", "Synonyms"],
-      title: ["المترادفات والمتلازمات وسجل الأخطاء", "Synonyms, collocations and mistakes"],
-      items: [
-        { icon: "layers", name: ["المترادفات", "Synonyms"], text: ["مجموعة كلمات ليها نفس المعنى، وكل كلمة ليها جملتها لوحدها.", "A group of words that share one meaning, and each word keeps its own sentence."] },
-        { icon: "list", name: ["المتلازمات", "Collocations"], text: ["كلمة أساسية، وتحتها الجمل اللي بتيجي معاها، ومعنى كل جملة لوحدها.", "One headword, the phrases that go with it, and the meaning of each phrase."] },
-        { icon: "shield", name: ["سجل الأخطاء", "Mistake log"], text: ["كل غلطة من المراجعة أو الاختبار بتتسجل لوحدها، وتقدر تضيف غلطة بنفسك مع تصحيحها وسببها.", "Every miss from Review or Quiz is kept, and you can add your own mistake with its correction and the reason."] }
+      "id": "review",
+      "icon": "repeat",
+      "tone": "rose",
+      "chip": [
+        "المراجعة",
+        "Review"
+      ],
+      "title": [
+        "المراجعة",
+        "Review"
+      ],
+      "lead": [
+        "المراجعة بتوريك الكلمة لوحدها الأول، وبترجّعها لك في الميعاد اللي محتاجاه بالظبط.",
+        "Review shows you the word on its own first, and brings it back exactly when it is due."
+      ],
+      "items": [
+        {
+          "icon": "list",
+          "name": [
+            "الأرقام اللي فوق",
+            "The numbers on top"
+          ],
+          "text": [
+            "due = مستحقة النهاردة، new = جديدة، learning = بتتعلمها، known = بقت معروفة عندك.",
+            "due = ready today, new = never seen, learning = still settling, known = you own it."
+          ]
+        },
+        {
+          "icon": "check",
+          "name": [
+            "تأكيد",
+            "Confirm"
+          ],
+          "text": [
+            "لو فاكرها: دوس تأكيد، تشوف معناها وجملتها، وبعدين التالي.",
+            "If you remember it: tap confirm, see its meaning and sentence, then next."
+          ]
+        },
+        {
+          "icon": "target",
+          "name": [
+            "✗ مش عارفها",
+            "✗ I don't know it"
+          ],
+          "text": [
+            "بتتسجل في سجل الأخطاء وبترجعلك تاني بسرعة.",
+            "It goes into the mistake log and comes back to you soon."
+          ]
+        },
+        {
+          "icon": "repeat",
+          "name": [
+            "الجلسة",
+            "The session"
+          ],
+          "text": [
+            "الجلسة لحد ١٠ كلمات. ولو قفلت التطبيق في نصها، بتكمل من نفس المكان لما ترجع.",
+            "A session holds up to 10 words. If you close the app halfway, it carries on from the same place next time."
+          ]
+        },
+        {
+          "icon": "spark",
+          "name": [
+            "أيام متواصلة (streak)",
+            "Streak (days in a row)"
+          ],
+          "text": [
+            "كل يوم تراجع فيه بيزيد الـstreak اللي في السطر الصغير فوق.",
+            "Every day you review raises the streak in the little line on top."
+          ]
+        }
       ]
     },
     {
-      id: "backup", icon: "shield", tone: "rose", chip: ["نسخة احتياطية", "Backup"],
-      title: ["النسخة الاحتياطية · أهم حاجة", "Backup · the important part"],
-      lead: ["كل بياناتك على الجهاز ده بس. النسخة هي اللي بتنقذها لو مسحت التطبيق أو غيّرت الموبايل.",
-        "All your data lives on this device only. A backup is what saves it if you delete the app or change phones."],
-      items: [
-        { icon: "download", name: ["نسخة كاملة (كل حاجة)", "Full backup (everything)"], text: ["ملف واحد فيه الكلمات والجمل والقواعد وصورها، وكمان مهامك وجدول الدراسة. نزّله واحفظه في مكان آمن، وعلى أي موبايل جديد استيراد النسخة بيرجّع كل حاجة زي ما كانت.", "One file with the words, sentences, rules and their photos, plus your tasks and the study week. Download it and keep it somewhere safe; on a new phone Import brings all of it back exactly as it was."] },
-        { icon: "download", name: ["استيراد النسخة", "Import a backup"], text: ["على موبايل جديد: استيراد النسخة ← اختار الملف ← كل حاجة بترجع زي ما كانت.", "On a new phone: Import → choose the file → everything comes back."] },
-        { icon: "whatsapp", name: ["نسخة على واتساب", "Backup to WhatsApp"], text: ["تبعت نسخة على واتساب، وأكد إنها وصلت من الزرار اللي بيظهر جنبها.", "Sends a copy to WhatsApp; confirm it arrived with the button that appears beside it."] },
-        { icon: "list", name: ["إعدادات النسخ الاحتياطي", "Backup settings"], text: ["آخر نسخة، والمساحة المستخدمة، وميعاد النسخة اليومية اللي بيذكرك بيها.", "The last backup, the space used, and the daily reminder time."] },
-        { icon: "globe", name: ["الملف الشخصي والدخول بجوجل", "Profile and signing in with Google"], text: ["قسم «الملف الشخصي» جوه إعدادات النسخة الاحتياطية: بيعرض حساب جوجل اللي انت داخل بيه، وفيه «ارفع نسختي» و«نزّل نسختي»، وزرار «خروج» في آخر القسم تحت خالص بعد كل حاجة. أول مرة تفتح التطبيق بتقابلك شاشة «ادخل بجوجل» وبتدخل بحسابك عشان تبدأ، وبعد كده الشاشة دي مش بترجع تاني والتطبيق بيفتح عادي أوفلاين. كلماتك بتتحفظ في درايف حسابك انت في فولدر مخفي مخصص للتطبيق، ومحدش يشوفه غير التطبيق ده. ولو الجهاز لسه فاضي، بيسألك تنزّل نسختك من درايف ولا لأ. ولو الجلسة خلصت، التطبيق بيفضل شغال عادي، وجوجل بتتسأل تاني بس لما تدوس ارفع أو نزّل.", "The «Profile» block sits inside the backup settings: it shows the Google account you are signed in with, holds «Upload my notebook» and «Download my notebook», and the «Sign out» button is the last thing at the bottom of that block. The first time you open the app a screen asks you to sign in with Google before you start; after that it never comes back and the app opens normally offline. Your words are saved in your own Google Drive in a hidden folder made for this app, and nobody else can see it. If this device is still empty it offers to bring your copy down from Drive. When the session expires the app keeps working, and Google is asked again only when you tap upload or download."] },
-        { icon: "download", name: ["ارفع نسختي · نزّل نسختي", "Upload my notebook · Download my notebook"], text: ["«ارفع نسختي» بتحفظ كل حاجة في حسابك، و«نزّل نسختي» بترجّعها على أي تليفون تدخل منه بنفس الحساب. النسخة اللي بترجع بتتدمج مع اللي عندك، مش بتمسحه.", "Upload my notebook saves everything to your account, and Download my notebook brings it back on any phone you sign in from. What comes back is merged with what you already have, not written over it."] },
-        { icon: "lock", name: ["خد بالك", "Be careful"], text: ["لو مسحت التطبيق أو مسحت بيانات المتصفح، البيانات ممكن تضيع. اعمل نسخة كاملة كل فترة، أو سجّل دخول بجوجل وارفع نسختك.", "If you delete the app or clear the browser data, the words can be lost. Make a full backup now and then, or sign in with Google and upload your notebook."] }
+      "id": "quiz",
+      "icon": "target",
+      "tone": "gold",
+      "chip": [
+        "الاختبار",
+        "Quiz"
+      ],
+      "title": [
+        "الاختبار",
+        "The quiz"
+      ],
+      "lead": [
+        "الاختبار بيسألك من كلماتك انت، مش من كتاب.",
+        "The quiz asks about your own words, not a book's."
+      ],
+      "items": [
+        {
+          "icon": "list",
+          "name": [
+            "اختار القسم",
+            "Pick a section"
+          ],
+          "text": [
+            "الاختبار بيمشي على قسم واحد، ومحتاج ٤ كلمات على الأقل فيه، وكل واحدة ليها معنى.",
+            "A quiz runs on one section, and needs at least 4 words there that have a meaning."
+          ]
+        },
+        {
+          "icon": "question",
+          "name": [
+            "٤ اختيارات",
+            "Four choices"
+          ],
+          "text": [
+            "بيوريك الكلمة و٤ معاني وانت تختار الصح، لحد ١٠ أسئلة.",
+            "It shows you a word and four meanings, you pick the right one, up to 10 questions."
+          ]
+        },
+        {
+          "icon": "shield",
+          "name": [
+            "الغلط بيرجع",
+            "Wrong ones come back"
+          ],
+          "text": [
+            "أي غلطة بتتسجل في سجل الأخطاء، وبترجعلك في المراجعة.",
+            "A wrong answer goes to the mistake log and comes back in Review."
+          ]
+        },
+        {
+          "icon": "check",
+          "name": [
+            "النتيجة",
+            "Your score"
+          ],
+          "text": [
+            "في الآخر بتشوف نتيجتك، وتقدر تبدأ اختبار تاني على طول.",
+            "At the end you see your score, and you can start another quiz straight away."
+          ]
+        }
       ]
     },
     {
-      id: "look", icon: "palette", tone: "blue", chip: ["الشكل واللغة", "Look"],
-      title: ["الشكل واللغة", "Look and language"],
-      items: [
-        { icon: "globe", name: ["عربي / English", "Arabic / English"], text: ["بيغيّر لغة الواجهة كلها بضغطة.", "Switches the whole interface in one tap."] },
-        { icon: "globe", name: ["زرار الكورة الأرضية", "The globe button"], text: ["بيغيّر اللغة اللي بتتعلمها، والقسم التالت بيمشي عليها.", "Changes the language you are learning, and the third section follows it."] },
-        { icon: "spark", name: ["Fire AI", "Fire AI"], text: ["مساعد اللغة اللي جوه التطبيق. لو عليه قفل، بيفتح مع الاشتراك.", "The language helper inside the app. If it shows a lock, it opens with the subscription."] },
-        { icon: "palette", name: ["النوع والثيم", "Gender and theme"], text: ["اختار رجالي أو بناتي، والثيم اللي يريحك: الحالي أو رجالي أو بناتي أو الأكاتسكي. ثيم الأكاتسكي بيغيّر شكل كل الشاشات والأزرار، مش الرئيسية بس.", "Choose رجالي or بناتي, and the theme that suits you: الحالي, رجالي, بناتي or الأكاتسكي. The Akatsuki theme restyles every screen and button, not just the home screen."] },
-        { icon: "spark", name: ["موسيقى الأكاتسكي", "Akatsuki music"], text: ["لما تختار ثيم الأكاتسكي بتشتغل مزيكا الثيم لوحدها. جنب زرار «اشتراك» فوق فيه زرار سماعة: دوسة تكتم المزيكا ودوسة تانية ترجّعها، واختيارك بيفضل محفوظ. المزيكا شغالة أوفلاين برضه زي باقي التطبيق.", "When you pick the Akatsuki theme the theme track plays by itself. Beside the «اشتراك» button there is a speaker button: one tap mutes the music and another brings it back, and your choice is kept. The music works offline like the rest of the app."] },
-        { icon: "crown", name: ["اشتراك", "Subscription"], text: ["زرار الكراون فوق بيفتح كارت الاشتراك وحالته.", "The crown button at the top opens the subscription card and its state."] },
-        { icon: "whatsapp", name: ["تعامل مع المطور", "Contact the developer"], text: ["في آخر الصفحة، بيفتح واتساب المطور على طول.", "At the bottom of the page, it opens the developer on WhatsApp."] }
+      "id": "grammar",
+      "icon": "camera",
+      "tone": "violet",
+      "chip": [
+        "القواعد",
+        "Grammar"
+      ],
+      "title": [
+        "القواعد وصورها",
+        "Grammar and its photos"
+      ],
+      "lead": [
+        "اكتب القاعدة بكلامك انت، وصوّر الورقة اللي كتبتها عليها لو حابب.",
+        "Write the rule in your own words, and photograph the page you wrote it on if you like."
+      ],
+      "items": [
+        {
+          "icon": "pencil",
+          "name": [
+            "عنوان وشرح",
+            "Title and notes"
+          ],
+          "text": [
+            "عنوان للقاعدة، وتحته الشرح بأي لغة تحب.",
+            "A title for the rule, and the explanation underneath in any language you like."
+          ]
+        },
+        {
+          "icon": "camera",
+          "name": [
+            "الكاميرا",
+            "Camera"
+          ],
+          "text": [
+            "بتفتح تصوير جوه التطبيق وتصوّر الورقة على طول. لو التطبيق قال إن الكاميرا مش متاحة على الموبايل، صوّر بكاميرا الموبايل واختار الصورة من المعرض.",
+            "It opens a camera inside the app and you shoot the page right there. If the app says the camera is not available on this phone, take the photo with your phone camera and choose it from the gallery."
+          ]
+        },
+        {
+          "icon": "image",
+          "name": [
+            "المعرض",
+            "Gallery"
+          ],
+          "text": [
+            "تختار صورة جاهزة من صور الموبايل.",
+            "Pick a picture you already have on the phone."
+          ]
+        },
+        {
+          "icon": "search",
+          "name": [
+            "الصورة الكبيرة",
+            "The big picture"
+          ],
+          "text": [
+            "دوس على الصورة الصغيرة جنب القاعدة تكبر. وفيها زرار مسح بيسألك مرتين قبل ما يمسح.",
+            "Tap the small picture beside the rule to open it big. It has a delete button that asks you twice before it removes anything."
+          ]
+        },
+        {
+          "icon": "shield",
+          "name": [
+            "مش هتضيع",
+            "Nothing is lost"
+          ],
+          "text": [
+            "لو التطبيق قفل وانت بتصوّر، القاعدة اللي كنت بتكتبها وصورها بترجع زي ما هي.",
+            "If the app closes while you are shooting, the rule you were writing comes back with its photo."
+          ]
+        }
       ]
     },
     {
-      id: "update", icon: "download", tone: "teal", chip: ["التحديث", "Updates"],
-      title: ["تحديث التطبيق", "Updating the app"],
-      lead: ["لما ينزل نسخة أحدث من التطبيق على موقعك، هتلاقي شريط صغير ظهر فوق لوحده. التطبيق بيسأل الموقع عن نسخة أحدث لوحده كل ما تفتحه، وكل دقيقة ونص وهو مفتوح، فمش محتاج تفتح أي لينك.",
-        "When a newer version of the app lands on your site, a small bar appears on its own at the top. The app asks the site for a newer build by itself every time you open it, and every ninety seconds while it is open, so you never have to open a link."],
-      items: [
-        { icon: "download", name: ["شريط التحديث", "The update bar"], text: ["بيظهر تحت شريط الفترة المجانية لما تبقى فيه نسخة أحدث، وفيه شريط تحميل بيوريك النسبة بتطلع لحد ١٠٠٪، وبعدها بيفتح النسخة الجديدة لوحده.", "It appears under the free-period bar when a newer build exists, with a progress bar that climbs to 100%, then it opens the new build by itself."] },
-        { icon: "phone", name: ["زرار تحديث", "The Update button"], text: ["لما تدوس «تحديث»، شريط تاني بيظهر تحت الزرار وفيه نسبة مكتوبة بالنسبة المية بتطلع من ٠٪ لحد ١٠٠٪ وانت بتستنى، وبعدها الصفحة بتفتح النسخة الجديدة لوحدها. النسبة دي حقيقية — بتتحسب من حجم النسخة اللي بتنزل فعلاً.", "When you tap «تحديث», a bar appears under the button with a percentage that climbs from 0% to 100% while it downloads, then the page opens the new build by itself. That number is real, worked out from how much of the new build has actually arrived."] },
-        { icon: "check", name: ["بعد التحديث", "After updating"], text: ["أول ما النسخة الجديدة تفتح، رسالة صغيرة بتقولك «النسخة الجديدة جاهزة» وجنبها رقم النسخة اللي انت عليها دلوقتي. ولو التحميل مكملش لآخره، التطبيق مش بيفتح نص نسخة ومش بيحفظها: بيقولك «التحميل مكملش. دوس تحديث تاني» وتفضل على نسختك الشغالة. ضغطة واحدة على «تحديث» بترميك على آخر نسخة نازلة على طول، مش نسخة ورا نسخة. الشريط بيختفي لوحده أول ما تكون على آخر نسخة، ومش بيرجع تاني. ولو مش عايزه دلوقتي، دوس ✕ ويختفي لحد ما تقفل التطبيق وتفتحه تاني. مفيش ملفات APK بتتحمّل خلاص، فمش هتلاقي نسخ مكررة في التحميلات.", "As soon as the new build opens, a small message says the new build is ready and names the build you are on. If a download does not finish, the app never opens or keeps half a page: it says the download did not finish, asks you to tap Refresh again, and leaves you on the copy that works. One tap on Refresh lands you on the newest build deployed, not one build at a time. The bar disappears by itself once you are on the newest build and does not come back. If you are not ready, tap ✕ and it stays away until you reopen the app. No APK files are downloaded any more, so no duplicate copies pile up in your Downloads."] },
-        { icon: "repeat", name: ["مسح الكاش", "Clear cache"], text: ["لو التطبيق فتح نسخة قديمة أو حاجة باينة مش متحدّثة، افتح الملف الشخصي ودوس «مسح الكاش». بيمسح ملفات التطبيق المؤقتة بس، بينزّل النسخة اللي على موقعك تاني، بيحفظها، وبيفتحها. كلماتك وجمللك وملاحظاتك وإعداداتك وصورك مش هتتأثر خالص، والتحديث بيعمل المسح ده لوحده كمان عشان ميفضلش ملف قديم ورا. ولو حسيت إن التطبيق واقف أو بيفتح نسخة قديمة، مسح الكاش هو الحل: بينزّل آخر نسخة من موقعك ويفتحها لوحده. وكمان كل ٣ ساعات شريط صغير فوق بيسألك تمسح الكاش، وتقدر تأجّله بـ ✕ ويرجع تاني بعد شوية.", "If the app opens an old build or something looks out of date, open the profile block and tap «مسح الكاش». It clears the app's cached files only, downloads the copy on your site again, stores it and opens it. Your words, sentences, notes, settings and pictures are not touched at all, and an update does the same clearing on its own so no old file is left behind. If the app feels hung or opens an old build, this is the fix: it fetches the newest build from your site and opens it. Every three hours a small bar at the top asks you as well; ✕ puts it off for a while and it comes back later."] }
+      "id": "more",
+      "icon": "layers",
+      "tone": "blue",
+      "chip": [
+        "المترادفات",
+        "Synonyms"
+      ],
+      "title": [
+        "المترادفات والمتلازمات وسجل الأخطاء",
+        "Synonyms, collocations and the mistake log"
+      ],
+      "lead": [
+        "تلات حاجات بتخلّي الكلمة تثبت: معناها المشترك، الجمل اللي بتيجي معاها، والغلط اللي بتغلطه.",
+        "Three things make a word stick: the meaning it shares with others, the phrases it comes in, and the mistakes you make with it."
+      ],
+      "items": [
+        {
+          "icon": "layers",
+          "name": [
+            "المترادفات",
+            "Synonyms"
+          ],
+          "text": [
+            "مجموعة كلمات ليها نفس المعنى، وكل كلمة ليها جملتها لوحدها.",
+            "A group of words that share one meaning, and every word keeps its own sentence."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "المتلازمات",
+            "Collocations"
+          ],
+          "text": [
+            "كلمة أساسية، وتحتها الجمل اللي بتيجي معاها، ومعنى كل جملة لوحدها.",
+            "One headword, the phrases that go with it, and the meaning of each phrase."
+          ]
+        },
+        {
+          "icon": "shield",
+          "name": [
+            "سجل الأخطاء",
+            "Mistake log"
+          ],
+          "text": [
+            "كل غلطة من المراجعة أو الاختبار بتتسجل لوحدها، وتقدر تضيف غلطة بنفسك مع تصحيحها وسببها.",
+            "Every miss from Review or Quiz is kept, and you can add your own mistake with its correction and the reason."
+          ]
+        },
+        {
+          "icon": "check",
+          "name": [
+            "ليه ده مهم",
+            "Why it matters"
+          ],
+          "text": [
+            "ده اللي بيخلي المراجعة والاختبار يفكّروك بالحاجة اللي انت غلطت فيها انت، مش بحاجة عامة.",
+            "This is what makes Review and Quiz bring back the thing you got wrong, not something generic."
+          ]
+        }
       ]
     },
     {
-      id: "faq", icon: "question", tone: "violet", chip: ["أسئلة", "Questions"],
-      title: ["أسئلة سريعة", "Quick questions"],
-      faq: [
-        [["بياناتي بتضيع لو مسحت التطبيق؟", "Does my data disappear if I delete the app?"],
-          ["أيوه ممكن تضيع، لأن كل حاجة على الجهاز. اعمل نسخة كاملة قبل أي مسح أو تغيير موبايل.", "Yes, it can, because everything sits on the device. Make a full backup before deleting anything or changing phones."]],
-        [["بيشتغل من غير نت؟", "Does it work without internet?"],
-          ["أيوه. بعد أول فتحة التطبيق شغال أوفلاين عادي.", "Yes. After the first open it works offline."]],
-        [["أنقل كل حاجة لموبايل جديد إزاي؟", "How do I move everything to a new phone?"],
-          ["من القديم: نسخة كاملة. على الجديد: استيراد النسخة، واختار نفس الملف.", "On the old phone: full backup. On the new one: Import and choose the same file."]],
-        [["الكاميرا مش بتفتح جوه التطبيق؟", "The camera will not open inside the app?"],
-          ["بعض نسخ التطبيق مش فيها إذن الكاميرا. التطبيق هيقولك تصوّر بكاميرا الموبايل وتختار الصورة من المعرض، والصور بترجع زي ما هي.", "Some builds of the app do not carry the camera permission. The app will tell you to shoot with your phone camera and pick it from the gallery, and your photos still come back."]],
-        [["إزاي أمسح كلمة أو أعدّلها؟", "How do I edit or delete a word?"],
-          ["جنب كل كلمة فيه قلم ✎ للتعديل وسلة 🗑 للمسح، والمسح بيسألك تأكيد.", "Beside every word there is a pencil ✎ to edit and a bin 🗑 to delete; deleting asks you to confirm."]],
-        [["الاختبار مش بيعمل أسئلة؟", "The quiz will not start?"],
-          ["لازم 4 كلمات على الأقل في نفس القسم، وكل كلمة ليها معنى.", "A section needs at least 4 words, each with a meaning."]]
+      "id": "interview",
+      "icon": "phone",
+      "tone": "teal",
+      "chip": [
+        "الإنترفيو",
+        "Interview"
+      ],
+      "title": [
+        "مصطلحات الإنترفيو",
+        "Interview terms"
+      ],
+      "lead": [
+        "قسم لأسئلة المقابلات الشخصية: السؤال، وإجابة جاهزة تتظبط على كلامك.",
+        "A section for job-interview questions: the question, plus a ready answer you make your own."
+      ],
+      "items": [
+        {
+          "icon": "list",
+          "name": [
+            "المجموعات",
+            "The groups"
+          ],
+          "text": [
+            "الأسئلة متقسّمة على مجموعات، وتقدر تضيف مجموعة جديدة وتضيف عليها أسئلة بنفسك.",
+            "Questions are split into groups, and you can add a new group and add your own questions to it."
+          ]
+        },
+        {
+          "icon": "search",
+          "name": [
+            "البحث",
+            "Search"
+          ],
+          "text": [
+            "اكتب كلمة إنجليزي أو عربي وبيجيب السؤال أو المصطلح اللي فيه الكلمة.",
+            "Type an English or Arabic word and it finds the question or term that carries it."
+          ]
+        },
+        {
+          "icon": "pencil",
+          "name": [
+            "إجابتك",
+            "Your answer"
+          ],
+          "text": [
+            "جنب كل سؤال فيه إجابة جاهزة، وتقدر تكتب إجابتك انت وتعدّلها براحتك.",
+            "Each question has a ready answer, and you can write your own and edit it as you like."
+          ]
+        },
+        {
+          "icon": "spark",
+          "name": [
+            "صلّح إجابتك",
+            "Polish your answer"
+          ],
+          "text": [
+            "مساعد اللغة بيعدّل إنجليزيتك ويخليها طبيعية من غير ما يغيّر المعنى ولا يزوّد معلومة مش موجودة. محتاج اشتراك.",
+            "The language helper rewrites your English so it sounds natural without changing the meaning or adding anything that is not there. It needs a subscription."
+          ]
+        },
+        {
+          "icon": "globe",
+          "name": [
+            "ترجمتها بالعربي",
+            "Translating it"
+          ],
+          "text": [
+            "زرار الترجمة بيحوّل الإجابة لعربي طبيعي عشان تفهمها قبل ما تحفظها.",
+            "The translate button turns the answer into natural Arabic so you understand it before you memorise it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "planner",
+      "icon": "list",
+      "tone": "gold",
+      "chip": [
+        "مهامي",
+        "My tasks"
+      ],
+      "title": [
+        "مهامي وجدول الدراسة",
+        "My tasks and the study week"
+      ],
+      "lead": [
+        "قسم صغير للمهام وللأيام اللي هتدرس فيها، عشان تعرف تبدأ منين كل يوم.",
+        "A small section for your tasks and the days you plan to study, so you know where to start each day."
+      ],
+      "items": [
+        {
+          "icon": "plus",
+          "name": [
+            "إضافة مهمة",
+            "Adding a task"
+          ],
+          "text": [
+            "اكتب المهمة في الخانة اللي تحت ودوس إضافة مهمة.",
+            "Type the task in the box below and tap add."
+          ]
+        },
+        {
+          "icon": "pencil",
+          "name": [
+            "تعديل",
+            "Editing"
+          ],
+          "text": [
+            "✎ بيعدّل المهمة، والمسح بيشيلها من القائمة.",
+            "✎ edits the task, and deleting takes it off the list."
+          ]
+        },
+        {
+          "icon": "check",
+          "name": [
+            "تعليم مهمة خلصت",
+            "Ticking one off"
+          ],
+          "text": [
+            "لما تخلص مهمة، علّم عليها، وبتروح تحت في المخلص.",
+            "When a task is done, tick it and it moves down to the finished ones."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "جدول الدراسة",
+            "The study week"
+          ],
+          "text": [
+            "اختار أيام الأسبوع اللي تحب تدرس فيها، والتطبيق بيحفظ الجدول ويوريك أنهي يوم انت فيه.",
+            "Pick the days of the week you want to study, and the app keeps the plan and shows you which day you are on."
+          ]
+        },
+        {
+          "icon": "shield",
+          "name": [
+            "محفوظ مع نسختك",
+            "Saved with your copy"
+          ],
+          "text": [
+            "المهام والجدول بيدخلوا في النسخة الكاملة مع الكلمات، فبيرجعوا على أي موبايل جديد.",
+            "Tasks and the plan go into the full backup with your words, so they come back on a new phone."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "icon": "spark",
+      "tone": "gold",
+      "chip": [
+        "Fire AI",
+        "Fire AI"
+      ],
+      "title": [
+        "Fire AI والاشتراك",
+        "Fire AI and the subscription"
+      ],
+      "lead": [
+        "مساعد اللغة جوه التطبيق: تسأله عن كلمة أو قاعدة أو ترجمة، ويرد عليك بالعربي اللي تفهمه.",
+        "The language helper inside the app: ask about a word, a rule or a translation and it answers in plain words."
+      ],
+      "items": [
+        {
+          "icon": "spark",
+          "name": [
+            "إزاي تسأله",
+            "How to ask"
+          ],
+          "text": [
+            "دوس زرار Fire AI اللي تحت، اكتب سؤالك في الخانة، وابعت. بيفتكر آخر ٨ رسايل من المحادثة.",
+            "Tap the Fire AI button at the bottom, write your question in the box and send. It remembers the last 8 messages of the chat."
+          ]
+        },
+        {
+          "icon": "lock",
+          "name": [
+            "محتاج اشتراك",
+            "It needs a subscription"
+          ],
+          "text": [
+            "المساعد مش داخل في الأسبوع المجاني. لو لقيت عليه قفل، ده معناه إنه بيتفتح بالاشتراك.",
+            "The helper is not part of the free week. If you see a lock on it, that means it opens with the subscription."
+          ]
+        },
+        {
+          "icon": "crown",
+          "name": [
+            "الاشتراك",
+            "The subscription"
+          ],
+          "text": [
+            "٢٠ جنيه في الشهر على فودافون كاش، والكود بيوصلك على واتساب. مفيش خصم تلقائي ولا حاجة بتتخصم من غير موافقتك.",
+            "20 pounds a month by Vodafone Cash, and the code reaches you on WhatsApp. Nothing is charged automatically or without your approval."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "حد الرسايل",
+            "The message limit"
+          ],
+          "text": [
+            "فيه حد يومي للرسايل لكل جهاز. لو وصلت له، التطبيق هيقولك استنى لبكرة بدل ما تسكت.",
+            "There is a daily limit per device. When you reach it the app tells you to come back tomorrow instead of going quiet."
+          ]
+        },
+        {
+          "icon": "whatsapp",
+          "name": [
+            "لو المساعد وقف",
+            "If the helper stops"
+          ],
+          "text": [
+            "لو قالك إن الخدمة واقعة، جرب بعد دقيقة. ولو قالك إن الشات مقفول مؤقتًا، قولّي وأنا أبص على السيرفر.",
+            "If it says the service is down, try again in a minute. If it says the chat is closed for now, tell me and I will look at the server."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "icon": "shield",
+      "tone": "rose",
+      "chip": [
+        "نسخة احتياطية",
+        "Backup"
+      ],
+      "title": [
+        "النسخة الاحتياطية: أهم حاجة",
+        "Backup: the important part"
+      ],
+      "lead": [
+        "كلماتك بتتحفظ على جهازك، ونسخة منها بتتحفظ في درايف حسابك انت. والنسخة الكاملة هي اللي تنقذك لو مسحت التطبيق أو غيّرت الموبايل.",
+        "Your words live on your phone, and a copy is kept in your own Google Drive. The full backup is what saves you if you delete the app or change phones."
+      ],
+      "items": [
+        {
+          "icon": "download",
+          "name": [
+            "نسخة كاملة (كل حاجة)",
+            "Full backup (everything)"
+          ],
+          "text": [
+            "ملف واحد فيه الكلمات والجمل والقواعد وصورها، وكمان مهامك وجدول الدراسة. نزّله واحفظه في مكان آمن.",
+            "One file with the words, sentences, rules and their photos, plus your tasks and the study week. Download it and keep it somewhere safe."
+          ]
+        },
+        {
+          "icon": "download",
+          "name": [
+            "استيراد النسخة",
+            "Import a backup"
+          ],
+          "text": [
+            "على موبايل جديد: استيراد النسخة، اختار الملف، وكل حاجة بترجع زي ما كانت.",
+            "On a new phone: import, choose the file, and everything comes back as it was."
+          ]
+        },
+        {
+          "icon": "whatsapp",
+          "name": [
+            "نسخة على واتساب",
+            "Backup to WhatsApp"
+          ],
+          "text": [
+            "تبعت نسخة على واتساب، وأكد إنها وصلت من الزرار اللي بيظهر جنبها.",
+            "Sends a copy to WhatsApp; confirm it arrived with the button that appears beside it."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "إعدادات النسخ",
+            "Backup settings"
+          ],
+          "text": [
+            "آخر نسخة، والمساحة المستخدمة، وميعاد النسخة اليومية اللي بيذكرك بيها.",
+            "The last backup, the space used, and the daily reminder time."
+          ]
+        },
+        {
+          "icon": "globe",
+          "name": [
+            "الملف الشخصي وجوجل",
+            "The profile and Google"
+          ],
+          "text": [
+            "قسم «الملف الشخصي» بيعرض حساب جوجل اللي انت داخل بيه، وفيه «ارفع نسختي» و«نزّل نسختي»، وزرار الخروج في آخر القسم تحت خالص.",
+            "The profile block shows the Google account you are signed in with, holds upload and download for your notebook, and the sign out button is the last thing at the bottom."
+          ]
+        },
+        {
+          "icon": "download",
+          "name": [
+            "ارفع · نزّل",
+            "Upload · download"
+          ],
+          "text": [
+            "ارفع بتحفظ كل حاجة في حسابك، ونزّل بترجّعها على أي تليفون تدخل منه بنفس الحساب. اللي بيرجع بيتدمج مع اللي عندك، مش بيمسحه.",
+            "Upload saves everything to your account, download brings it back on any phone you sign in from. What comes back is merged with what you have, not written over it."
+          ]
+        },
+        {
+          "icon": "lock",
+          "name": [
+            "خد بالك",
+            "Be careful"
+          ],
+          "text": [
+            "لو مسحت التطبيق أو مسحت بيانات المتصفح، الكلام ممكن يضيع. اعمل نسخة كاملة كل فترة، أو سجّل دخول وارفع نسختك.",
+            "If you delete the app or clear the browser data, words can be lost. Make a full backup now and then, or sign in and upload your notebook."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "icon": "palette",
+      "tone": "blue",
+      "chip": [
+        "الشكل واللغة",
+        "Look"
+      ],
+      "title": [
+        "الشكل واللغة",
+        "The look and the language"
+      ],
+      "lead": [
+        "التطبيق بيتكلم عربي وإنجليزي، وبيتلبّس أربع أشكال. كله من فوق.",
+        "The app speaks Arabic and English and wears four different skins, all from the top of the page."
+      ],
+      "items": [
+        {
+          "icon": "globe",
+          "name": [
+            "عربي / English",
+            "Arabic / English"
+          ],
+          "text": [
+            "بيغيّر لغة الواجهة كلها بضغطة، والدليل بيتغيّر معاها.",
+            "Switches the whole interface in one tap, and this guide switches with it."
+          ]
+        },
+        {
+          "icon": "globe",
+          "name": [
+            "الكرة الأرضية",
+            "The globe"
+          ],
+          "text": [
+            "بتغيّر اللغة اللي بتتعلمها، والقسم التالت بيمشي عليها.",
+            "It changes the language you are learning, and the third section follows it."
+          ]
+        },
+        {
+          "icon": "palette",
+          "name": [
+            "النوع والثيم",
+            "Gender and theme"
+          ],
+          "text": [
+            "اختار رجالي أو بناتي، والثيم اللي يريحك: الحالي أو رجالي أو بناتي أو الأكاتسكي. الأكاتسكي بيغيّر شكل كل الشاشات، مش الرئيسية بس.",
+            "Choose رجالي or بناتي, and the theme that suits you: الحالي, رجالي, بناتي or الأكاتسكي. Akatsuki restyles every screen, not just the home one."
+          ]
+        },
+        {
+          "icon": "speaker",
+          "name": [
+            "موسيقى الأكاتسكي",
+            "Akatsuki music"
+          ],
+          "text": [
+            "لما تختار ثيم الأكاتسكي بتشتغل مزيكا الثيم لوحدها. جنب زرار «اشتراك» فوق فيه زرار سماعة: دوسة تكتم المزيكا ودوسة ترجّعها، واختيارك محفوظ. وبتشتغل أوفلاين برضه.",
+            "When you pick the Akatsuki theme the theme track plays by itself. Beside the «اشتراك» button there is a speaker button: one tap mutes it and another brings it back, and your choice is kept. It works offline too."
+          ]
+        },
+        {
+          "icon": "crown",
+          "name": [
+            "زرار الاشتراك",
+            "The subscription button"
+          ],
+          "text": [
+            "الكراون الذهبي اللي فوق بيفتح كارت الاشتراك وحالته، ومنه تعرف انت مشترك ولا لأ.",
+            "The gold crown at the top opens the subscription card and its state, and tells you whether you are subscribed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "icon": "download",
+      "tone": "teal",
+      "chip": [
+        "التحديث",
+        "Updates"
+      ],
+      "title": [
+        "تحديث التطبيق ومسح الكاش",
+        "Updating the app and clearing the cache"
+      ],
+      "lead": [
+        "لما ينزل نسخة أحدث على موقعك، شريط صغير بيظهر فوق لوحده. التطبيق بيسأل الموقع عن نسخة أحدث كل ما تفتحه، وكل دقيقة ونص وهو مفتوح.",
+        "When a newer build lands on your site, a small bar appears at the top by itself. The app asks the site for a newer build every time you open it, and every ninety seconds while it is open."
+      ],
+      "items": [
+        {
+          "icon": "download",
+          "name": [
+            "شريط التحديث",
+            "The update bar"
+          ],
+          "text": [
+            "بيظهر تحت شريط الفترة المجانية لما تبقى فيه نسخة أحدث، وفيه نسبة بتطلع لحد ١٠٠٪، وبعدها بيفتح النسخة الجديدة لوحده.",
+            "It appears under the free-week bar when a newer build exists, with a percentage that climbs to 100%, then it opens the new build by itself."
+          ]
+        },
+        {
+          "icon": "phone",
+          "name": [
+            "زرار تحديث",
+            "The update button"
+          ],
+          "text": [
+            "لما تدوس تحديث، شريط تاني بيظهر بالنسبة الحقيقية للتحميل، وبعدها الصفحة بتفتح النسخة الجديدة لوحدها. ولو التحميل مكملش، بتفضل على نسختك الشغالة وهو بيقولك دوس تحديث تاني.",
+            "When you tap update, a second bar shows the real download percentage, then the page opens the new build by itself. If a download does not finish you stay on the working copy and it asks you to tap update again."
+          ]
+        },
+        {
+          "icon": "check",
+          "name": [
+            "بعد التحديث",
+            "After updating"
+          ],
+          "text": [
+            "رسالة صغيرة بتقولك النسخة الجديدة جاهزة وجنبها رقم النسخة اللي انت عليها. الشريط بيختفي لوحده لما تبقى على آخر نسخة.",
+            "A small message says the new build is ready and names the build you are on. The bar disappears by itself once you are on the newest build."
+          ]
+        },
+        {
+          "icon": "repeat",
+          "name": [
+            "مسح الكاش",
+            "Clear cache"
+          ],
+          "text": [
+            "لو التطبيق فتح نسخة قديمة أو حاجة باينة مش متحدّثة، من «الملف الشخصي» دوس مسح الكاش: بيمسح ملفات التطبيق المؤقتة بس، بينزّل آخر نسخة من موقعك ويفتحها. كلماتك وإعداداتك وصورك مش بتتأثر.",
+            "If the app opens an old build or something looks out of date, tap clear cache in the profile block: it clears the app's temporary files only, then fetches the newest build from your site and opens it. Your words, settings and pictures are not touched."
+          ]
+        },
+        {
+          "icon": "lock",
+          "name": [
+            "مفيش تحميل لوحده",
+            "Nothing downloads by itself"
+          ],
+          "text": [
+            "مفيش نسخة جديدة بتستبدل القديمة من غير ما تدوس تحديث، ومفيش ملفات APK بتتحمّل، فمش هتلاقي نسخ مكررة في التحميلات.",
+            "No new build replaces the old one without your tap on update, and no APK files download, so nothing piles up in your downloads."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "icon": "question",
+      "tone": "violet",
+      "chip": [
+        "أسئلة",
+        "Questions"
+      ],
+      "title": [
+        "أسئلة سريعة",
+        "Quick questions"
+      ],
+      "faq": [
+        [
+          [
+            "بياناتي بتضيع لو مسحت التطبيق؟",
+            "Does my data disappear if I delete the app?"
+          ],
+          [
+            "لو مسحت التطبيق أو بيانات المتصفح، الكلام ممكن يضيع من على الجهاز. نسختك في درايف حسابك بترجّعه لو انت مسجل دخول، وبرضه اعمل نسخة كاملة قبل أي مسح.",
+            "If you delete the app or clear the browser data, the words can be lost from the phone. Your copy in your Google Drive brings them back while you are signed in, and it is still worth making a full backup before deleting anything."
+          ]
+        ],
+        [
+          [
+            "بيشتغل من غير نت؟",
+            "Does it work without internet?"
+          ],
+          [
+            "أيوه. بعد أول فتحة التطبيق شغال أوفلاين عادي، والمزيكا كمان.",
+            "Yes. After the first open it works offline, the music too."
+          ]
+        ],
+        [
+          [
+            "أنقل كل حاجة لموبايل جديد إزاي؟",
+            "How do I move everything to a new phone?"
+          ],
+          [
+            "من القديم: نسخة كاملة. على الجديد: استيراد النسخة، واختار نفس الملف.",
+            "On the old phone: full backup. On the new one: import and choose the same file."
+          ]
+        ],
+        [
+          [
+            "الكاميرا مش بتفتح جوه التطبيق؟",
+            "The camera will not open inside the app?"
+          ],
+          [
+            "بعض نسخ التطبيق مش فيها إذن الكاميرا. التطبيق هيقولك تصوّر بكاميرا الموبايل وتختار الصورة من المعرض، والصور بترجع زي ما هي.",
+            "Some builds of the app do not carry the camera permission. The app will tell you to shoot with your phone camera and pick it from the gallery, and your photos still come back."
+          ]
+        ],
+        [
+          [
+            "إزاي أعدّل كلمة أو أمسحها؟",
+            "How do I edit or delete a word?"
+          ],
+          [
+            "جنب كل كلمة فيه قلم ✎ للتعديل وسلة 🗑 للمسح، والمسح بيسألك تأكيد.",
+            "Beside every word there is a pencil ✎ to edit and a bin 🗑 to delete, and deleting asks you to confirm."
+          ]
+        ],
+        [
+          [
+            "الاختبار مش بيعمل أسئلة؟",
+            "The quiz will not start?"
+          ],
+          [
+            "لازم ٤ كلمات على الأقل في نفس القسم، وكل كلمة ليها معنى.",
+            "A section needs at least 4 words, each with a meaning."
+          ]
+        ],
+        [
+          [
+            "مفيش صوت أول ما أختار الأكاتسكي؟",
+            "No music when I pick Akatsuki?"
+          ],
+          [
+            "المتصفح بيمنع الصوت قبل أول لمسة للشاشة. المس الشاشة مرة، أو دوس زرار السماعة، والمزيكا هتشتغل.",
+            "The browser blocks sound before your first touch. Touch the screen once, or tap the speaker button, and the music starts."
+          ]
+        ],
+        [
+          [
+            "زرار السماعة مش موجود في الثيم التاني؟",
+            "The speaker button is missing in another theme?"
+          ],
+          [
+            "ده مقصود: الزرار والمزيكا للأكاتسكي بس، وبيختفوا لوحدهم في التلاتة التانية.",
+            "That is on purpose: the button and the music belong to Akatsuki only, and they hide themselves in the other three."
+          ]
+        ],
+        [
+          [
+            "المساعد قال إن الخدمة واقعة؟",
+            "The helper says the service is down?"
+          ],
+          [
+            "جرب بعد دقيقة. لو فضلت كده، ابعتلي صورة الرسالة وأنا أبص على السيرفر.",
+            "Try again in a minute. If it stays that way, send me a picture of the message and I will look at the server."
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "contact",
+      "icon": "whatsapp",
+      "tone": "rose",
+      "chip": [
+        "المطور",
+        "Developer"
+      ],
+      "title": [
+        "المطور والخصوصية",
+        "The developer and privacy"
+      ],
+      "lead": [
+        "التطبيق ده اتعمل بإيد واحدة، وبيتظبط على كلامك انت.",
+        "This app is built by one person, and it is shaped by what you tell him."
+      ],
+      "items": [
+        {
+          "icon": "whatsapp",
+          "name": [
+            "تعامل مع المطور",
+            "Contact the developer"
+          ],
+          "text": [
+            "في آخر الصفحة زرار بيفتح واتساب المطور على طول. قوله المشكلة أو الفكرة وهيوصلها.",
+            "At the bottom of the page a button opens the developer on WhatsApp. Tell him the problem or the idea and it reaches him."
+          ]
+        },
+        {
+          "icon": "shield",
+          "name": [
+            "الخصوصية والشروط",
+            "Privacy and terms"
+          ],
+          "text": [
+            "في آخر الدليل ده فيه لينكات سياسة الخصوصية وشروط الاستخدام، مكتوبة بالعربي والإنجليزي.",
+            "At the end of this guide there are links to the privacy policy and the terms, in Arabic and English."
+          ]
+        },
+        {
+          "icon": "pencil",
+          "name": [
+            "التصميم والبناء",
+            "Designed and built"
+          ],
+          "text": [
+            "Eng/Abdulrahman Elrashedy. لو حابب حاجة تتغيّر، الكلام بيوصل له على طول.",
+            "Eng/Abdulrahman Elrashedy. If you want something changed, your words reach him directly."
+          ]
+        }
       ]
     }
   ];
@@ -7867,7 +8998,7 @@
       "<div class=\"g-hero-chips\">" +
         "<span>" + guideSvg("spark") + T("works offline", "بيشتغل أوفلاين") + "</span>" +
         "<span>" + guideSvg("phone") + T("on your device", "على جهازك") + "</span>" +
-        "<span>" + guideSvg("check") + T("no account", "من غير حساب") + "</span>" +
+        "<span>" + guideSvg("check") + T("saved in your Drive", "بيتحفظ في درايفك") + "</span>" +
       "</div></div>";
 
     GUIDE_DATA.forEach(function (sec, i) {
@@ -17570,10 +18701,33 @@
 (function () {
   "use strict";
   var KEY = "vocab-aka-music-v1";
+  var CACHE_NAME = "elrashedy-shell-v2";   /* the same cache the offline worker uses */
   var btn = document.getElementById("aka-music");
   var au = document.getElementById("aka-audio");
   if (!btn || !au) return;
   var failed = false;
+  var warmed = false;
+
+  /* Keep a full copy of the track in the app's cache from the page itself. The player asks
+     for the file with a Range header, and a partial answer can not be stored, so a worker
+     that only sees that request ends up with nothing to play offline. Asking for the whole
+     file once, here, fixes that on the device even before a newer worker takes over. */
+  function warm() {
+    if (warmed) return;
+    warmed = true;
+    try {
+      if (!window.caches) return;
+      var abs = new URL("akatsuki.mp3", location.href).href;
+      caches.open(CACHE_NAME).then(function (c) {
+        return c.match(abs, { ignoreSearch: true }).then(function (hit) {
+          if (hit) return;
+          return fetch(abs, { cache: "reload" }).then(function (res) {
+            if (res && res.ok && res.status === 200) return c.put(abs, res.clone());
+          });
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function themeNow() { return document.documentElement.getAttribute("data-theme") || "current"; }
   function wanted() { try { return localStorage.getItem(KEY) !== "off"; } catch (e) { return true; } }
   function paint() {
@@ -17591,7 +18745,7 @@
     } catch (e) {}
   }
   function stop() { try { if (!au.paused) au.pause(); } catch (e) {} }
-  function sync() { if (themeNow() === "akatsuki") play(); else stop(); }
+  function sync() { if (themeNow() === "akatsuki") { warm(); play(); } else stop(); }
   au.addEventListener("error", function () { failed = true; });
   btn.addEventListener("click", function () {
     var on = !wanted();
