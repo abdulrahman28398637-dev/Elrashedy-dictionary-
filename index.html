@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-31 14:25" />
+<meta name="app-build" content="2026-12-31 15:35" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -3453,7 +3453,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-31 14:25";
+    var BUILD = "2026-12-31 15:35";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3814,7 +3814,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-31 14:25</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-31 15:35</span></div>
       <div class="g-acc-row" id="cache-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
         <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
@@ -4091,6 +4091,10 @@
         <span class="lbl">Sentences (optional) · sentence / its Arabic, one per line, line 1 for word 1</span>
         <textarea id="bulk-sentences" dir="auto" rows="5" placeholder="The attacker used lateral movement. / استخدم المهاجم الحركة الجانبية.&#10;The firewall blocks strange connections. / جدار الحماية بيمنع الاتصالات الغريبة."></textarea>
       </label>
+      <label class="field">
+        <span class="lbl">Arabic of each sentence (optional) · one per line, line 1 for word 1</span>
+        <textarea id="bulk-sent-ar" dir="auto" rows="4" placeholder="استخدم المهاجم الحركة الجانبية.&#10;الفايروول بيمنع الاتصالات المشبوهة."></textarea>
+      </label>
       <p class="bulk-warn" id="bulk-warn" hidden></p>
 
       <ul class="bulk-rows" id="bulk-rows"></ul>
@@ -4343,6 +4347,10 @@
         <label class="field">
           <span class="lbl">Sentences (optional) · one per line, line 1 for word 1</span>
           <textarea id="syn-sentences" dir="auto" rows="4" placeholder="The room was huge.&#10;An enormous crowd filled the square.&#10;البيت ضخم جدًا.&#10;Bu bina çok büyük."></textarea>
+        </label>
+        <label class="field">
+          <span class="lbl">Arabic of each sentence (optional) · one per line, line 1 for sentence 1</span>
+          <textarea id="syn-sent-ar" dir="auto" rows="4" placeholder="الأوضة كانت ضخمة.&#10;زحمة هائلة ملات الميدان.&#10;قررت تقعد في البيت بالليل."></textarea>
         </label>
         <p class="bulk-warn" id="syn-warn" hidden></p>
         <div class="form-actions">
@@ -8134,8 +8142,8 @@
             "The sentences box"
           ],
           "text": [
-            "في خانة تانية تحط فيها جمل القايمة، سطر لكل كلمة، بنفس ترتيب الكلمات.",
-            "A second box takes the sentences of the list, one line per word, in the same order as the words."
+            "في خانة تانية تحط فيها جمل القايمة، سطر لكل كلمة، بنفس ترتيب الكلمات، وخانة تالتة لترجمة كل جملة بالعربي، سطر لكل جملة. ولو حبيت، اكتب الترجمة جنب الجملة نفسها بعد شرطة مائلة.",
+            "A second box takes the sentences of the list, one line per word, in the same order as the words, and a third box takes the Arabic of each sentence, one line per sentence. If you prefer, you can also write the Arabic beside the sentence itself after a slash."
           ]
         },
         {
@@ -8567,8 +8575,8 @@
             "Synonyms"
           ],
           "text": [
-            "مجموعة كلمات ليها نفس المعنى، وكل كلمة ليها جملتها لوحدها.",
-            "A group of words that share one meaning, and every word keeps its own sentence."
+            "مجموعة كلمات ليها نفس المعنى، وكل كلمة ليها جملتها لوحدها، وتحتها ترجمتها بالعربي. ولو لصقت قايمة، فيه تلات خانات: الكلمات، والجمل، وترجمة كل جملة، سطر لكل واحدة بنفس الترتيب.",
+            "A group of words that share one meaning, and every word keeps its own sentence with its Arabic right under it. If you paste a list, there are three boxes: the words, the sentences, and the Arabic of each sentence, one line per item in the same order."
           ]
         },
         {
@@ -9853,6 +9861,7 @@
     meaning: document.getElementById("syn-meaning"),
     input: document.getElementById("syn-input"),
     sentences: document.getElementById("syn-sentences"),
+    sentAr: document.getElementById("syn-sent-ar"),
     warn: document.getElementById("syn-warn"),
     add: document.getElementById("syn-add"),
     pasteClear: document.getElementById("syn-paste-clear"),
@@ -9891,12 +9900,21 @@
   /* the paste box: one word per line, one sentence per line, matched by line order.
      A blank line means "no sentence for that word" and keeps the pairing aligned;
      blank lines at the very end are ignored. */
+  function synArLines(text) {
+    var raw = String(text == null ? "" : text).replace(/\r/g, "");
+    if (!raw.replace(/\s/g, "")) return [];
+    var lines = raw.split("\n");
+    while (lines.length && !lines[lines.length - 1].replace(/\s/g, "")) lines.pop();
+    return lines.map(function (l) { return l.replace(/^\s+|\s+$/g, ""); });
+  }
+
   function rebuildSynPaste() {
     var words = parseBulkWords(synEl.input.value);
     var sentences = parseBulkSentences(synEl.sentences.value);
     synPaste = {
       words: words,
       sentences: sentences,
+      ars: synArLines(synEl.sentAr ? synEl.sentAr.value : ""),
       mismatch: (sentences.length && sentences.length !== words.length)
         ? { words: words.length, sentences: sentences.length }
         : null
@@ -9908,6 +9926,7 @@
     var n = synPaste.words.length;
     var parts = [plural(n, "word ready", "words ready")];
     if (synPaste.sentences.length) parts.push(plural(synPaste.sentences.length, "sentence", "sentences"));
+    if (synPaste.ars && synPaste.ars.length) parts.push(plural(synPaste.ars.length, "Arabic line", "Arabic lines"));
     synEl.pasteCount.textContent = parts.join(" \u00b7 ");
 
     var blocked = !!synPaste.mismatch;
@@ -10000,25 +10019,27 @@
   synEl.pasteClear.addEventListener("click", function () {
     synEl.input.value = "";
     synEl.sentences.value = "";
+    if (synEl.sentAr) synEl.sentAr.value = "";
     rebuildSynPaste();
   });
 
   synEl.add.addEventListener("click", function () {
     if (synPaste.mismatch) return;
     var added = 0;
+    var arLines = synPaste.ars || [];
     synPaste.words.forEach(function (w, i) {
       var word = String(w.word || "").trim();
       if (!word) return;
-      synDraft.push({
-        word: word,
-        sentence: synPaste.sentences.length ? (synPaste.sentences[i] || "") : "",
-        sentenceAr: ""
-      });
+      var sn = synPaste.sentences.length ? (synPaste.sentences[i] || null) : null;
+      var sentEn = sn ? String(sn.en || "").trim() : "";
+      var sentAr = (arLines[i] || "").trim() || (sn ? String(sn.ar || "").trim() : "");
+      synDraft.push({ word: word, sentence: sentEn, sentenceAr: sentAr });
       added++;
     });
     if (!added) return;
     synEl.input.value = "";
     synEl.sentences.value = "";
+    if (synEl.sentAr) synEl.sentAr.value = "";
     rebuildSynPaste();
     renderSynDraft();
     toast(added + (added === 1 ? " word added to this group." : " words added to this group."));
@@ -12479,6 +12500,7 @@
     btn: document.getElementById("btn-bulk"),
     input: document.getElementById("bulk-input"),
     sentences: document.getElementById("bulk-sentences"),
+    sentAr: document.getElementById("bulk-sent-ar"),
     warn: document.getElementById("bulk-warn"),
     rows: document.getElementById("bulk-rows"),
     count: document.getElementById("bulk-count"),
@@ -12699,6 +12721,7 @@
   function rebuildBulk() {
     var words = parseBulkWords(bulkSplitCrammedWords(bulkEl.input.value));
     bulkSentences = parseBulkSentences(bulkSplitCrammedSentences(bulkEl.sentences.value));
+    var bulkAr = synArLines(bulkEl.sentAr ? bulkEl.sentAr.value : "");
     bulkRows = words.map(function (w, i) {
       var sn = bulkSentences.length ? (bulkSentences[i] || null) : null;
       return {
@@ -12706,7 +12729,7 @@
         meaning: w.meaning,
         pos: w.pos || "",
         sentence: sn ? sn.en : "",
-        sentenceAr: sn ? sn.ar : ""
+        sentenceAr: (bulkAr[i] || "").trim() || (sn ? String(sn.ar || "").trim() : "")
       };
     });
     bulkMismatch = (bulkSentences.length && bulkSentences.length !== words.length)
@@ -12721,6 +12744,7 @@
       else if (!w.split) bulkProblems.push({ n: i + 1, kind: "slash", text: shown });
     });
     bulkSentences.forEach(function (sn, i) {
+      if (String(bulkAr[i] || "").trim()) return;
       if (!String(sn.ar || "").trim()) bulkProblems.push({ n: i + 1, kind: "noar", text: String(sn.en || "").replace(/\s+/g, " ").trim() });
     });
     renderBulk();
@@ -12732,6 +12756,8 @@
     if (bulkSentences.length) {
       parts.push(bulkSentences.length + (bulkSentences.length === 1 ? " sentence" : " sentences"));
     }
+    var arCount = synArLines(bulkEl.sentAr ? bulkEl.sentAr.value : "").length;
+    if (arCount) parts.push(arCount + (arCount === 1 ? " Arabic line" : " Arabic lines"));
     bulkEl.count.textContent = parts.join(" · ");
 
     /* a different number of lines is not a reason to refuse anything: the words are
@@ -12861,6 +12887,7 @@
   bulkEl.clear.addEventListener("click", function () {
     bulkEl.input.value = "";
     bulkEl.sentences.value = "";
+    if (bulkEl.sentAr) bulkEl.sentAr.value = "";
     bulkRows = [];
     bulkSentences = [];
     bulkMismatch = null;
@@ -13197,6 +13224,14 @@
   /* ---------------- interface translation ---------------- */
 
   var TR_TEXT = {
+    "Arabic of each sentence (optional) \u00b7 one per line, line 1 for sentence 1":
+      "\u062a\u0631\u062c\u0645\u0629 \u0643\u0644 \u062c\u0645\u0644\u0629 \u0628\u0627\u0644\u0639\u0631\u0628\u064a (\u0627\u062e\u062a\u064a\u0627\u0631\u064a) \u00b7 \u0648\u0627\u062d\u062f\u0629 \u0641\u064a \u0643\u0644 \u0633\u0637\u0631\u060c \u0627\u0644\u0633\u0637\u0631 1 \u0644\u0644\u062c\u0645\u0644\u0629 1",
+    "Arabic of each statement (optional) \u00b7 one per line, line 1 for phrase 1":
+      "\u062a\u0631\u062c\u0645\u0629 \u0643\u0644 \u062c\u0645\u0644\u0629 \u0628\u0627\u0644\u0639\u0631\u0628\u064a (\u0627\u062e\u062a\u064a\u0627\u0631\u064a) \u00b7 \u0648\u0627\u062d\u062f\u0629 \u0641\u064a \u0643\u0644 \u0633\u0637\u0631\u060c \u0627\u0644\u0633\u0637\u0631 1 \u0644\u0644\u0639\u0628\u0627\u0631\u0629 1",
+    "Arabic of the sentence": "\u062a\u0631\u062c\u0645\u0629 \u0627\u0644\u062c\u0645\u0644\u0629 \u0628\u0627\u0644\u0639\u0631\u0628\u064a",
+    "Arabic of each sentence (optional) \u00b7 one per line, line 1 for word 1":
+      "\u062a\u0631\u062c\u0645\u0629 \u0643\u0644 \u062c\u0645\u0644\u0629 \u0628\u0627\u0644\u0639\u0631\u0628\u064a (\u0627\u062e\u062a\u064a\u0627\u0631\u064a) \u00b7 \u0648\u0627\u062d\u062f\u0629 \u0641\u064a \u0643\u0644 \u0633\u0637\u0631\u060c \u0627\u0644\u0633\u0637\u0631 1 \u0644\u0644\u0643\u0644\u0645\u0629 1",
+    "Arabic of the correction (optional)": "\u062a\u0631\u062c\u0645\u0629 \u0627\u0644\u062a\u0635\u062d\u064a\u062d \u0628\u0627\u0644\u0639\u0631\u0628\u064a (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)",
     "local-first \u00b7 indexeddb": "\u0645\u062d\u0644\u064a \u0628\u0627\u0644\u0643\u0627\u0645\u0644 \u00b7 indexeddb",
     "long-term lexicon": "\u0645\u0639\u062c\u0645 \u0637\u0648\u064a\u0644 \u0627\u0644\u0645\u062f\u0649",
     "5–10 years": "٥–١٠ سنوات",
