@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-31 02:10" />
+<meta name="app-build" content="2026-12-31 14:25" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -1778,6 +1778,26 @@
   .nr-w{font-size:15px;font-weight:700;unicode-bidi:plaintext;text-align:start;word-break:break-word}
   .nr-s{font-family:var(--serif);font-style:italic;font-size:13.5px;color:var(--serif-ink);line-height:1.5;unicode-bidi:plaintext;text-align:start}
   .nr-u{font-size:12.5px;color:var(--ink-dim);line-height:1.55;unicode-bidi:plaintext;text-align:start}
+  /* the Arabic under an English sentence, wherever the sentence shows */
+  .nr-sa{
+    font-size:12.5px;color:var(--ink-dim);line-height:1.55;unicode-bidi:plaintext;text-align:start;
+    border-inline-start:2px solid var(--line-2);padding-inline-start:8px
+  }
+  .col-words .cs-ar{
+    font-size:12.5px;color:var(--ink-dim);line-height:1.55;word-break:break-word;white-space:pre-wrap;
+    unicode-bidi:plaintext;text-align:start;border-inline-start:2px solid var(--line-2);padding-inline-start:8px
+  }
+  .card .mis-ar{
+    font-size:13px;color:var(--ink-dim);line-height:1.55;word-break:break-word;white-space:pre-wrap;
+    unicode-bidi:plaintext;text-align:start;border-inline-start:2px solid var(--line-2);padding-inline-start:8px
+  }
+  .syn-row .sta{
+    grid-column:2;grid-row:4;min-width:0;font-size:13px;padding:7px 9px;line-height:1.45;
+    white-space:pre-wrap;resize:vertical
+  }
+  .nr-slot{position:relative}
+  .nr-slot-x{position:absolute;inset-inline-end:6px;top:6px;z-index:2}
+  .nr-more{margin:2px 0 12px}
   .nr-u b{font-weight:700;color:var(--ink-mute)}
   .col-one{display:grid;grid-template-columns:1fr;gap:8px}
   .col-one input{width:100%;min-width:0}
@@ -3433,7 +3453,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-31 02:10";
+    var BUILD = "2026-12-31 14:25";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3794,7 +3814,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-31 02:10</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-31 14:25</span></div>
       <div class="g-acc-row" id="cache-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
         <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
@@ -4384,6 +4404,10 @@
           <textarea id="mis-correct" name="correct" dir="auto" enterkeyhint="enter" placeholder="How it should be." maxlength="2000" rows="3"></textarea>
         </label>
         <label class="field wide">
+          <span class="lbl">Arabic of the correction (optional)</span>
+          <textarea id="mis-correct-ar" name="correctAr" dir="auto" enterkeyhint="enter" placeholder="ترجمة التصحيح بالعربي" maxlength="2000" rows="2"></textarea>
+        </label>
+        <label class="field wide">
           <span class="lbl">Why it was wrong (optional)</span>
           <textarea id="mis-note" name="note" dir="auto" enterkeyhint="enter" placeholder="The rule, in your own words." maxlength="2000" rows="2"></textarea>
         </label>
@@ -4445,6 +4469,10 @@
           <textarea id="col-stmts" dir="auto" rows="3" placeholder="We need to make a decision today.&#10;Everyone makes mistakes.&#10;The team made progress."></textarea>
         </label>
         <label class="field">
+          <span class="lbl">Arabic of each statement (optional) · one per line, line 1 for phrase 1</span>
+          <textarea id="col-stmts-ar" dir="auto" rows="3" placeholder="محتاجين ناخد قرار النهاردة.&#10;كل الناس بتغلط.&#10;الفريق عمل تقدم."></textarea>
+        </label>
+        <label class="field">
           <span class="lbl">Meaning of each phrase · one per line, line 1 for phrase 1</span>
           <textarea id="col-notes" dir="auto" rows="4" placeholder="يتخذ قرارًا&#10;يرتكب خطأ&#10;يحرز تقدمًا"></textarea>
         </label>
@@ -4459,6 +4487,7 @@
       <div class="col-one" style="margin-top:10px">
         <input type="text" id="col-one" dir="auto" placeholder="one phrase" maxlength="200" aria-label="The phrase" />
         <input type="text" id="col-one-stmt" dir="auto" placeholder="the statement it sits in" maxlength="400" aria-label="The statement the phrase sits in" />
+        <input type="text" id="col-one-stmt-ar" dir="auto" placeholder="الترجمة العربية للجملة" maxlength="400" aria-label="Arabic of the statement" />
         <input type="text" id="col-one-meaning" dir="auto" placeholder="its meaning" maxlength="300" aria-label="The meaning of the phrase" />
         <button type="button" class="btn" id="col-one-add">+ Add phrase</button>
       </div>
@@ -4518,19 +4547,23 @@
           <div class="form-grid">
             <label class="field">
               <span class="lbl">Arabic meaning</span>
-              <input type="text" id="nr-ar-1" dir="auto" placeholder="the Arabic meaning" maxlength="200" />
+              <input type="text" id="nr-ar-1" data-nrk="ar" dir="auto" placeholder="the Arabic meaning" maxlength="200" />
             </label>
             <label class="field">
               <span class="lbl">The word</span>
-              <input type="text" id="nr-word-1" dir="auto" placeholder="the word" maxlength="160" />
+              <input type="text" id="nr-word-1" data-nrk="word" dir="auto" placeholder="the word" maxlength="160" />
             </label>
             <label class="field wide">
               <span class="lbl">Its sentence</span>
-              <input type="text" id="nr-sent-1" dir="auto" placeholder="its sentence" maxlength="300" />
+              <input type="text" id="nr-sent-1" data-nrk="sent" dir="auto" placeholder="its sentence" maxlength="300" />
+            </label>
+            <label class="field wide">
+              <span class="lbl">Arabic of the sentence</span>
+              <input type="text" id="nr-sar-1" data-nrk="sar" dir="auto" placeholder="ترجمة الجملة بالعربي" maxlength="300" />
             </label>
             <label class="field wide">
               <span class="lbl">When you use it</span>
-              <input type="text" id="nr-use-1" dir="auto" placeholder="when to use it, and when not" maxlength="300" />
+              <input type="text" id="nr-use-1" data-nrk="use" dir="auto" placeholder="when to use it, and when not" maxlength="300" />
             </label>
           </div>
         </div>
@@ -4539,19 +4572,23 @@
           <div class="form-grid">
             <label class="field">
               <span class="lbl">Arabic meaning</span>
-              <input type="text" id="nr-ar-2" dir="auto" placeholder="the Arabic meaning" maxlength="200" />
+              <input type="text" id="nr-ar-2" data-nrk="ar" dir="auto" placeholder="the Arabic meaning" maxlength="200" />
             </label>
             <label class="field">
               <span class="lbl">The word</span>
-              <input type="text" id="nr-word-2" dir="auto" placeholder="the word" maxlength="160" />
+              <input type="text" id="nr-word-2" data-nrk="word" dir="auto" placeholder="the word" maxlength="160" />
             </label>
             <label class="field wide">
               <span class="lbl">Its sentence</span>
-              <input type="text" id="nr-sent-2" dir="auto" placeholder="its sentence" maxlength="300" />
+              <input type="text" id="nr-sent-2" data-nrk="sent" dir="auto" placeholder="its sentence" maxlength="300" />
+            </label>
+            <label class="field wide">
+              <span class="lbl">Arabic of the sentence</span>
+              <input type="text" id="nr-sar-2" data-nrk="sar" dir="auto" placeholder="ترجمة الجملة بالعربي" maxlength="300" />
             </label>
             <label class="field wide">
               <span class="lbl">When you use it</span>
-              <input type="text" id="nr-use-2" dir="auto" placeholder="when to use it, and when not" maxlength="300" />
+              <input type="text" id="nr-use-2" data-nrk="use" dir="auto" placeholder="when to use it, and when not" maxlength="300" />
             </label>
           </div>
         </div>
@@ -4560,22 +4597,31 @@
           <div class="form-grid">
             <label class="field">
               <span class="lbl">Arabic meaning</span>
-              <input type="text" id="nr-ar-3" dir="auto" placeholder="the Arabic meaning" maxlength="200" />
+              <input type="text" id="nr-ar-3" data-nrk="ar" dir="auto" placeholder="the Arabic meaning" maxlength="200" />
             </label>
             <label class="field">
               <span class="lbl">The word</span>
-              <input type="text" id="nr-word-3" dir="auto" placeholder="the word" maxlength="160" />
+              <input type="text" id="nr-word-3" data-nrk="word" dir="auto" placeholder="the word" maxlength="160" />
             </label>
             <label class="field wide">
               <span class="lbl">Its sentence</span>
-              <input type="text" id="nr-sent-3" dir="auto" placeholder="its sentence" maxlength="300" />
+              <input type="text" id="nr-sent-3" data-nrk="sent" dir="auto" placeholder="its sentence" maxlength="300" />
+            </label>
+            <label class="field wide">
+              <span class="lbl">Arabic of the sentence</span>
+              <input type="text" id="nr-sar-3" data-nrk="sar" dir="auto" placeholder="ترجمة الجملة بالعربي" maxlength="300" />
             </label>
             <label class="field wide">
               <span class="lbl">When you use it</span>
-              <input type="text" id="nr-use-3" dir="auto" placeholder="when to use it, and when not" maxlength="300" />
+              <input type="text" id="nr-use-3" data-nrk="use" dir="auto" placeholder="when to use it, and when not" maxlength="300" />
             </label>
           </div>
         </div>
+      </div>
+
+      <div class="form-actions nr-more">
+        <button type="button" class="btn ghost" id="nr-add-slot">+ كلمة تانية · another word</button>
+        <span class="g-note" id="nr-slot-note">as many words as you want in one group</span>
       </div>
 
       <div class="form-actions">
@@ -5734,6 +5780,7 @@
         space: spaceOf(raw),
         wrong: mWrong,
         correct: String(raw.correct != null ? raw.correct : "").trim(),
+        correctAr: String(raw.correctAr != null ? raw.correctAr : "").trim(),
         note: String(raw.note != null ? raw.note : "").trim(),
         source: (raw.source === "review" || raw.source === "quiz") ? raw.source : "manual",
         reviewedAt: typeof raw.reviewedAt === "number" ? raw.reviewedAt : null,
@@ -5748,7 +5795,12 @@
       rawPh.forEach(function (p) {
         var pp = String(p && p.phrase != null ? p.phrase : (typeof p === "string" ? p : "")).trim();
         if (!pp) return;
-        cClean.push({ phrase: pp, note: String(p && p.note != null ? p.note : "").trim() });
+        cClean.push({
+          phrase: pp,
+          stmt: String(p && p.stmt != null ? p.stmt : "").trim(),
+          stmtAr: String(p && p.stmtAr != null ? p.stmtAr : "").trim(),
+          note: String(p && p.note != null ? p.note : "").trim()
+        });
       });
       if (!cHead || !cClean.length) return null;
       return {
@@ -5770,9 +5822,10 @@
         var nAr = String(w.ar != null ? w.ar : "").trim();
         var nW = String(w.word != null ? w.word : (typeof w === "string" ? w : "")).trim();
         var nS = String(w.sent != null ? w.sent : "").trim();
+        var nSA = String(w.sentAr != null ? w.sentAr : "").trim();
         var nU = String(w.use != null ? w.use : "").trim();
-        if (!nAr && !nW && !nS && !nU) return;
-        nClean.push({ ar: nAr, word: nW, sent: nS, use: nU });
+        if (!nAr && !nW && !nS && !nSA && !nU) return;
+        nClean.push({ ar: nAr, word: nW, sent: nS, sentAr: nSA, use: nU });
       });
       if (!nLabel || !nClean.length) return null;
       return {
@@ -8525,8 +8578,8 @@
             "Collocations"
           ],
           "text": [
-            "كلمة أساسية، وتحتها العبارات اللي بتيجي معاها. كل عبارة ليها تلات خانات: العبارة نفسها، والجملة اللي العبارة جواها، وبعدين معناها. ولو لصقت قايمة عبارات، كل خانة ليها سطر لكل عبارة بنفس الترتيب.",
-            "One headword with the phrases that go with it. Every phrase has three boxes: the phrase itself, the statement it sits in, then its meaning. If you paste a list, each box takes one line per phrase in the same order."
+            "كلمة أساسية، وتحتها العبارات اللي بتيجي معاها. كل عبارة ليها أربع خانات: العبارة نفسها، والجملة اللي العبارة جواها، وترجمة الجملة بالعربي، وبعدين معناها. ولو لصقت قايمة عبارات، كل خانة ليها سطر لكل عبارة بنفس الترتيب، والترجمة بتظهر تحت الجملة على طول.",
+            "One headword with the phrases that go with it. Every phrase has four boxes: the phrase itself, the statement it sits in, the Arabic of that statement, then its meaning. If you paste a list, each box takes one line per phrase in the same order, and the translation always shows under the statement."
           ]
         },
         {
@@ -8536,8 +8589,8 @@
             "Mistake log"
           ],
           "text": [
-            "كل غلطة من المراجعة أو الاختبار بتتسجل لوحدها، وتقدر تضيف غلطة بنفسك مع تصحيحها وسببها.",
-            "Every miss from Review or Quiz is kept, and you can add your own mistake with its correction and the reason."
+            "كل غلطة من المراجعة أو الاختبار بتتسجل لوحدها، وتقدر تضيف غلطة بنفسك مع تصحيحها وترجمة التصحيح بالعربي وسببها.",
+            "Every miss from Review or Quiz is kept, and you can add your own mistake with its correction, the Arabic of that correction, and the reason."
           ]
         },
         {
@@ -8577,19 +8630,19 @@
             "A group"
           ],
           "text": [
-            "كل مجموعة ليها اسم صغير بيوصف المعنى المشترك، وتحتها كلمتين أو تلاتة.",
-            "Every group has a short label for the shared meaning, with two or three words inside it."
+            "كل مجموعة ليها اسم صغير بيوصف المعنى المشترك، وتحتها أي عدد من الكلمات: تلاتة أو خمسة أو عشرة، زي ما تحب. زرار «+ كلمة تانية» بيضيف خانة جديدة، و✕ بيشيل الكلمة اللي مش عايزها.",
+            "Every group has a short label for the shared meaning, with as many words inside it as you want: three, five, ten. The + another word button adds a new row, and ✕ removes the word you do not want."
           ]
         },
         {
           "icon": "pencil",
           "name": [
-            "كل كلمة أربع خانات",
-            "Four boxes for each word"
+            "كل كلمة خمس خانات",
+            "Five boxes for each word"
           ],
           "text": [
-            "المعنى بالعربي، وبعده الكلمة، وبعدها جملتها، وبعدها امتى تستخدمها. الترتيب ده هو اللي بتقراه في الكارت.",
-            "The Arabic meaning, then the word, then its sentence, then when to use it. That is the order you read on the card."
+            "المعنى بالعربي، وبعده الكلمة، وبعدها جملتها، وتحتها ترجمة الجملة بالعربي، وبعدها امتى تستخدمها. الترتيب ده هو اللي بتقراه في الكارت، والترجمة بتظهر تحت الجملة على طول.",
+            "The Arabic meaning, then the word, then its sentence, then the Arabic of that sentence, then when to use it. That is the order you read on the card, and the translation always shows right under the sentence."
           ]
         },
         {
@@ -8599,8 +8652,8 @@
             "Only one word filled"
           ],
           "text": [
-            "المجموعة بتتحفظ عادي وتتقري، مش لازم تلات كلمات.",
-            "The group still saves and reads cleanly; three words are not required."
+            "المجموعة بتتحفظ عادي وتتقري، مش لازم تلات كلمات، وكلمة واحدة كفاية.",
+            "The group still saves and reads cleanly; three words are not required, and one word is enough."
           ]
         },
         {
@@ -10348,6 +10401,7 @@
     form: document.getElementById("mis-form"),
     wrong: document.getElementById("mis-wrong"),
     correct: document.getElementById("mis-correct"),
+    correctAr: document.getElementById("mis-correct-ar"),
     note: document.getElementById("mis-note"),
     save: document.getElementById("mis-save"),
     cancel: document.getElementById("mis-cancel"),
@@ -10370,6 +10424,7 @@
     if (!q) return true;
     return norm(rec.wrong).indexOf(q) >= 0 ||
            norm(rec.correct).indexOf(q) >= 0 ||
+           norm(rec.correctAr).indexOf(q) >= 0 ||
            norm(rec.note).indexOf(q) >= 0;
   }
 
@@ -10503,6 +10558,13 @@
       fix.textContent = rec.correct;
       li.appendChild(lab);
       li.appendChild(fix);
+      if (rec.correctAr) {
+        var fixAr = document.createElement("div");
+        fixAr.className = "mis-ar";
+        fixAr.setAttribute("dir", "auto");
+        fixAr.textContent = rec.correctAr;
+        li.appendChild(fixAr);
+      }
     }
     if (rec.note) {
       var lab2 = document.createElement("div");
@@ -10588,6 +10650,7 @@
     misState.editingId = rec.id;
     misEl.wrong.value = rec.wrong || "";
     misEl.correct.value = rec.correct || "";
+    if (misEl.correctAr) misEl.correctAr.value = rec.correctAr || "";
     misEl.note.value = rec.note || "";
     misEl.save.textContent = T("\u2713 Save changes", "\u2713 \u062d\u0641\u0638 \u0627\u0644\u062a\u0639\u062f\u064a\u0644");
     misEl.cancel.hidden = false;
@@ -10603,6 +10666,7 @@
     var wrong = misEl.wrong.value.trim();
     if (!wrong) { toast(T("Write the mistake first.", "\u0627\u0643\u062a\u0628 \u0627\u0644\u062e\u0637\u0623 \u0627\u0644\u0623\u0648\u0644."), true); misEl.wrong.focus(); return; }
     var correct = misEl.correct.value.trim();
+    var correctAr = misEl.correctAr ? misEl.correctAr.value.trim() : "";
     var note = misEl.note.value.trim();
     var now = Date.now();
 
@@ -10610,7 +10674,7 @@
       var id = misState.editingId;
       var existing = misState.items.find(function (r) { return r.id === id; }) || { id: id, section: MIS, createdAt: now, reviewedAt: null };
       Store.put({
-        id: id, section: MIS, space: existing.space || space.code, wrong: wrong, correct: correct, note: note,
+        id: id, section: MIS, space: existing.space || space.code, wrong: wrong, correct: correct, correctAr: correctAr, note: note,
         source: existing.source || "manual",
         reviewedAt: existing.reviewedAt || null,
         createdAt: existing.createdAt || now, updatedAt: now
@@ -10619,7 +10683,7 @@
         .catch(function (err) { toast(T("Update failed: ", "\u0627\u0644\u062a\u062d\u062f\u064a\u062b \u0641\u0634\u0644: ") + (err.message || err), true); });
     } else {
       Store.put({
-        id: uid(), section: MIS, space: space.code, wrong: wrong, correct: correct, note: note,
+        id: uid(), section: MIS, space: space.code, wrong: wrong, correct: correct, correctAr: correctAr, note: note,
         source: "manual",
         reviewedAt: null, createdAt: now, updatedAt: now
       }).then(function () { misClearForm(); misState.page = 1; return misLoad(); })
@@ -10695,7 +10759,7 @@
 
   var colState = { page: 1, query: "", editingId: null, pendingDeleteId: null, groups: [] };
   var colDraft = [];
-  var colPaste = { phrases: [], notes: [], stmts: [], mismatch: null };
+  var colPaste = { phrases: [], notes: [], stmts: [], stmtArs: [], mismatch: null };
 
   var colEl = {
     panel: document.getElementById("collocations-panel"),
@@ -10703,6 +10767,7 @@
     head: document.getElementById("col-head"),
     input: document.getElementById("col-input"),
     stmts: document.getElementById("col-stmts"),
+    stmtsAr: document.getElementById("col-stmts-ar"),
     notes: document.getElementById("col-notes"),
     warn: document.getElementById("col-warn"),
     add: document.getElementById("col-add"),
@@ -10710,6 +10775,7 @@
     pasteCount: document.getElementById("col-paste-count"),
     one: document.getElementById("col-one"),
     oneStmt: document.getElementById("col-one-stmt"),
+    oneStmtAr: document.getElementById("col-one-stmt-ar"),
     oneMeaning: document.getElementById("col-one-meaning"),
     oneAdd: document.getElementById("col-one-add"),
     rows: document.getElementById("col-rows"),
@@ -10732,7 +10798,8 @@
     if (!q) return true;
     if (norm(rec.head).indexOf(q) >= 0) return true;
     return colPhrasesOf(rec).some(function (p) {
-      return norm(p.phrase).indexOf(q) >= 0 || norm(p.note).indexOf(q) >= 0 || norm(p.stmt).indexOf(q) >= 0;
+      return norm(p.phrase).indexOf(q) >= 0 || norm(p.note).indexOf(q) >= 0 ||
+             norm(p.stmt).indexOf(q) >= 0 || norm(p.stmtAr).indexOf(q) >= 0;
     });
   }
 
@@ -10760,10 +10827,12 @@
     var phrases = colPhraseLines(colEl.input.value);
     var notes = colNoteLines(colEl.notes.value);
     var stmts = colNoteLines(colEl.stmts ? colEl.stmts.value : "");
+    var stmtArs = colNoteLines(colEl.stmtsAr ? colEl.stmtsAr.value : "");
     colPaste = {
       phrases: phrases,
       notes: notes,
       stmts: stmts,
+      stmtArs: stmtArs,
       mismatch: (notes.length && notes.length !== phrases.length)
         ? { phrases: phrases.length, notes: notes.length, which: "notes" }
         : ((stmts.length && stmts.length !== phrases.length)
@@ -10777,6 +10846,7 @@
     var parts = [n + " " + T(n === 1 ? "phrase ready" : "phrases ready", "\u0639\u0628\u0627\u0631\u0629 \u062c\u0627\u0647\u0632\u0629")];
     if (colPaste.notes.length) parts.push(colPaste.notes.length + " " + T(colPaste.notes.length === 1 ? "meaning" : "meanings", "\u0645\u0639\u0646\u0649"));
     if (colPaste.stmts && colPaste.stmts.length) parts.push(colPaste.stmts.length + " " + T(colPaste.stmts.length === 1 ? "statement" : "statements", "\u062c\u0645\u0644\u0629"));
+    if (colPaste.stmtArs && colPaste.stmtArs.length) parts.push(colPaste.stmtArs.length + " " + T("Arabic", "\u0639\u0631\u0628\u064a"));
     colEl.pasteCount.textContent = parts.join(" \u00b7 ");
 
     var blocked = !!colPaste.mismatch;
@@ -10841,6 +10911,15 @@
         st.addEventListener("input", function () { row.stmt = st.value; });
         st.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.isComposing) ev.stopPropagation(); });
 
+        var sta = document.createElement("textarea");
+        sta.className = "sta"; sta.rows = 2; sta.value = row.stmtAr || ""; sta.maxLength = 600;
+        sta.setAttribute("dir", "auto");
+        sta.setAttribute("enterkeyhint", "enter");
+        sta.setAttribute("placeholder", T("Arabic of the statement", "ترجمة الجملة بالعربي"));
+        sta.setAttribute("aria-label", "Arabic of the statement for " + (row.phrase || "phrase " + (i + 1)));
+        sta.addEventListener("input", function () { row.stmtAr = sta.value; });
+        sta.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.isComposing) ev.stopPropagation(); });
+
         var s = document.createElement("textarea");
         s.className = "ss"; s.rows = 2; s.value = row.note || ""; s.maxLength = 600;
         s.setAttribute("dir", "auto");
@@ -10855,7 +10934,7 @@
         rm.setAttribute("aria-label", "Remove " + (row.phrase || "phrase " + (i + 1)));
         rm.addEventListener("click", function () { colDraft.splice(i, 1); renderColDraft(); });
 
-        li.appendChild(n); li.appendChild(w); li.appendChild(st); li.appendChild(s); li.appendChild(rm);
+        li.appendChild(n); li.appendChild(w); li.appendChild(st); li.appendChild(sta); li.appendChild(s); li.appendChild(rm);
         colEl.rows.appendChild(li);
       });
     }
@@ -10873,6 +10952,7 @@
   colEl.pasteClear.addEventListener("click", function () {
     colEl.input.value = "";
     if (colEl.stmts) colEl.stmts.value = "";
+    if (colEl.stmtsAr) colEl.stmtsAr.value = "";
     colEl.notes.value = "";
     rebuildColPaste();
   });
@@ -10886,6 +10966,7 @@
       colDraft.push({
         phrase: phrase,
         stmt: (colPaste.stmts && colPaste.stmts.length) ? (colPaste.stmts[i] || "") : "",
+        stmtAr: (colPaste.stmtArs && colPaste.stmtArs.length) ? (colPaste.stmtArs[i] || "") : "",
         note: colPaste.notes.length ? (colPaste.notes[i] || "") : ""
       });
       added++;
@@ -10893,6 +10974,7 @@
     if (!added) return;
     colEl.input.value = "";
     if (colEl.stmts) colEl.stmts.value = "";
+    if (colEl.stmtsAr) colEl.stmtsAr.value = "";
     colEl.notes.value = "";
     rebuildColPaste();
     renderColDraft();
@@ -10906,10 +10988,12 @@
     colDraft.push({
       phrase: phrase,
       stmt: colEl.oneStmt ? colEl.oneStmt.value.trim() : "",
+      stmtAr: colEl.oneStmtAr ? colEl.oneStmtAr.value.trim() : "",
       note: colEl.oneMeaning ? colEl.oneMeaning.value.trim() : ""
     });
     colEl.one.value = "";
     if (colEl.oneStmt) colEl.oneStmt.value = "";
+    if (colEl.oneStmtAr) colEl.oneStmtAr.value = "";
     if (colEl.oneMeaning) colEl.oneMeaning.value = "";
     renderColDraft();
     colEl.one.focus();
@@ -10995,6 +11079,13 @@
         stl.textContent = p.stmt;
         item.appendChild(stl);
       }
+      if (p.stmtAr) {
+        var stla = document.createElement("span");
+        stla.className = "cs-ar";
+        stla.setAttribute("dir", "auto");
+        stla.textContent = p.stmtAr;
+        item.appendChild(stla);
+      }
       if (p.note) {
         var ml = document.createElement("span");
         ml.className = "cn-lbl";
@@ -11066,12 +11157,14 @@
     colEl.form.reset();
     colEl.input.value = "";
     if (colEl.stmts) colEl.stmts.value = "";
+    if (colEl.stmtsAr) colEl.stmtsAr.value = "";
     colEl.notes.value = "";
     colEl.one.value = "";
     if (colEl.oneStmt) colEl.oneStmt.value = "";
+    if (colEl.oneStmtAr) colEl.oneStmtAr.value = "";
     if (colEl.oneMeaning) colEl.oneMeaning.value = "";
     colDraft = [];
-    colPaste = { phrases: [], notes: [], stmts: [], mismatch: null };
+    colPaste = { phrases: [], notes: [], stmts: [], stmtArs: [], mismatch: null };
     updateColPaste();
     renderColDraft();
     colEl.save.textContent = T("+ Add headword", "+ \u0625\u0636\u0627\u0641\u0629 \u0643\u0644\u0645\u0629 \u0631\u0626\u064a\u0633\u064a\u0629");
@@ -11083,14 +11176,16 @@
   function colStartEdit(rec) {
     colState.editingId = rec.id;
     colEl.head.value = rec.head || "";
-    colDraft = colPhrasesOf(rec).map(function (p) { return { phrase: p.phrase || "", stmt: p.stmt || "", note: p.note || "" }; });
+    colDraft = colPhrasesOf(rec).map(function (p) { return { phrase: p.phrase || "", stmt: p.stmt || "", stmtAr: p.stmtAr || "", note: p.note || "" }; });
     colEl.input.value = "";
     if (colEl.stmts) colEl.stmts.value = "";
+    if (colEl.stmtsAr) colEl.stmtsAr.value = "";
     colEl.notes.value = "";
     colEl.one.value = "";
     if (colEl.oneStmt) colEl.oneStmt.value = "";
+    if (colEl.oneStmtAr) colEl.oneStmtAr.value = "";
     if (colEl.oneMeaning) colEl.oneMeaning.value = "";
-    colPaste = { phrases: [], notes: [], stmts: [], mismatch: null };
+    colPaste = { phrases: [], notes: [], stmts: [], stmtArs: [], mismatch: null };
     updateColPaste();
     renderColDraft();
     colEl.save.textContent = T("\u2713 Save changes", "\u2713 \u062d\u0641\u0638 \u0627\u0644\u062a\u0639\u062f\u064a\u0644");
@@ -11110,6 +11205,7 @@
       return {
         phrase: String(p.phrase || "").trim(),
         stmt: String(p.stmt || "").trim(),
+        stmtAr: String(p.stmtAr || "").trim(),
         note: String(p.note || "").trim()
       };
     }).filter(function (p) { return p.phrase; });
@@ -11213,14 +11309,88 @@
     search: document.getElementById("nr-search")
   };
   var nrSlots = [];
-  for (var nri = 1; nri <= NR_SLOTS; nri++) {
-    nrSlots.push({
-      ar: document.getElementById("nr-ar-" + nri),
-      word: document.getElementById("nr-word-" + nri),
-      sent: document.getElementById("nr-sent-" + nri),
-      use: document.getElementById("nr-use-" + nri)
+  var nrSlotsBox = document.getElementById("nr-slots");
+
+  /* the slots are the rows of the group. The page draws three; any number of
+     more is added on demand, so a group can hold four, five, ten words. */
+  function nrCollect() {
+    nrSlots = [];
+    if (!nrSlotsBox) return nrSlots;
+    Array.prototype.forEach.call(nrSlotsBox.querySelectorAll(".nr-slot"), function (el) {
+      function f(k) { return el.querySelector('[data-nrk="' + k + '"]'); }
+      nrSlots.push({ el: el, ar: f("ar"), word: f("word"), sent: f("sent"), sar: f("sar"), use: f("use") });
     });
+    return nrSlots;
   }
+
+  function nrSlotCount() {
+    return nrSlotsBox ? nrSlotsBox.querySelectorAll(".nr-slot").length : 0;
+  }
+
+  function nrRenumber() {
+    if (!nrSlotsBox) return;
+    var els = nrSlotsBox.querySelectorAll(".nr-slot");
+    Array.prototype.forEach.call(els, function (el, i) {
+      var n = i + 1;
+      el.setAttribute("data-slot", n);
+      var num = el.querySelector(".nr-num");
+      if (num) num.textContent = n;
+      ["ar", "word", "sent", "sar", "use"].forEach(function (k) {
+        var inp = el.querySelector('[data-nrk="' + k + '"]');
+        if (inp) inp.id = "nr-" + k + "-" + n;
+      });
+      var x = el.querySelector(".nr-slot-x");
+      if (i === 0) {
+        if (x) x.hidden = true;
+      } else {
+        if (!x) {
+          x = document.createElement("button");
+          x.type = "button";
+          x.className = "icon-btn del nr-slot-x";
+          x.textContent = "\u2715";
+          x.title = T("Remove this word", "\u0627\u0634\u064a\u0644 \u0627\u0644\u0643\u0644\u0645\u0629 \u062f\u064a");
+          x.setAttribute("aria-label", T("Remove this word", "\u0627\u0634\u064a\u0644 \u0627\u0644\u0643\u0644\u0645\u0629 \u062f\u064a"));
+          x.addEventListener("click", function () {
+            var host = x.parentNode;
+            if (host && host.parentNode) host.parentNode.removeChild(host);
+            if (!nrSlotCount()) nrAddSlot();
+            nrRenumber();
+          });
+          el.appendChild(x);
+        }
+        x.hidden = false;
+      }
+    });
+    nrCollect();
+  }
+
+  function nrAddSlot() {
+    if (!nrSlotsBox) return null;
+    var all = nrSlotsBox.querySelectorAll(".nr-slot");
+    var last = all.length ? all[all.length - 1] : null;
+    if (!last) return null;
+    var clone = last.cloneNode(true);
+    Array.prototype.forEach.call(clone.querySelectorAll("input"), function (inp) { inp.value = ""; });
+    var oldX = clone.querySelector(".nr-slot-x");
+    if (oldX && oldX.parentNode) oldX.parentNode.removeChild(oldX);
+    nrSlotsBox.appendChild(clone);
+    nrRenumber();
+    return clone;
+  }
+
+  function nrEnsure(n) {
+    while (nrSlotCount() < n) { if (!nrAddSlot()) break; }
+    nrRenumber();
+  }
+
+  function nrTrim(n) {
+    if (!nrSlotsBox) return;
+    var all = nrSlotsBox.querySelectorAll(".nr-slot");
+    for (var i = all.length - 1; i >= n; i--) all[i].parentNode.removeChild(all[i]);
+    nrRenumber();
+  }
+
+  nrRenumber();
 
   function nrWordsOf(rec) { return Array.isArray(rec && rec.words) ? rec.words : []; }
 
@@ -11229,31 +11399,38 @@
     if (norm(rec.label).indexOf(q) >= 0) return true;
     return nrWordsOf(rec).some(function (w) {
       return norm(w.ar).indexOf(q) >= 0 || norm(w.word).indexOf(q) >= 0 ||
-             norm(w.sent).indexOf(q) >= 0 || norm(w.use).indexOf(q) >= 0;
+             norm(w.sent).indexOf(q) >= 0 || norm(w.sentAr).indexOf(q) >= 0 ||
+             norm(w.use).indexOf(q) >= 0;
     });
   }
 
   function nrReadSlots() {
+    nrCollect();
     var out = [];
     nrSlots.forEach(function (sl) {
       if (!sl || !sl.word) return;
       var w = String(sl.word.value || "").trim();
       var ar = String(sl.ar ? sl.ar.value : "").trim();
       var se = String(sl.sent ? sl.sent.value : "").trim();
+      var sa = String(sl.sar ? sl.sar.value : "").trim();
       var us = String(sl.use ? sl.use.value : "").trim();
-      if (!w && !ar && !se && !us) return;
-      out.push({ ar: ar, word: w, sent: se, use: us });
+      if (!w && !ar && !se && !sa && !us) return;
+      out.push({ ar: ar, word: w, sent: se, sentAr: sa, use: us });
     });
     return out;
   }
 
   function nrFillSlots(words) {
+    var need = Math.max(words.length, NR_SLOTS);
+    nrTrim(need);
+    nrEnsure(need);
     nrSlots.forEach(function (sl, i) {
       var w = words[i] || {};
       if (!sl.word) return;
       sl.ar.value = w.ar || "";
       sl.word.value = w.word || "";
       sl.sent.value = w.sent || "";
+      if (sl.sar) sl.sar.value = w.sentAr || "";
       sl.use.value = w.use || "";
     });
   }
@@ -11328,6 +11505,11 @@
         var se = document.createElement("span");
         se.className = "nr-s"; se.setAttribute("dir", "auto"); se.textContent = w.sent;
         item.appendChild(se);
+      }
+      if (w.sentAr) {
+        var sa2 = document.createElement("span");
+        sa2.className = "nr-sa"; sa2.setAttribute("dir", "auto"); sa2.textContent = w.sentAr;
+        item.appendChild(sa2);
       }
       if (w.use) {
         var us = document.createElement("span");
@@ -11407,7 +11589,7 @@
     var label = String(nrEl.label.value || "").trim();
     if (!label) { toast(T("A group label is required.", "\u0627\u0633\u0645 \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629 \u0645\u0637\u0644\u0648\u0628."), true); nrEl.label.focus(); return; }
     var words = nrReadSlots();
-    if (!words.length) { toast(T("Add at least one word.", "\u0636\u064a\u0641 \u0643\u0644\u0645\u0629 \u0648\u0627\u062d\u062f\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644."), true); nrSlots[0].word.focus(); return; }
+    if (!words.length) { toast(T("Add at least one word.", "\u0636\u064a\u0641 \u0643\u0644\u0645\u0629 \u0648\u0627\u062d\u062f\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644."), true); nrCollect(); nrSlots[0].word.focus(); return; }
 
     var now = Date.now();
     if (nrState.editingId) {
@@ -11427,6 +11609,14 @@
         .then(function () { toast(T("Group added.", "\u062a\u0645\u062a \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629.")); nrEl.label.focus(); })
         .catch(function (err) { toast(T("Save failed: ", "\u0627\u0644\u062d\u0641\u0638 \u0641\u0634\u0644: ") + (err.message || err), true); });
     }
+  });
+
+  var nrAddSlotBtn = document.getElementById("nr-add-slot");
+  if (nrAddSlotBtn) nrAddSlotBtn.addEventListener("click", function () {
+    var el = nrAddSlot();
+    var first = el ? el.querySelector('[data-nrk="word"]') : null;
+    if (first && first.focus) first.focus();
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 
   nrEl.cancel.addEventListener("click", function () { nrClear(); nrRender(); });
