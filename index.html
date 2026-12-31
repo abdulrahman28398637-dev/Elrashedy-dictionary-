@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-31 16:50" />
+<meta name="app-build" content="2026-12-31 17:30" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -3456,7 +3456,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-31 16:50";
+    var BUILD = "2026-12-31 17:30";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3638,6 +3638,9 @@
     }
 
     function autoBypass() {
+      /* a newer build is never pulled by itself: the walk only runs when the page on
+         screen is not a whole page (a broken cache), never for a normal update. */
+      if (!shellIncomplete()) return false;
       if (autoUsed()) { autoFallback(); return false; }
       if (autoBlocked()) return false;
       if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
@@ -3668,16 +3671,16 @@
       (function look() {
         if (window.__appReady) return;
         if (++n > 3) { autoFallback(); return; }
-        if (n > 1 && !autoBlocked() && !autoUsed()) { if (autoBypass()) return; }
+        /* a slow start shows him the «مسح الكاش» bar and nothing else: no reload, no
+           download, no new build behind his back. */
+        if (n > 1) autoFallback();
         window.setTimeout(look, n === 1 ? 12000 : 9000);
       })();
     })();
 
-    /* a script error before the app is up is a failed load, not a broken feature */
-    window.addEventListener("error", function () {
-      if (window.__appReady) return;
-      if (autoBypass()) return;
-    });
+    /* a script error before the app is up is a failed load, not an update: say nothing
+       and leave the page he has. He decides whether to tap «مسح الكاش». */
+    window.addEventListener("error", function () { return; });
 
     window.setTimeout(check, 1200);
     /* coming back to the app is a fresh look at the site */
@@ -3817,7 +3820,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-31 16:50</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-31 17:30</span></div>
       <div class="g-acc-row" id="cache-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
         <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
@@ -3988,9 +3991,6 @@
     </button>
     <button class="tab" role="tab" id="tab-quiz" aria-selected="false" aria-controls="quiz-panel" data-section="quiz">
       <span class="sig" aria-hidden="true">▮</span> Quiz <span class="n" data-count="quiz">0</span>
-    </button>
-    <button class="tab" role="tab" id="tab-synonyms" aria-selected="false" aria-controls="synonyms-panel" data-section="synonyms">
-      <span class="sig" aria-hidden="true">▮</span> Synonyms <span class="n" data-count="synonyms">0</span>
     </button>
     <button class="tab" role="tab" id="tab-mistakes" aria-selected="false" aria-controls="mistakes-panel" data-section="mistakes">
       <span class="sig" aria-hidden="true">▮</span> Mistake log <span class="n" data-count="mistakes">0</span>
@@ -4318,80 +4318,6 @@
       <div class="empty" id="quiz-result-box"></div>
       <div class="form-actions" style="margin-top:12px">
         <button type="button" class="btn primary" id="quiz-again">Start another quiz</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel" id="synonyms-panel" role="tabpanel" aria-labelledby="tab-synonyms" hidden>
-    <div class="panel-head">
-      <h2 id="syn-title">Synonyms</h2>
-      <span class="meta" id="syn-meta">0 groups</span>
-    </div>
-
-    <p class="g-note">words that share one meaning — one group per meaning, and every word keeps its own sentence</p>
-
-    <form class="entry" id="syn-form" autocomplete="off">
-      <div class="form-grid">
-        <label class="field wide">
-          <span class="lbl">Shared meaning <span class="req">*</span></span>
-          <input type="text" id="syn-meaning" name="synmeaning" dir="auto" placeholder="e.g. كبير جدًا — very big" maxlength="160" required />
-        </label>
-      </div>
-
-      <div class="bulk">
-        <div class="bulk-head">
-          <span class="syn-label">Add words to this group</span>
-          <span class="g-note" id="syn-paste-count">0 words ready</span>
-        </div>
-        <label class="field">
-          <span class="lbl">One word per line</span>
-          <textarea id="syn-input" dir="auto" rows="4" placeholder="huge&#10;enormous&#10;ضخم&#10;çok büyük"></textarea>
-        </label>
-        <label class="field">
-          <span class="lbl">Sentences (optional) · one per line, line 1 for word 1</span>
-          <textarea id="syn-sentences" dir="auto" rows="4" placeholder="The room was huge.&#10;An enormous crowd filled the square.&#10;البيت ضخم جدًا.&#10;Bu bina çok büyük."></textarea>
-        </label>
-        <label class="field">
-          <span class="lbl">Arabic of each sentence (optional) · one per line, line 1 for sentence 1</span>
-          <textarea id="syn-sent-ar" dir="auto" rows="4" placeholder="الأوضة كانت ضخمة.&#10;زحمة هائلة ملات الميدان.&#10;قررت تقعد في البيت بالليل."></textarea>
-        </label>
-        <p class="bulk-warn" id="syn-warn" hidden></p>
-        <div class="form-actions">
-          <button type="button" class="btn primary" id="syn-add" disabled>Add words</button>
-          <button type="button" class="btn ghost" id="syn-paste-clear">Clear</button>
-          <span class="g-note">Nothing is added until you press Add words.</span>
-        </div>
-      </div>
-
-      <div class="bulk-head" style="margin-top:14px">
-        <span class="syn-label">Words in this group</span>
-        <span class="g-note" id="syn-count">0 words</span>
-      </div>
-      <ul class="syn-rows" id="syn-rows"></ul>
-
-      <div class="form-actions" style="margin-top:12px">
-        <button type="submit" class="btn primary" id="syn-save">+ Add group</button>
-        <button type="button" class="btn ghost" id="syn-cancel" hidden>Cancel</button>
-        <span class="meta" id="syn-form-mode" style="font-family:var(--mono);font-size:11px;color:var(--ink-mute)">new group</span>
-      </div>
-    </form>
-
-    <div class="toolbar">
-      <div class="search">
-        <span class="glyph" aria-hidden="true">&gt;_</span>
-        <label class="sr-only" for="syn-search">Search synonyms</label>
-        <input type="text" id="syn-search" dir="auto" placeholder="Search meanings, words and sentences…" autocomplete="off" />
-      </div>
-    </div>
-
-    <ul class="list" id="syn-list" aria-live="polite"></ul>
-
-    <div class="pager">
-      <span id="syn-range">0 of 0</span>
-      <div class="controls">
-        <button type="button" class="btn small" id="syn-prev">← Prev</button>
-        <span class="pagebox" id="syn-pagebox">page <b>1</b> / 1</span>
-        <button type="button" class="btn small" id="syn-next">Next →</button>
       </div>
     </div>
   </section>
@@ -5292,7 +5218,7 @@
     wordSecs.forEach(function (k) { total += (c[k] || 0); });
     chip(T("total", "\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a"), total, "total");
     wordSecs.forEach(function (k) { chip(LBL(k), c[k] || 0); });
-    [GRAMMAR, SYN, MIS, COL].forEach(function (k) {
+    [GRAMMAR, MIS, COL].forEach(function (k) {
       if (!(c[k] > 0)) return;
       chip(T(COUNT_EXTRA[k][0], COUNT_EXTRA[k][1]), c[k]);
     });
@@ -6741,7 +6667,7 @@
 
     var parts = [];
     ["cyber", "general", "turkish", "terms"].forEach(function (k) { if (c[k]) parts.push(LBL(k) + ": " + c[k]); });
-    [GRAMMAR, SYN, MIS, COL].forEach(function (k) {
+    [GRAMMAR, MIS, COL].forEach(function (k) {
       if (c[k]) parts.push(T(COUNT_EXTRA[k][0], COUNT_EXTRA[k][1]) + ": " + c[k]);
     });
     if (parts.length) {
@@ -8315,12 +8241,12 @@
         {
           "icon": "layers",
           "name": [
-            "المترادفات والمتلازمات وسجل الأخطاء",
-            "Synonyms, collocations and mistakes"
+            "المتلازمات وسجل الأخطاء",
+            "Collocations and mistakes"
           ],
           "text": [
-            "تجميعات الكلمات اللي ليها نفس المعنى، والجمل اللي بتيجي مع الكلمة، والغلط اللي بتغلطه.",
-            "Groups of words that share a meaning, the phrases that go with a word, and the mistakes you make."
+            "الجمل اللي بتيجي مع الكلمة، والغلط اللي بتغلطه.",
+            "The phrases that go with a word, and the mistakes you make."
           ]
         },
         {
@@ -8341,8 +8267,8 @@
             "The numbers on the tabs"
           ],
           "text": [
-            "كل تاب جنبه رقم صغير = عدد اللي جواه. وفي شريط أعداد تحت الهيرو بيعد القواعد والمترادفات والأخطاء والمتلازمات.",
-            "Each tab carries a small number = what is inside it. A counts strip under the hero adds up grammar, synonyms, mistakes and collocations."
+            "كل تاب جنبه رقم صغير = عدد اللي جواه. وفي شريط أعداد تحت الهيرو بيعد القواعد والأخطاء والمتلازمات.",
+            "Each tab carries a small number = what is inside it. A counts strip under the hero adds up grammar, mistakes and collocations."
           ]
         }
       ]
@@ -8563,29 +8489,18 @@
       "icon": "layers",
       "tone": "blue",
       "chip": [
-        "المترادفات",
-        "Synonyms"
+        "المتلازمات",
+        "Collocations"
       ],
       "title": [
-        "المترادفات والمتلازمات وسجل الأخطاء",
-        "Synonyms, collocations and the mistake log"
+        "المتلازمات وسجل الأخطاء",
+        "Collocations and the mistake log"
       ],
       "lead": [
-        "تلات حاجات بتخلّي الكلمة تثبت: معناها المشترك، الجمل اللي بتيجي معاها، والغلط اللي بتغلطه.",
-        "Three things make a word stick: the meaning it shares with others, the phrases it comes in, and the mistakes you make with it."
+        "حاجتين بتخلّي الكلمة تثبت: الجمل اللي بتيجي معاها، والغلط اللي بتغلطه.",
+        "Two things make a word stick: the phrases it comes in, and the mistakes you make with it."
       ],
       "items": [
-        {
-          "icon": "layers",
-          "name": [
-            "المترادفات",
-            "Synonyms"
-          ],
-          "text": [
-            "مجموعة كلمات ليها نفس المعنى، وكل كلمة ليها جملتها لوحدها، وتحتها ترجمتها بالعربي. ولو لصقت قايمة، فيه تلات خانات: الكلمات، والجمل، وترجمة كل جملة، سطر لكل واحدة بنفس الترتيب.",
-            "A group of words that share one meaning, and every word keeps its own sentence with its Arabic right under it. If you paste a list, there are three boxes: the words, the sentences, and the Arabic of each sentence, one line per item in the same order."
-          ]
-        },
         {
           "icon": "list",
           "name": [
@@ -9144,8 +9059,8 @@
             "The update bar"
           ],
           "text": [
-            "بيظهر تحت شريط الفترة المجانية لما تبقى فيه نسخة أحدث، وفيه نسبة بتطلع لحد ١٠٠٪، وبعدها بيفتح النسخة الجديدة لوحده.",
-            "It appears under the free-week bar when a newer build exists, with a percentage that climbs to 100%, then it opens the new build by itself."
+            "بيظهر تحت شريط الفترة المجانية لما تبقى فيه نسخة أحدث على موقعك، وهو مجرد عرض: مفيش أي حاجة بتتنزّل ولا الصفحة بتتغيّر غير لما تدوس تحديث بنفسك. مفيش تحديث تلقائي خالص.",
+            "It appears under the free-week bar when a newer build exists on your site, and it is only an offer: nothing downloads and the page never changes until you tap update yourself. There is no automatic update at all."
           ]
         },
         {
@@ -9884,29 +9799,48 @@
   var synDraft = [];                                   // the group's words, before saving
   var synPaste = { words: [], sentences: [], mismatch: null };
 
+  /* The synonyms page is gone from the app on his request. Its records are still in the
+     notebook and are left untouched, so the section can come back with his words if he
+     ever asks. Every element below is stood in for, so none of this code can throw and
+     nothing can bring the page back on screen. */
+  function synGhost() {
+    var g = {
+      hidden: true, value: "", textContent: "", innerHTML: "", disabled: true, rows: 0,
+      style: {}, className: "", maxLength: 0, type: "", title: "", href: "",
+      classList: { add: function () {}, remove: function () {}, toggle: function () {}, contains: function () { return false; } },
+      setAttribute: function () {}, getAttribute: function () { return ""; }, removeAttribute: function () {},
+      appendChild: function () { return g; }, removeChild: function () {}, remove: function () {},
+      addEventListener: function () {}, focus: function () {}, blur: function () {}, reset: function () {},
+      querySelector: function () { return null; }, querySelectorAll: function () { return []; },
+      scrollIntoView: function () {}, closest: function () { return null; }, cloneNode: function () { return g; }
+    };
+    return g;
+  }
+  function synGet(id) { return document.getElementById(id) || synGhost(); }
+
   var synEl = {
-    panel: document.getElementById("synonyms-panel"),
-    form: document.getElementById("syn-form"),
-    meaning: document.getElementById("syn-meaning"),
-    input: document.getElementById("syn-input"),
-    sentences: document.getElementById("syn-sentences"),
-    sentAr: document.getElementById("syn-sent-ar"),
-    warn: document.getElementById("syn-warn"),
-    add: document.getElementById("syn-add"),
-    pasteClear: document.getElementById("syn-paste-clear"),
-    pasteCount: document.getElementById("syn-paste-count"),
-    rows: document.getElementById("syn-rows"),
-    count: document.getElementById("syn-count"),
-    save: document.getElementById("syn-save"),
-    cancel: document.getElementById("syn-cancel"),
-    formMode: document.getElementById("syn-form-mode"),
-    search: document.getElementById("syn-search"),
-    list: document.getElementById("syn-list"),
-    range: document.getElementById("syn-range"),
-    pagebox: document.getElementById("syn-pagebox"),
-    prev: document.getElementById("syn-prev"),
-    next: document.getElementById("syn-next"),
-    meta: document.getElementById("syn-meta")
+    panel: synGet("synonyms-panel"),
+    form: synGet("syn-form"),
+    meaning: synGet("syn-meaning"),
+    input: synGet("syn-input"),
+    sentences: synGet("syn-sentences"),
+    sentAr: synGet("syn-sent-ar"),
+    warn: synGet("syn-warn"),
+    add: synGet("syn-add"),
+    pasteClear: synGet("syn-paste-clear"),
+    pasteCount: synGet("syn-paste-count"),
+    rows: synGet("syn-rows"),
+    count: synGet("syn-count"),
+    save: synGet("syn-save"),
+    cancel: synGet("syn-cancel"),
+    formMode: synGet("syn-form-mode"),
+    search: synGet("syn-search"),
+    list: synGet("syn-list"),
+    range: synGet("syn-range"),
+    pagebox: synGet("syn-pagebox"),
+    prev: synGet("syn-prev"),
+    next: synGet("syn-next"),
+    meta: synGet("syn-meta")
   };
 
   function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
@@ -10342,6 +10276,8 @@
   renderSynDraft();
 
   function showSynonyms() {
+    /* the page was removed from the app: nothing to show, and the records stay as they are */
+    if (!document.getElementById("synonyms-panel")) return;
     el.tabs.forEach(function (t) {
       t.setAttribute("aria-selected", t.getAttribute("data-section") === SYN ? "true" : "false");
     });
