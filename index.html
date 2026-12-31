@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-31 15:35" />
+<meta name="app-build" content="2026-12-31 16:50" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -1783,6 +1783,9 @@
     font-size:12.5px;color:var(--ink-dim);line-height:1.55;unicode-bidi:plaintext;text-align:start;
     border-inline-start:2px solid var(--line-2);padding-inline-start:8px
   }
+  .col-words .cn-dim{
+    font-size:12.5px;color:var(--ink-mute);line-height:1.55;unicode-bidi:plaintext;text-align:start
+  }
   .col-words .cs-ar{
     font-size:12.5px;color:var(--ink-dim);line-height:1.55;word-break:break-word;white-space:pre-wrap;
     unicode-bidi:plaintext;text-align:start;border-inline-start:2px solid var(--line-2);padding-inline-start:8px
@@ -3453,7 +3456,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-31 15:35";
+    var BUILD = "2026-12-31 16:50";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3814,7 +3817,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-31 15:35</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-31 16:50</span></div>
       <div class="g-acc-row" id="cache-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
         <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
@@ -4505,6 +4508,10 @@
         <span class="g-note" id="col-count">0 phrases</span>
       </div>
       <ul class="syn-rows" id="col-rows"></ul>
+
+      <div class="form-actions nr-more">
+        <button type="button" class="btn ghost" id="col-add-slot">+ عبارة تانية · another phrase</button>
+      </div>
 
       <div class="form-actions" style="margin-top:12px">
         <button type="submit" class="btn primary" id="col-save">+ Add headword</button>
@@ -8586,8 +8593,8 @@
             "Collocations"
           ],
           "text": [
-            "كلمة أساسية، وتحتها العبارات اللي بتيجي معاها. كل عبارة ليها أربع خانات: العبارة نفسها، والجملة اللي العبارة جواها، وترجمة الجملة بالعربي، وبعدين معناها. ولو لصقت قايمة عبارات، كل خانة ليها سطر لكل عبارة بنفس الترتيب، والترجمة بتظهر تحت الجملة على طول.",
-            "One headword with the phrases that go with it. Every phrase has four boxes: the phrase itself, the statement it sits in, the Arabic of that statement, then its meaning. If you paste a list, each box takes one line per phrase in the same order, and the translation always shows under the statement."
+            "كلمة أساسية، وتحتها العبارات اللي بتيجي معاها. كل عبارة ليها كارت لوحده زي قسم متشابهة المعاني، فيه أربع خانات بالترتيب: المعنى بالعربي، والعبارة، والجملة بتاعتها، وترجمة الجملة بالعربي — من غير خانة «امتى تستخدمها». زرار «+ عبارة تانية» بيضيف عبارة جديدة، و✕ بيشيل العبارة. ولو لصقت قايمة، كل خانة ليها سطر لكل عبارة بنفس الترتيب، والترجمة بتظهر تحت الجملة على طول.",
+            "One headword with the phrases that go with it. Every phrase is its own card like the alike-in-meaning section, with four boxes in order: the Arabic meaning, the phrase, its sentence, then the Arabic of that sentence — no when-to-use box. The + another phrase button adds one, and ✕ removes it. If you paste a list, each box takes one line per phrase in the same order, and the translation always shows under the sentence."
           ]
         },
         {
@@ -8862,6 +8869,28 @@
           "text": [
             "دوس زرار Fire AI اللي تحت، اكتب سؤالك في الخانة، وابعت. بيفتكر آخر ٨ رسايل من المحادثة.",
             "Tap the Fire AI button at the bottom, write your question in the box and send. It remembers the last 8 messages of the chat."
+          ]
+        },
+        {
+          "icon": "speaker",
+          "name": [
+            "زرار الميك",
+            "The mic"
+          ],
+          "text": [
+            "بدل ما تكتب سؤالك، دوس الميك واتكلم. الكلام بينزل في الخانة لوحده، تقراه وتظبطه لو عايز، وبعدين تدوس إرسال — الميك مش بيبعت حاجة لوحده. ولو المتصفح مش بيدعم الميك، بيقولك كده وانت تكتب عادي.",
+            "Instead of typing, tap the mic and speak. The words land in the box on their own, you read them, fix what you want, then press send — the mic never sends anything by itself. If the browser does not support the mic, it says so and you type as usual."
+          ]
+        },
+        {
+          "icon": "list",
+          "name": [
+            "شكل الرد",
+            "The shape of an answer"
+          ],
+          "text": [
+            "الرد بييجي مقسّم: الكلمة في رسالة، وبعدها الجملة في رسالة، وبعدها الاستخدام في رسالة، وبعدها ترجمة الجملة في رسالة — كل واحدة لوحدها من غير أي ملصق ولا نجوم ولا أقواس، عشان تضغط ضغطة طويلة على الرسالة وتاخد الخانة دي بس. ولو سألت عن أكتر من كلمة، كل كلمة ليها نفس الأربع رسايل بنفس الترتيب.",
+            "The answer arrives split: the word in one message, then its sentence in another, then the usage in another, then the Arabic of the sentence in another — each on its own with no label, no asterisks, no brackets, so a long-press takes just that field. Ask about more than one word and each word gets the same four messages in the same order."
           ]
         },
         {
@@ -10895,6 +10924,8 @@
     colEl.count.textContent = n + " " + T(n === 1 ? "phrase" : "phrases", "\u0639\u0628\u0627\u0631\u0629");
   }
 
+  /* every phrase is a card of its own, in the same shape as the alike-in-meaning
+     section: the Arabic meaning, the phrase, its sentence, then the Arabic of it */
   function renderColDraft() {
     colEl.rows.textContent = "";
     if (!colDraft.length) {
@@ -10912,55 +10943,88 @@
     } else {
       colDraft.forEach(function (row, i) {
         var li = document.createElement("li");
-        li.className = "syn-row";
+        li.className = "nr-slot";
+        li.setAttribute("data-slot", i + 1);
 
-        var n = document.createElement("span");
-        n.className = "n";
-        n.textContent = i + 1;
+        var num = document.createElement("span");
+        num.className = "nr-num";
+        num.textContent = i + 1;
+
+        var grid = document.createElement("div");
+        grid.className = "form-grid";
+
+        function field(labelEn, labelAr, node, wide) {
+          var lab = document.createElement("label");
+          lab.className = "field" + (wide ? " wide" : "");
+          var sp = document.createElement("span");
+          sp.className = "lbl";
+          sp.textContent = T(labelEn, labelAr);
+          lab.appendChild(sp);
+          lab.appendChild(node);
+          grid.appendChild(lab);
+        }
+
+        var ar = document.createElement("input");
+        ar.type = "text"; ar.value = row.note || ""; ar.maxLength = 300;
+        ar.setAttribute("dir", "auto");
+        ar.setAttribute("placeholder", T("the Arabic meaning", "\u0627\u0644\u0645\u0639\u0646\u0649 \u0628\u0627\u0644\u0639\u0631\u0628\u064a"));
+        ar.setAttribute("aria-label", "Arabic meaning of " + (row.phrase || "phrase " + (i + 1)));
+        ar.addEventListener("input", function () { row.note = ar.value; });
+        ar.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.isComposing) ev.stopPropagation(); });
 
         var w = document.createElement("input");
-        w.type = "text"; w.className = "sw"; w.value = row.phrase || ""; w.maxLength = 200;
+        w.type = "text"; w.value = row.phrase || ""; w.maxLength = 200;
         w.setAttribute("dir", "auto");
+        w.setAttribute("placeholder", T("the phrase", "\u0627\u0644\u0639\u0628\u0627\u0631\u0629"));
         w.setAttribute("aria-label", "Phrase " + (i + 1));
         w.addEventListener("input", function () { row.phrase = w.value; updateColCount(); });
+        w.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.isComposing) ev.stopPropagation(); });
 
         var st = document.createElement("input");
-        st.type = "text"; st.className = "st"; st.value = row.stmt || ""; st.maxLength = 400;
+        st.type = "text"; st.value = row.stmt || ""; st.maxLength = 400;
         st.setAttribute("dir", "auto");
-        st.setAttribute("placeholder", T("the statement this phrase sits in", "\u0627\u0644\u062c\u0645\u0644\u0629 \u0627\u0644\u0644\u064a \u0627\u0644\u0639\u0628\u0627\u0631\u0629 \u062c\u0648\u0627\u0647\u0627"));
-        st.setAttribute("aria-label", "Statement for " + (row.phrase || "phrase " + (i + 1)));
+        st.setAttribute("placeholder", T("its sentence", "\u062c\u0645\u0644\u062a\u0647\u0627"));
+        st.setAttribute("aria-label", "Sentence for " + (row.phrase || "phrase " + (i + 1)));
         st.addEventListener("input", function () { row.stmt = st.value; });
         st.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.isComposing) ev.stopPropagation(); });
 
-        var sta = document.createElement("textarea");
-        sta.className = "sta"; sta.rows = 2; sta.value = row.stmtAr || ""; sta.maxLength = 600;
-        sta.setAttribute("dir", "auto");
-        sta.setAttribute("enterkeyhint", "enter");
-        sta.setAttribute("placeholder", T("Arabic of the statement", "ترجمة الجملة بالعربي"));
-        sta.setAttribute("aria-label", "Arabic of the statement for " + (row.phrase || "phrase " + (i + 1)));
-        sta.addEventListener("input", function () { row.stmtAr = sta.value; });
-        sta.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.isComposing) ev.stopPropagation(); });
+        var sa = document.createElement("input");
+        sa.type = "text"; sa.value = row.stmtAr || ""; sa.maxLength = 400;
+        sa.setAttribute("dir", "auto");
+        sa.setAttribute("placeholder", T("Arabic of the sentence", "\u062a\u0631\u062c\u0645\u0629 \u0627\u0644\u062c\u0645\u0644\u0629 \u0628\u0627\u0644\u0639\u0631\u0628\u064a"));
+        sa.setAttribute("aria-label", "Arabic of the sentence for " + (row.phrase || "phrase " + (i + 1)));
+        sa.addEventListener("input", function () { row.stmtAr = sa.value; });
+        sa.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.isComposing) ev.stopPropagation(); });
 
-        var s = document.createElement("textarea");
-        s.className = "ss"; s.rows = 2; s.value = row.note || ""; s.maxLength = 600;
-        s.setAttribute("dir", "auto");
-        s.setAttribute("enterkeyhint", "enter");
-        s.setAttribute("placeholder", T("meaning of this phrase", "معنى العبارة دي"));
-        s.setAttribute("aria-label", "Meaning for " + (row.phrase || "phrase " + (i + 1)));
-        s.addEventListener("input", function () { row.note = s.value; });
-        s.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.isComposing) ev.stopPropagation(); });
+        field("Arabic meaning", "\u0627\u0644\u0645\u0639\u0646\u0649 \u0628\u0627\u0644\u0639\u0631\u0628\u064a", ar);
+        field("The phrase", "\u0627\u0644\u0639\u0628\u0627\u0631\u0629", w);
+        field("Its sentence", "\u0627\u0644\u062c\u0645\u0644\u0629 \u0628\u062a\u0627\u0639\u062a\u0647\u0627", st, true);
+        field("Arabic of the sentence", "\u062a\u0631\u062c\u0645\u0629 \u0627\u0644\u062c\u0645\u0644\u0629 \u0628\u0627\u0644\u0639\u0631\u0628\u064a", sa, true);
 
         var rm = document.createElement("button");
-        rm.type = "button"; rm.className = "icon-btn del rm"; rm.textContent = "\u2715";
-        rm.setAttribute("aria-label", "Remove " + (row.phrase || "phrase " + (i + 1)));
+        rm.type = "button"; rm.className = "icon-btn del nr-slot-x"; rm.textContent = "\u2715";
+        rm.setAttribute("aria-label", T("Remove this phrase", "\u0627\u0634\u064a\u0644 \u0627\u0644\u0639\u0628\u0627\u0631\u0629 \u062f\u064a"));
         rm.addEventListener("click", function () { colDraft.splice(i, 1); renderColDraft(); });
 
-        li.appendChild(n); li.appendChild(w); li.appendChild(st); li.appendChild(sta); li.appendChild(s); li.appendChild(rm);
+        li.appendChild(num);
+        li.appendChild(grid);
+        li.appendChild(rm);
         colEl.rows.appendChild(li);
       });
     }
     updateColCount();
   }
+
+  var colAddSlotBtn = document.getElementById("col-add-slot");
+  if (colAddSlotBtn) colAddSlotBtn.addEventListener("click", function () {
+    colDraft.push({ phrase: "", stmt: "", stmtAr: "", note: "" });
+    renderColDraft();
+    var slots = colEl.rows.querySelectorAll(".nr-slot");
+    var last = slots[slots.length - 1];
+    var firstInput = last ? last.querySelector("input") : null;
+    if (firstInput && firstInput.focus) firstInput.focus();
+    if (last && last.scrollIntoView) last.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
 
   var colTimer = null;
   function onColInput() {
@@ -11088,6 +11152,11 @@
     ul.className = "col-words";
     phrases.forEach(function (p) {
       var item = document.createElement("li");
+      var mn = document.createElement("span");
+      mn.className = "cn-dim" + (p.note ? "" : " missing");
+      mn.setAttribute("dir", "auto");
+      mn.textContent = p.note || T("no meaning yet", "\u0645\u0646 \u063a\u064a\u0631 \u0645\u0639\u0646\u0649");
+      item.appendChild(mn);
       var cp = document.createElement("span");
       cp.className = "cp";
       cp.setAttribute("dir", "auto");
@@ -11107,17 +11176,6 @@
         stla.textContent = p.stmtAr;
         item.appendChild(stla);
       }
-      if (p.note) {
-        var ml = document.createElement("span");
-        ml.className = "cn-lbl";
-        ml.textContent = T("meaning", "المعنى");
-        item.appendChild(ml);
-      }
-      var cn = document.createElement("span");
-      cn.className = "cn" + (p.note ? "" : " missing");
-      cn.setAttribute("dir", "auto");
-      cn.textContent = p.note || T("no meaning yet", "من غير معنى");
-      item.appendChild(cn);
       ul.appendChild(item);
     });
     li.appendChild(ul);
@@ -13366,6 +13424,7 @@
     "Arabic meaning": "المعنى بالعربي",
     "The word": "الكلمة",
     "Its sentence": "الجملة بتاعتها",
+    "The phrase": "العبارة",
     "When you use it": "امتى تستخدمها",
     "Groups you saved": "المجموعات اللي حفظتها"
   };
@@ -17974,6 +18033,28 @@
   }
   .ai-send svg{width:18px;height:18px;display:block}
   .ai-send:disabled{opacity:.45; cursor:not-allowed}
+  /* the mic: speak the question instead of typing it */
+  .ai-mic{
+    flex:0 0 auto; width:40px; height:40px; border-radius:50%;
+    border:1px solid var(--line-2); background:var(--surface-2); color:var(--ink-dim);
+    display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0;
+  }
+  .ai-mic svg{width:18px;height:18px;display:block}
+  .ai-mic:active{transform:translateY(1px)}
+  .ai-mic.rec{
+    border-color:#e0425a; color:#fff; background:linear-gradient(180deg,#e0425a,#a41f36);
+    animation:ai-mic-pulse 1.3s infinite;
+  }
+  @keyframes ai-mic-pulse{
+    0%,100%{box-shadow:0 0 0 3px rgba(224,66,90,.16)}
+    50%{box-shadow:0 0 0 8px rgba(224,66,90,.05)}
+  }
+  .ai-mic-note{
+    margin:0; padding:7px 12px 0; font-size:11.5px; line-height:1.55;
+    color:var(--ink-mute); background:var(--panel-2); text-align:start;
+  }
+  .ai-mic-note[hidden]{display:none}
+  .ai-mic-note.warn{color:#ff9fb0}
   .ai-foot{margin:0; padding:0 12px 8px; font-size:10.5px; color:var(--ink-mute); text-align:center; background:var(--panel-2); font-family:var(--mono); letter-spacing:.03em}
 </style>
 
@@ -18166,8 +18247,12 @@
     <!-- chat -->
     <div class="ai-chat" id="ai-chat" hidden>
       <div class="ai-log" id="ai-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <p class="ai-mic-note" id="ai-mic-note" hidden></p>
       <form class="ai-compose" id="ai-form" autocomplete="off">
         <textarea id="ai-in" class="ai-in" rows="1" dir="auto" placeholder="اسألني عن أي كلمة أو قاعدة…" aria-label="رسالتك"></textarea>
+        <button type="button" class="ai-mic" id="ai-mic" aria-label="سجّل سؤالك بالصوت" aria-pressed="false" title="سجّل سؤالك بالصوت">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6a2.9 2.9 0 0 1 2.9 2.9v4.9a2.9 2.9 0 0 1-5.8 0V6.5A2.9 2.9 0 0 1 12 3.6Z"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8V21"/><path d="M9 21h6"/></svg>
+        </button>
         <button type="submit" class="ai-send" id="ai-send" aria-label="إرسال" title="إرسال">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.6 11.4 12 5l6.4 6.4"/></svg>
         </button>
@@ -18398,6 +18483,39 @@
 
   function scrollDown() { try { log.scrollTop = log.scrollHeight; } catch (e) {} }
 
+  /* the answer is four plain fields: drop list numbering, emphasis marks and a
+     bracket pair that wraps a whole line, so each field lands on its own clean line */
+  function aiCleanLine(line) {
+    var s2 = String(line == null ? "" : line).replace(/\r/g, "");
+    s2 = s2.replace(/^\s*(?:\d{1,2}[.)]\s*|[-\u2022\u00b7*]\s+)/, "");
+    s2 = s2.replace(/\*\*|__/g, "");
+    s2 = s2.replace(/^\s*\*+|\*+\s*$/g, "");
+    var m = s2.match(/^\s*\((.*)\)\s*$/);
+    if (m && m[1].indexOf("(") < 0) s2 = m[1];
+    return s2.replace(/^\s+|\s+$/g, "");
+  }
+
+  /* the assistant answers one field at a time. The fields come back separated by a
+     line of ---, and each one is posted as its own message so a long-press copies
+     exactly that field. A plain answer with no separators stays one message. */
+  function fieldLabelStrip(p) {
+    return String(p == null ? "" : p).replace(
+      /^\s*(?:\u0627\u0644\u0643\u0644\u0645\u0629|\u0627\u0644\u062c\u0645\u0644\u0629|\u0627\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645|\u062a\u0631\u062c\u0645\u0629 \u0627\u0644\u062c\u0645\u0644\u0629|word|sentence|usage|translation)\s*[:\uff1a]\s*/i, "");
+  }
+
+  function answerParts(text) {
+    var raw = String(text == null ? "" : text).replace(/\r/g, "").replace(/^\s+|\s+$/g, "");
+    if (!raw) return [];
+    var parts = raw.split(/\n\s*-{3,}\s*\n/);
+    if (parts.length < 2) {
+      var lines = raw.split("\n").map(function (l) { return l.replace(/^\s+|\s+$/g, ""); })
+        .filter(function (l) { return l.length > 0; });
+      parts = (lines.length >= 4 && lines.length % 4 === 0) ? lines : [raw];
+    }
+    return parts.map(function (p) { return fieldLabelStrip(p).replace(/^\s+|\s+$/g, ""); })
+      .filter(function (p) { return p.length > 0; });
+  }
+
   function bubble(text, who, opts) {
     var d = document.createElement("div");
     d.className = "ai-msg " + (who || "bot");
@@ -18408,12 +18526,13 @@
       d.setAttribute("dir", "auto");
       d.textContent = text;
     } else {
-      /* one element per line so Arabic and English lines each get their own direction */
+      /* one element per line so Arabic and English lines each get their own direction,
+         and so every field of the answer is a part of its own that can be copied alone */
       String(text).split("\n").forEach(function (line) {
         var p = document.createElement("p");
         p.className = "ai-line";
         p.setAttribute("dir", "auto");
-        p.innerHTML = fmt(line);
+        p.innerHTML = fmt(aiCleanLine(line));
         d.appendChild(p);
       });
     }
@@ -18607,6 +18726,7 @@
   }
 
   function close() {
+    if (typeof micStop === "function") micStop();
     wrap.hidden = true;
     fab.hidden = false;
     document.documentElement.classList.remove("ai-lock");
@@ -18614,6 +18734,21 @@
     var fb = document.getElementById("fire-ai");
     try { (fb && fb.offsetParent ? fb : fab).focus({ preventScroll: true }); } catch (e) {}
   }
+
+  /* The shape of every answer: four plain lines, in this order, Arabic labels only.
+     It goes with every request, so a long-press copy gives him one field per line. */
+  var ANSWER_SHAPE =
+    "\u0634\u0643\u0644 \u0627\u0644\u0631\u062f \u062b\u0627\u0628\u062a \u0645\u0647\u0645\u0627 \u0643\u0627\u0646 \u0627\u0644\u0633\u0624\u0627\u0644\u060c \u0648\u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0628\u064a\u0642\u0633\u0645\u0647 \u0628\u0646\u0641\u0633\u0647\u060c \u0641\u0627\u0643\u062a\u0628 \u0643\u0644 \u062e\u0627\u0646\u0629 \u0641\u064a \u0633\u0637\u0631 \u0644\u0648\u062d\u062f\u0647\u0627 \u0648\u0628\u064a\u0646 \u0643\u0644 \u062e\u0627\u0646\u0629 \u0648\u0627\u0644\u062a\u0627\u0646\u064a\u0629 \u0633\u0637\u0631 \u0641\u064a\u0647 --- \u0628\u0633:\n" +
+    "1) \u0627\u0644\u0643\u0644\u0645\u0629 \u0646\u0641\u0633\u0647\u0627\n" +
+    "---\n" +
+    "2) \u062c\u0645\u0644\u0629 \u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629 \u0648\u0627\u062d\u062f\u0629 \u0641\u064a\u0647\u0627 \u0627\u0644\u0643\u0644\u0645\u0629\n" +
+    "---\n" +
+    "3) \u0627\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0628\u0627\u0644\u0639\u0631\u0628\u064a\n" +
+    "---\n" +
+    "4) \u062a\u0631\u062c\u0645\u0629 \u0627\u0644\u062c\u0645\u0644\u0629 \u0628\u0627\u0644\u0639\u0631\u0628\u064a\n" +
+    "\u0645\u0645\u0646\u0648\u0639 \u0623\u064a \u0645\u0644\u0635\u0642 \u0642\u0628\u0644 \u0627\u0644\u0645\u062d\u062a\u0648\u0649: \u0645\u0645\u0646\u0648\u0639 \u062a\u0643\u062a\u0628 \u00ab\u0627\u0644\u0643\u0644\u0645\u0629:\u00bb \u0623\u0648 \u00ab\u0627\u0644\u062c\u0645\u0644\u0629:\u00bb \u0623\u0648 \u0623\u064a \u0643\u0644\u0645\u0629 \u0642\u0628\u0644 \u0627\u0644\u0645\u062d\u062a\u0648\u0649. \u0648\u0645\u0645\u0646\u0648\u0639 \u0627\u0644\u0646\u062c\u0648\u0645 ** \u0623\u0648 \u0623\u064a \u0639\u0644\u0627\u0645\u0629 \u062a\u0646\u0633\u064a\u0642\u060c \u0648\u0645\u0645\u0646\u0648\u0639 \u0627\u0644\u062a\u0631\u0642\u064a\u0645 \u0648\u0627\u0644\u0623\u0642\u0648\u0627\u0633 \u062d\u0648\u0627\u0644\u064a\u0646 \u0627\u0644\u062c\u0645\u0644\u0629\u060c \u0648\u0645\u0645\u0646\u0648\u0639 \u0623\u064a \u0633\u0637\u0631 \u0632\u064a\u0627\u062f\u0629 \u0623\u0648 \u062a\u0639\u0644\u064a\u0642 \u0628\u0639\u062f \u0627\u0644\u062e\u0627\u0646\u0627\u062a.\n" +
+    "\u0644\u0648 \u0627\u0644\u0633\u0624\u0627\u0644 \u0641\u064a\u0647 \u0623\u0643\u062a\u0631 \u0645\u0646 \u0643\u0644\u0645\u0629\u060c \u0643\u0631\u0631 \u0646\u0641\u0633 \u0627\u0644\u0623\u0631\u0628\u0639 \u062e\u0627\u0646\u0627\u062a \u0628\u0646\u0641\u0633 \u0627\u0644\u062a\u0631\u062a\u064a\u0628 \u0644\u0643\u0644 \u0643\u0644\u0645\u0629\u060c \u0648\u0628\u064a\u0646\u0647\u0627 \u0646\u0641\u0633 \u0633\u0637\u0631 ---\u060c \u0645\u0646 \u063a\u064a\u0631 \u0623\u064a \u0639\u0646\u0648\u0627\u0646 \u0644\u0644\u0643\u0644\u0645\u0629.\n" +
+    "\u062f\u0647 \u0634\u0643\u0644 \u0627\u0644\u0631\u062f \u0627\u0644\u0645\u0637\u0644\u0648\u0628 \u062f\u0627\u064a\u0645\u064b\u0627\u060c \u0648\u0644\u0648 \u0627\u0644\u0633\u0624\u0627\u0644 \u0645\u0634 \u0639\u0646 \u0644\u063a\u0629 \u0627\u0639\u062a\u0630\u0631 \u0641\u064a \u0633\u0637\u0631 \u0648\u0627\u062d\u062f \u0645\u0646 \u063a\u064a\u0631 \u0641\u0648\u0627\u0635\u0644.";
 
   function send(text) {
     text = String(text || "").trim();
@@ -18627,9 +18762,14 @@
     busy = true;
     sendBtn.disabled = true;
     var t = typing();
-    AI.ask(history.slice(-AI.MAX_TURNS * 2)).then(function (answer) {
+    AI.ask([{ role: "user", text: ANSWER_SHAPE }].concat(history.slice(-AI.MAX_TURNS * 2))).then(function (answer) {
       t.remove();
-      bubble(answer, "bot");
+      var parts = answerParts(answer);
+      if (parts.length > 1) {
+        parts.forEach(function (part) { bubble(part, "bot"); });
+      } else {
+        bubble(answer, "bot");
+      }
       history.push({ role: "model", text: answer });
     }).catch(function (err) {
       t.remove();
@@ -18849,8 +18989,90 @@
     window.visualViewport.addEventListener("scroll", fitSheet);
   }
   window.addEventListener("resize", fitSheet);
+  /* ---------- the mic: he speaks the question, the words land in the box ----------
+     The browser's own speech recognition (ar-EG). Nothing is sent by itself: the
+     recognised words go into the box, he reads them, then he presses send. */
+  var micBtn = document.getElementById("ai-mic");
+  var micNote = document.getElementById("ai-mic-note");
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var rec = null, recBefore = "", recOn = false;
+
+  function micSay(msg, warn) {
+    if (!micNote) return;
+    if (!msg) { micNote.hidden = true; micNote.textContent = ""; return; }
+    micNote.hidden = false;
+    micNote.className = "ai-mic-note" + (warn ? " warn" : "");
+    micNote.textContent = msg;
+  }
+
+  function micPaint(on) {
+    recOn = !!on;
+    if (!micBtn) return;
+    micBtn.classList.toggle("rec", recOn);
+    micBtn.setAttribute("aria-pressed", recOn ? "true" : "false");
+    micBtn.setAttribute("aria-label", recOn ? "وقّف التسجيل" : "سجّل سؤالك بالصوت");
+    micBtn.setAttribute("title", recOn ? "وقّف التسجيل" : "سجّل سؤالك بالصوت");
+  }
+
+  function micStop() {
+    if (rec && recOn) { try { rec.stop(); } catch (e) {} }
+  }
+
+  if (micBtn) micBtn.addEventListener("click", function () {
+    if (!SR) {
+      micSay("الميك مش مدعوم في المتصفح ده. اكتب سؤالك في الخانة عادي وابعته.", true);
+      return;
+    }
+    if (recOn) { micStop(); return; }
+    try {
+      rec = new SR();
+      rec.lang = "ar-EG";
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      recBefore = String(input.value || "");
+      rec.onstart = function () {
+        micPaint(true);
+        micSay("بيسمعك… اتكلم، ولما تخلص اضغط الميك تاني. الكلام بينزل في الخانة ومش بيتبعت لوحده.");
+      };
+      rec.onresult = function (ev) {
+        var done = "", live = "";
+        for (var i = 0; i < ev.results.length; i++) {
+          var r = ev.results[i];
+          if (r.isFinal) done += r[0].transcript;
+          else live += r[0].transcript;
+        }
+        var add = (done || live).replace(/^\s+|\s+$/g, "");
+        var base = recBefore.replace(/\s+$/, "");
+        input.value = (base ? base + " " : "") + add;
+        autoGrow();
+      };
+      rec.onerror = function (ev) {
+        var code = ev && ev.error ? ev.error : "";
+        if (code === "aborted") { micSay(""); return; }
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          micSay("المتصفح رفض إذن الميكروفون. اسمح للميك من إعدادات الموقع وجرب تاني.", true);
+        } else if (code === "no-speech") {
+          micSay("مسمعتش كلام. جرب تاني واتكلم قريب من الميك.", true);
+        } else if (code === "audio-capture") {
+          micSay("مفيش ميكروفون متاح على الجهاز ده.", true);
+        } else if (code === "network") {
+          micSay("التعرف على الكلام محتاج نت. اتأكد من الاتصال وجرب تاني.", true);
+        } else {
+          micSay("التسجيل وقف. جرب تاني.", true);
+        }
+      };
+      rec.onend = function () { micPaint(false); };
+      rec.start();
+    } catch (e) {
+      micPaint(false);
+      micSay("مش قادر أشغّل الميك هنا. اكتب سؤالك في الخانة عادي.", true);
+    }
+  });
+
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
+    micStop();
     send(input.value);
   });
   input.addEventListener("input", autoGrow);
