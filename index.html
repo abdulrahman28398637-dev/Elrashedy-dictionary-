@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="app-build" content="2026-12-31 17:30" />
+<meta name="app-build" content="2026-12-31 17:45" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Elrashedy dictionary</title>
 <meta name="description" content="A long-term vocabulary notebook for technical words, general English, terms, and the language you are learning. Local IndexedDB database, search, pagination, JSON backup." />
@@ -2732,6 +2732,38 @@
     font-family:var(--sans);color:#e8fffb;text-align:center;
   }
   .app-update-bar[hidden]{display:none !important}
+  /* the two controls he always has: تحديث and مسح الكاش, on every page, in every theme */
+  .keep-bar{
+    position:fixed; inset-inline:0; bottom:0; z-index:62;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:7px 10px calc(7px + env(safe-area-inset-bottom, 0px));
+    background:linear-gradient(180deg, rgba(0,0,0,.34), rgba(0,0,0,.62)), var(--surface-2);
+    border-top:1px solid var(--line-2);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  }
+  .keep-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    min-height:34px; padding:0 14px; border-radius:9px; cursor:pointer;
+    font-family:var(--sans); font-size:12.5px; font-weight:800; letter-spacing:.01em;
+    border:1px solid var(--teal-edge);
+    background:linear-gradient(180deg,var(--teal-hi),var(--teal-deep)); color:var(--on-accent);
+  }
+  .keep-btn svg{width:15px;height:15px;display:block}
+  .keep-btn.ghost{
+    background:var(--surface-3); color:var(--ink); border-color:var(--line-2);
+  }
+  .keep-btn:active{transform:translateY(1px)}
+  .keep-btn[disabled]{opacity:.55; cursor:default}
+  body{padding-bottom:58px}
+  html[data-theme="akatsuki"] .keep-bar{
+    background:linear-gradient(180deg, rgba(10,2,4,.72), rgba(6,1,2,.9));
+    border-top-color:#3d1119;
+  }
+  html[data-theme="akatsuki"] .keep-btn{
+    border-color:#7a1c2b; background:linear-gradient(180deg,#8e1f2f,#5c1420); color:#ffe4e1;
+  }
+  html[data-theme="akatsuki"] .keep-btn.ghost{ background:#140609; border-color:#3d1119; color:#ffd9d5; }
+  @media print{ .keep-bar{ display:none } }
   .app-update-bar .aub-row{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:nowrap}
   .app-update-bar .aub-glyph{flex:0 0 auto;width:16px;height:16px;color:#4fe0cf;filter:drop-shadow(0 0 6px rgba(46,196,182,.6))}
   .app-update-bar .aub-text{flex:1 1 auto;min-width:0;margin:0;font-size:clamp(11.5px,3.3vw,13.5px);font-weight:700;line-height:1.4;text-shadow:0 1px 0 rgba(0,24,22,.6)}
@@ -3347,6 +3379,17 @@
 </div>
 
 <!-- cache reminder: appears on its own once three hours have passed since the last clear -->
+<div class="keep-bar" id="keep-bar" role="group" aria-label="تحديث التطبيق ومسح الكاش">
+  <button type="button" class="keep-btn" id="keep-refresh" title="حدّث التطبيق">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4.5V10h-5.5"/></svg>
+    <span id="keep-refresh-t">تحديث</span>
+  </button>
+  <button type="button" class="keep-btn ghost" id="keep-clear" title="امسح ملفات التطبيق المؤقتة">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.8A.8.8 0 0 1 9.8 4h4.4a.8.8 0 0 1 .8.8V7"/><path d="M6.5 7l.8 12.2a1 1 0 0 0 1 .8h7.4a1 1 0 0 0 1-.8L17.5 7"/></svg>
+    <span>مسح الكاش</span>
+  </button>
+</div>
+
 <div class="app-update-bar app-cache-bar" id="app-cache-bar" role="status" aria-live="polite" hidden>
   <div class="aub-row">
   <svg class="aub-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.35-5.65M20 4.2v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -3456,7 +3499,7 @@
      reload per session, and never while a screen with typing is open, so it cannot
      loop or interrupt writing. It does not touch the backup/download code. */
   (function () {
-    var BUILD = "2026-12-31 17:30";
+    var BUILD = "2026-12-31 17:45";
     var KEY = "vocab-build-reload-v1";
     /* keep the stamp available to the rest of the page, but never skip the check
        itself: this is the only thing that decides whether the bar appears */
@@ -3820,7 +3863,7 @@
     </div>
     <p class="io-note io-full-hint" id="io-full-hint">الملف الواحد ده بيرجّع كل حاجة على أي موبايل جديد: الكلمات، الجمل، القواعد وصورها.</p>
     <div class="g-acc" id="g-acc">
-      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-31 17:30</span></div>
+      <div class="g-head"><span class="g-head-t" id="g-acc-title">الملف الشخصي</span><span class="g-build" id="g-acc-build">build 2026-12-31 17:45</span></div>
       <div class="g-acc-row" id="cache-row">
         <span class="g-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.2A7.4 7.4 0 0 1 17.6 6.8l1.8 1.8"/><path d="M19.4 4.4v4.4h-4.4"/><path d="M19.4 13.8A7.4 7.4 0 0 1 6.4 17.2l-1.8-1.8"/><path d="M4.6 19.6v-4.4h4.4"/></svg></span>
         <span class="g-t"><span id="cache-title">مسح الكاش</span><b id="cache-sub">ملفات التطبيق المؤقتة بس</b></span>
@@ -7499,18 +7542,29 @@
      this page is already running, and it is refused unless it is a whole page. */
   (function repairCacheOnWayIn() {
     try {
-      if (!/[?&](nocache|raw)=/.test(location.search)) return;
-      if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
-      if (!window.MessageChannel) return;
+      if (!navigator.serviceWorker || !window.MessageChannel) return;
       var here = window.__buildStamp || "";
-      fetch(location.origin + location.pathname + "?nocache=" + Date.now(), { cache: "no-store", credentials: "same-origin" })
-        .then(function (res) { return res && res.ok ? res.text() : ""; })
-        .then(function (text) {
-          if (!text || !updComplete(text)) return;
-          if (!here || updStamp(text) !== here) return;
-          var ch = new MessageChannel();
-          navigator.serviceWorker.controller.postMessage({ type: "PUT", url: location.pathname, body: text }, [ch.port2]);
-        }).catch(function () {});
+      var forced = /[?&](nocache|raw|v)=/.test(location.search);
+
+      /* Store the build that is on screen, and nothing else: the copy is read from the
+         network, it must carry this page's own build stamp, and anything else is refused.
+         So a newer page is never stored here, and a fresh worker that installs now finds
+         the build he is running already in its cache instead of pulling a newer one. */
+      function seed() {
+        if (!here || !navigator.serviceWorker.controller) return;
+        fetch(location.origin + location.pathname + "?nocache=" + Date.now(), { cache: "no-store", credentials: "same-origin" })
+          .then(function (res) { return res && res.ok ? res.text() : ""; })
+          .then(function (text) {
+            if (!text || !updComplete(text)) return;
+            if (updStamp(text) !== here) return;
+            var ch = new MessageChannel();
+            navigator.serviceWorker.controller.postMessage({ type: "PUT", url: location.pathname, body: text }, [ch.port2]);
+          }).catch(function () {});
+      }
+
+      /* the worker has just taken control of this page: hand it the copy on screen */
+      navigator.serviceWorker.addEventListener("controllerchange", function () { try { seed(); } catch (e) {} });
+      if (forced || !navigator.serviceWorker.controller) seed();
     } catch (e) {}
   })();
 
@@ -7780,7 +7834,64 @@
 
 
 
+  /* the تحديث button he always sees: it reads the build on the site and says plainly
+     what it found. Only a newer build is pulled, and only after this tap. */
+  function keepSay(msg) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.className = "toast show";
+    window.setTimeout(function () { if (t.className.indexOf("show") > -1) t.className = "toast"; }, 4200);
+  }
+
+  function keepRefresh() {
+    var BUILD = window.__buildStamp || "";
+    var btn = document.getElementById("keep-refresh");
+    if (btn) btn.disabled = true;
+    keepSay(T("Checking the site…", "بنتأكد من الموقع…"));
+    var url = location.pathname + "?nocache=" + Date.now();
+    fetch(url, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
+      if (!res.ok) return "";
+      /* only the top of the page is needed to read the build stamp */
+      if (!res.body || !res.body.getReader) return res.text();
+      var reader = res.body.getReader(), dec = new TextDecoder(), parts = [], size = 0;
+      function step() {
+        return reader.read().then(function (r) {
+          if (r.done) { try { reader.cancel(); } catch (e) {} return parts.join(""); }
+          parts.push(dec.decode(r.value, { stream: true })); size += r.value.length;
+          if (size > 60000) { try { reader.cancel(); } catch (e) {} return parts.join(""); }
+          return step();
+        });
+      }
+      return step();
+    }).then(function (text) {
+      var site = updStamp(text);
+      if (!site) {
+        if (btn) btn.disabled = false;
+        keepSay(T("Could not read the site's build. Try again.", "مش قادر أقرأ نسخة الموقع. جرّب تاني."));
+        return;
+      }
+      if (site <= BUILD) {
+        if (btn) btn.disabled = false;
+        keepSay(T("You are on the newest build (" + BUILD + "). Nothing newer on the site.",
+                  "انت على آخر نسخة (" + BUILD + ") — مفيش أحدث منها على الموقع."));
+        return;
+      }
+      keepSay(T("A newer build is on the site (" + site + "). Updating…", "فيه نسخة أحدث على الموقع (" + site + "). بنحدّث…"));
+      updRun();
+    }).catch(function () {
+      if (btn) btn.disabled = false;
+      keepSay(T("No connection. Try again.", "مفيش نت. جرّب تاني."));
+    }).then(function () {
+      window.setTimeout(function () { if (btn) btn.disabled = false; }, 1200);
+    });
+  }
+
   (function appUpdateWire() {
+    var keepGo = document.getElementById("keep-refresh");
+    if (keepGo) keepGo.addEventListener("click", function () { keepRefresh(); });
+    var keepClear = document.getElementById("keep-clear");
+    if (keepClear) keepClear.addEventListener("click", function () { cacheRun(); });
     var cacheBtn = document.getElementById("cache-clear");
     if (cacheBtn) cacheBtn.addEventListener("click", function () { cacheRun(); });
     var cgo = document.getElementById("app-cache-go");
@@ -9070,7 +9181,7 @@
             "The update button"
           ],
           "text": [
-            "لما تدوس تحديث، شريط تاني بيظهر بالنسبة الحقيقية للتحميل، وبعدها الصفحة بتفتح النسخة الجديدة لوحدها. ولو التحميل مكملش، بتفضل على نسختك الشغالة وهو بيقولك دوس تحديث تاني.",
+            "زرار تحديث وزرار مسح الكاش موجودين على طول في شريط تحت الشاشة، في أي صفحة وفي أي ثيم. لما تدوس تحديث بيقولك لو فيه نسخة أحدث وبيجيبها، ولو انت على آخر نسخة بيقولك كده على طول. وبعد ما التحميل يخلص الصفحة بتفتح النسخة الجديدة. ولو التحميل مكملش، بتفضل على نسختك الشغالة وهو بيقولك دوس تحديث تاني.",
             "When you tap update, a second bar shows the real download percentage, then the page opens the new build by itself. If a download does not finish you stay on the working copy and it asks you to tap update again."
           ]
         },

@@ -89,15 +89,10 @@ self.addEventListener("install", function (e) {
   /* no skipWaiting: a new worker waits until every tab is closed */
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      /* The build already on the device stays. A new worker must never download a newer
-         page by itself - that is what made the app update without his tap. Only a device
-         with no copy at all gets one here, so the very first open still works offline. */
-      return c.match(INDEX, { ignoreSearch: true }).then(function (have) {
-        if (have) return null;
-        return c.add(INDEX).catch(function () {});
-      }).then(function () {
-        return c.add("./manifest.json").catch(function () {});
-      });
+      /* A new worker NEVER downloads the page. The page hands its own copy over once it
+         is up (the app stores the build it is running), so a fresh worker with an empty
+         cache still has nothing newer to serve. Only his tap on تحديث writes a new page. */
+      return c.add("./manifest.json").catch(function () {});
     }).then(function () {
       /* the Akatsuki theme track: kept on the device so it plays with no network.
          It is optional on purpose - if the file is not there yet, install still succeeds. */
